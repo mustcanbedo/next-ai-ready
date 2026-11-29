@@ -3349,6 +3349,8 @@ Updated: 2026-09-29
 
 `next-ai-ready` 提供用于构建、验证、审计和运行 AI 就绪站点的 CLI 命令。
 
+首次使用时，从 [快速开始（Quickstart）](../guides/quickstart)完成安装和构建，验证一个真实页面的 Markdown 响应。
+
 ## 命令
 
 ### `next-ai-ready init`
@@ -4001,6 +4003,8 @@ Updated: 2026-06-02
 # 能力平面
 
 能力平面将你的应用功能转化为 **AI Agent 可以调用的工具**。定义一次 Action，自动通过多种协议暴露。
+
+想先试一次工具调用，可以按 [MCP 实操指南](../guides/mcp-integration)构建文档索引、连接本地 MCP 客户端，再调用 `list_pages` 确认能读到文档路由。
 
 ## defineAction
 
@@ -6417,6 +6421,8 @@ Updated: 2026-11-23
 `next-ai-ready` 采用 MIT 许可证，开源核心会继续免费。最有价值的支持方式，是在真实 Next.js 项目中使用它，并告诉我们安装、生成结果或文档在哪一步不够清楚。
 
 ## 支持开源项目
+
+想在现有 Next.js 项目里验证接入，可以[填写免费接入协助表单](https://github.com/mustcanbedo/next-ai-ready/issues/new?template=early-adopter.yml)。提交后会创建公开的 GitHub Issue，仓库链接选填。
 
 - 在真实项目中[安装 npm 包](https://www.npmjs.com/package/next-ai-ready)。
 - [提交可复现的问题](https://github.com/mustcanbedo/next-ai-ready/issues/new/choose)。

@@ -12,7 +12,7 @@ tags:
   - reference
   - 内容目录
   - 站点选项
-updatedAt: '2026-09-26'
+updatedAt: '2026-12-03'
 author: next-ai-ready 团队
 ---
 
@@ -44,6 +44,9 @@ export default defineConfig({
 | `name` | `string` | 是 | 站点或产品名称 |
 | `baseUrl` | `string` | 是 | 生产环境 URL（用于 canonical 链接） |
 | `description` | `string` | 是 | 面向 AI 消费者的简短描述 |
+| `defaultLocale` | `string` | 否 | 页面没有语言前缀和内容源语言时使用的语言标签 |
+
+例如，英文页使用 `/`、中文页使用 `/zh` 时，可以把 `site.defaultLocale` 设为 `"en"`。语言前缀优先，其次使用内容源提供的语言。
 
 ## content
 

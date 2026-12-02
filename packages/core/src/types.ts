@@ -16,6 +16,8 @@ export interface SiteInfo {
   baseUrl: string;
   /** Short description, used in `llms.txt` header and Organization JSON-LD. */
   description?: string;
+  /** Fallback BCP-47 locale for unprefixed content with no explicit locale. */
+  defaultLocale?: string;
   organization?: {
     name: string;
     url?: string;
@@ -96,7 +98,7 @@ export interface SemanticGraph {
   nodes: Record<string, SemanticNode>;
   /** Route → root node id. */
   routes: Record<string, string>;
-  /** Locale → (route → root node id). Built when routes use a locale prefix (P6-06). */
+  /** Locale → (route → root node id) for pages with an inferred or configured locale. */
   routesByLocale?: Record<string, Record<string, string>>;
   site: SiteInfo;
   /** ISO-8601 build timestamp (only metadata field — not used for diffing). */

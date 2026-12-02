@@ -33,14 +33,20 @@ export function stripLocaleFromRoute(route: string, locale: string): string {
 /** Build locale → routes index from flat routes map. */
 export function buildRoutesByLocale(
   routes: Record<string, string>,
+  localesByRoute: Readonly<Record<string, string>> = {},
 ): Record<string, Record<string, string>> | undefined {
-  const byLocale: Record<string, Record<string, string>> = {};
+  const byLocale = new Map<string, Record<string, string>>();
   for (const [route, nodeId] of Object.entries(routes)) {
-    const locale = parseLocaleFromRoute(route);
+    const prefixLocale = parseLocaleFromRoute(route);
+    const locale = prefixLocale ?? localesByRoute[route];
     if (!locale) continue;
-    const localRoute = stripLocaleFromRoute(route, locale);
-    byLocale[locale] ??= {};
-    byLocale[locale][localRoute] = nodeId;
+    const localRoute = prefixLocale ? stripLocaleFromRoute(route, prefixLocale) : route;
+    const localizedRoutes = byLocale.get(locale) ?? {};
+    // Preserve the explicit localized route when both URLs map to the same locale and path.
+    if (prefixLocale || !Object.hasOwn(localizedRoutes, localRoute)) {
+      localizedRoutes[localRoute] = nodeId;
+    }
+    byLocale.set(locale, localizedRoutes);
   }
-  return Object.keys(byLocale).length ? byLocale : undefined;
+  return byLocale.size ? Object.fromEntries(byLocale) : undefined;
 }

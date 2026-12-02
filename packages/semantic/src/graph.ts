@@ -20,11 +20,16 @@ export interface BuildGraphInput {
 export function buildGraph(input: BuildGraphInput): SemanticGraph {
   const nodes: Record<string, SemanticNode> = {};
   const routes: Record<string, string> = {};
+  const localesByRoute: Record<string, string> = {};
+  const defaultLocale = input.site.defaultLocale?.trim();
 
   const sorted = [...input.pages].sort((a, b) => a.page.route.localeCompare(b.page.route));
   for (const { page, children } of sorted) {
-    const locale = parseLocaleFromRoute(page.route);
-    if (locale) page.locale = locale;
+    const locale = parseLocaleFromRoute(page.route) ?? page.locale ?? defaultLocale;
+    if (locale) {
+      page.locale = locale;
+      localesByRoute[page.route] = locale;
+    }
     for (const child of children) {
       if (locale) child.locale = locale;
     }
@@ -36,7 +41,7 @@ export function buildGraph(input: BuildGraphInput): SemanticGraph {
   return {
     nodes,
     routes,
-    routesByLocale: buildRoutesByLocale(routes),
+    routesByLocale: buildRoutesByLocale(routes, localesByRoute),
     site: input.site,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
   };

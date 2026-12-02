@@ -14,7 +14,7 @@ tags:
   - reference
   - content-directories
   - site-options
-updatedAt: '2026-09-26'
+updatedAt: '2026-12-03'
 author: next-ai-ready team
 ---
 
@@ -46,6 +46,9 @@ Site-level metadata used in `llms.txt`, OpenAPI, and JSON-LD.
 | `name` | `string` | Yes | Your site or product name |
 | `baseUrl` | `string` | Yes | Production URL (used in canonical links) |
 | `description` | `string` | Yes | Short description for AI consumers |
+| `defaultLocale` | `string` | No | Fallback language tag for pages without a language prefix or content-source locale |
+
+For example, set `site.defaultLocale` to `"en"` when English pages use `/` and Chinese pages use `/zh`. The URL prefix takes priority, followed by the locale supplied by the content source.
 
 ## content
 

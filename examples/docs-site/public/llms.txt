@@ -2,7 +2,7 @@
 
 > AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.
 
-<!-- Last updated: 2026-11-24 -->
+<!-- Last updated: 2026-12-03 -->
 
 ## Home
 
@@ -42,11 +42,11 @@
 
 ## Guides
 
-- [Add llms.txt and Markdown endpoints to Fumadocs](https://nextaiready.com/en/docs/guides/fumadocs-ai-ready): Reuse a Fumadocs content collection for llms.txt and per-page Markdown. Compare native AI routes with next-ai-ready and verify the page mapping.
 - [Add llms.txt and Markdown endpoints to Next.js App Router](https://nextaiready.com/en/docs/guides/nextjs-llms-txt): Add llms.txt and per-page Markdown to an existing Next.js App Router site. Keep the browser UI and verify all three public responses with curl.
+- [为 Next.js App Router 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/nextjs-llms-txt): 为现有 Next.js App Router 站点添加 llms.txt 和逐页 Markdown，保留原有界面，并用 curl 验证三类公开响应。
+- [Add llms.txt and Markdown endpoints to Fumadocs](https://nextaiready.com/en/docs/guides/fumadocs-ai-ready): Reuse a Fumadocs content collection for llms.txt and per-page Markdown. Compare native AI routes with next-ai-ready and verify the page mapping.
 - [Nextra llms.txt and Markdown endpoint setup](https://nextaiready.com/en/docs/guides/nextra-ai-ready): Integrate next-ai-ready with a Nextra 4 App Router documentation site without replacing Nextra navigation, search, themes, or MDX rendering.
 - [为 Fumadocs 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/fumadocs-ai-ready): 复用 Fumadocs 的 MDX 内容集合，生成 llms.txt 与逐页 Markdown。比较原生 AI 路由与 next-ai-ready，再验证页面映射。
-- [为 Next.js App Router 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/nextjs-llms-txt): 为现有 Next.js App Router 站点添加 llms.txt 和逐页 Markdown，保留原有界面，并用 curl 验证三类公开响应。
 - [为 Nextra 4 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/nextra-ai-ready): 在不替换 Nextra 导航、搜索、主题和 MDX 渲染的前提下，将 next-ai-ready 接入 Nextra 4 App Router 文档站。
 - [Next.js MDX content collections for AI-readable docs](https://nextaiready.com/en/docs/guides/mdx-content): Configure a local MDX content collection in Next.js, map files to routes, add useful frontmatter, and generate llms.txt, page Markdown, and JSON-LD.
 - [用 Next.js MDX 内容集合生成 AI 可读文档](https://nextaiready.com/zh/docs/guides/mdx-content): 在 Next.js 中配置本地 MDX 内容集合、映射路由、补充有效 frontmatter，并生成 llms.txt、逐页 Markdown 与 JSON-LD。
@@ -63,10 +63,10 @@
 
 ## API Reference
 
-- [CLI](https://nextaiready.com/en/docs/api-reference/cli): Command-line interface — init, build, doctor, audit, and mcp.
-- [CLI](https://nextaiready.com/zh/docs/api-reference/cli): 命令行接口——init、build、doctor、audit 和 mcp。
 - [Configuration](https://nextaiready.com/en/docs/api-reference/config): Configure site metadata, content directories, actions, robots policy, and generated outputs in ai-ready.config.mjs.
 - [配置](https://nextaiready.com/zh/docs/api-reference/config): 在 ai-ready.config.mjs 中配置站点元数据、内容目录、Actions、robots 策略与生成产物。
+- [CLI](https://nextaiready.com/en/docs/api-reference/cli): Command-line interface — init, build, doctor, audit, and mcp.
+- [CLI](https://nextaiready.com/zh/docs/api-reference/cli): 命令行接口——init、build、doctor、audit 和 mcp。
 - [withAiReady](https://nextaiready.com/en/docs/api-reference/with-ai-ready): API reference for the Next.js config wrapper.
 - [withAiReady](https://nextaiready.com/zh/docs/api-reference/with-ai-ready): Next.js 配置包装器的 API 参考。
 - [defineAction](https://nextaiready.com/en/docs/api-reference/define-action): API reference for defineAction() and defineActions().

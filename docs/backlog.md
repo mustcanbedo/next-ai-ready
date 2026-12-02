@@ -311,7 +311,7 @@
 | P6-03 | Embedding-ready chunks | ✅ `semantic.embeddings.provider` |
 | P6-04 | Edge runtime port | ✅ fetch loader; full Edge handlers TBD |
 | P6-05 | Rate-limit / auth recipes | ✅ `examples/recipes/upstash-ratelimit` |
-| P6-06 | Multi-language SemanticGraph | ✅ `locale` + `routesByLocale` |
+| P6-06 | Multi-language SemanticGraph | ✅ `locale` + `routesByLocale`. 2026-12-03 补齐无前缀路由的默认语言索引。 |
 | P6-07 | Tool manifest preview UI | ✅ `examples/tool-preview` |
 
 ---

@@ -315,7 +315,7 @@ The next-ai-ready meta package. Use npx next-ai-ready or pnpm exec next-ai-ready
 <!-- BEGIN /en/docs/api-reference/config -->
 # Configuration
 URL: https://nextaiready.com/en/docs/api-reference/config
-Updated: 2026-09-26
+Updated: 2026-12-03
 
 # Configuration
 
@@ -340,11 +340,14 @@ export default defineConfig({
 
 Site-level metadata used in `llms.txt`, OpenAPI, and JSON-LD.
 
-| Field         | Type     | Required | Description                              |
-| ------------- | -------- | -------- | ---------------------------------------- |
-| `name`        | `string` | Yes      | Your site or product name                |
-| `baseUrl`     | `string` | Yes      | Production URL (used in canonical links) |
-| `description` | `string` | Yes      | Short description for AI consumers       |
+| Field           | Type     | Required | Description                                                                        |
+| --------------- | -------- | -------- | ---------------------------------------------------------------------------------- |
+| `name`          | `string` | Yes      | Your site or product name                                                          |
+| `baseUrl`       | `string` | Yes      | Production URL (used in canonical links)                                           |
+| `description`   | `string` | Yes      | Short description for AI consumers                                                 |
+| `defaultLocale` | `string` | No       | Fallback language tag for pages without a language prefix or content-source locale |
+
+For example, set `site.defaultLocale` to `"en"` when English pages use `/` and Chinese pages use `/zh`. The URL prefix takes priority, followed by the locale supplied by the content source.
 
 ## content
 
@@ -2014,7 +2017,7 @@ No. File scanning, metadata extraction, chunking, and output generation are dete
 <!-- BEGIN /en/docs/guides/nextjs-llms-txt -->
 # Add llms.txt and Markdown endpoints to Next.js App Router
 URL: https://nextaiready.com/en/docs/guides/nextjs-llms-txt
-Updated: 2026-11-24
+Updated: 2026-12-03
 
 # Add llms.txt and Markdown endpoints to Next.js App Router
 
@@ -2252,6 +2255,8 @@ pnpm exec next-ai-ready audit https://example.com --version 3
 
 Repeat the [public HTTP example](#see-a-production-example) with your production origin, a real page
 path, and the expected Markdown heading.
+
+For a quick second check, [inspect the deployed URL with Index Triage](https://triage.nextaiready.com/#check). It shows the final HTTP status, noindex directives, canonical URL, and text in the initial HTML.
 
 ## Common mistakes
 
@@ -3569,7 +3574,7 @@ next-ai-ready 聚合包。使用 npx next-ai-ready 或 pnpm exec next-ai-ready�
 <!-- BEGIN /zh/docs/api-reference/config -->
 # 配置
 URL: https://nextaiready.com/zh/docs/api-reference/config
-Updated: 2026-09-26
+Updated: 2026-12-03
 
 # 配置
 
@@ -3594,11 +3599,14 @@ export default defineConfig({
 
 站点级元数据，用于 `llms.txt`、OpenAPI 和 JSON-LD。
 
-| 字段            | 类型       | 必填 | 描述                        |
-| ------------- | -------- | -- | ------------------------- |
-| `name`        | `string` | 是  | 站点或产品名称                   |
-| `baseUrl`     | `string` | 是  | 生产环境 URL（用于 canonical 链接） |
-| `description` | `string` | 是  | 面向 AI 消费者的简短描述            |
+| 字段              | 类型       | 必填 | 描述                        |
+| --------------- | -------- | -- | ------------------------- |
+| `name`          | `string` | 是  | 站点或产品名称                   |
+| `baseUrl`       | `string` | 是  | 生产环境 URL（用于 canonical 链接） |
+| `description`   | `string` | 是  | 面向 AI 消费者的简短描述            |
+| `defaultLocale` | `string` | 否  | 页面没有语言前缀和内容源语言时使用的语言标签    |
+
+例如，英文页使用 `/`、中文页使用 `/zh` 时，可以把 `site.defaultLocale` 设为 `"en"`。语言前缀优先，其次使用内容源提供的语言。
 
 ## content
 
@@ -5246,7 +5254,7 @@ curl -i https://docs.example.com/docs/installation.md
 <!-- BEGIN /zh/docs/guides/nextjs-llms-txt -->
 # 为 Next.js App Router 添加 llms.txt 与 Markdown 端点
 URL: https://nextaiready.com/zh/docs/guides/nextjs-llms-txt
-Updated: 2026-11-24
+Updated: 2026-12-03
 
 # 为 Next.js App Router 添加 llms.txt 与 Markdown 端点
 
@@ -5472,6 +5480,8 @@ pnpm exec next-ai-ready audit https://example.com --version 3
 ```
 
 按 [生产站 HTTP 示例](#查看生产案例) 复验。将命令中的域名、页面路径和 Markdown 标题换成你站点的实际值。
+
+也可以[用网站收录急诊检测正式网址](https://triage.nextaiready.com/zh#check)，快速核对最终 HTTP 状态、noindex、规范网址和初始 HTML 正文。
 
 ## 常见问题
 

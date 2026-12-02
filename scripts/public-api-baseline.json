@@ -52,11 +52,11 @@
         "./url": ["absoluteUrl"]
       },
       "declarationHashes": {
-        ".": "340ccd07acf7a6f0166170cb48d2585e46c75f132de896be25ecfd6b4179edeb",
+        ".": "b04166e6db49e046e44c677678bb32960a14ad9ee533c49e4ebeeabcf8338402",
         "./scanner": "a17d5dde25331586ea25d47d3bef0ef75954d6c58bfadf49e41a9091a648a990",
         "./bots": "9f5a41580a5868ec4332cc6a01c7413fb734a4e342bfd79b93b71c3c1dbb70bb",
         "./json": "37009d235b2f2f25b9b3ec8524bc76eeedd7495dd67822beda23962995931548",
-        "./robots": "5fa213980e6ee60cad2280ae542defe9474db0b28e1e3683e6dd1567a5131e47",
+        "./robots": "58c26de27dd2e1d123a0974ba622ce99cb431bb7b5f056edb56883db4f382ffd",
         "./url": "15fa7e59521aca1442e24ec78a557b7e6f70f5c572b44260da92b482da2a583b"
       }
     },

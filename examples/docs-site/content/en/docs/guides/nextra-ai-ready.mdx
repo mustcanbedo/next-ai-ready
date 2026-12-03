@@ -16,7 +16,7 @@ tags:
   - nextjs
   - llms.txt
   - mdx
-updatedAt: '2026-11-24'
+updatedAt: '2026-12-03'
 author: next-ai-ready team
 ---
 
@@ -143,6 +143,8 @@ The first response should be `200` with `Content-Type: text/html`, the Nextra la
 page content. The second should be `200` with `Content-Type: text/markdown`, the heading and
 body of the same page, and a canonical `Link` header pointing to the production HTML URL.
 The local fixture uses `https://nextra-fixture.example` as its configured canonical origin.
+
+After deployment, [check your production HTML URL with Index Triage](https://triage.nextaiready.com/?via=nextra-en#check) to confirm the final HTTP response, indexing directives, canonical, and text in the initial HTML.
 
 Check discovery with `curl -fsS https://docs.example.com/llms.txt` and verify it lists the page.
 Run `pnpm exec next-ai-ready audit https://docs.example.com/getting-started --version 3` for

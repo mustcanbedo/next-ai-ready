@@ -1756,7 +1756,7 @@ No. The default search is deterministic local lexical search over the build-time
 <!-- BEGIN /en/docs/guides/mdx-content -->
 # Next.js MDX content collections for AI-readable docs
 URL: https://nextaiready.com/en/docs/guides/mdx-content
-Updated: 2026-11-23
+Updated: 2026-12-03
 
 # Next.js MDX content collections for AI-readable docs
 
@@ -1938,6 +1938,8 @@ pnpm exec next-ai-ready audit https://docs.example.com --version 3
 ```
 
 Confirm that normal page URLs still return HTML, `.md` URLs return Markdown, and generated canonical URLs use the production domain.
+
+[Check a deployed HTML page with Index Triage](https://triage.nextaiready.com/?via=mdx-en#check) to confirm the canonical points to production and that the initial HTML includes the page text.
 
 ## Common content collection problems
 
@@ -2384,7 +2386,7 @@ Not necessarily. Keep native Next.js metadata and Next SEO JSON-LD. Check Fumado
 <!-- BEGIN /en/docs/guides/nextra-ai-ready -->
 # Nextra llms.txt and Markdown endpoint setup
 URL: https://nextaiready.com/en/docs/guides/nextra-ai-ready
-Updated: 2026-11-24
+Updated: 2026-12-03
 
 # Nextra llms.txt and Markdown endpoint setup
 
@@ -2509,6 +2511,8 @@ The first response should be `200` with `Content-Type: text/html`, the Nextra la
 page content. The second should be `200` with `Content-Type: text/markdown`, the heading and
 body of the same page, and a canonical `Link` header pointing to the production HTML URL.
 The local fixture uses `https://nextra-fixture.example` as its configured canonical origin.
+
+After deployment, [check your production HTML URL with Index Triage](https://triage.nextaiready.com/?via=nextra-en#check) to confirm the final HTTP response, indexing directives, canonical, and text in the initial HTML.
 
 Check discovery with `curl -fsS https://docs.example.com/llms.txt` and verify it lists the page.
 Run `pnpm exec next-ai-ready audit https://docs.example.com/getting-started --version 3` for

@@ -2258,7 +2258,9 @@ pnpm exec next-ai-ready audit https://example.com --version 3
 Repeat the [public HTTP example](#see-a-production-example) with your production origin, a real page
 path, and the expected Markdown heading.
 
-For a quick second check, [inspect the deployed URL with Index Triage](https://triage.nextaiready.com/#check). It shows the final HTTP status, noindex directives, canonical URL, and text in the initial HTML.
+For a quick second check, [inspect the deployed URL with Index Triage](https://triage.nextaiready.com/?via=nextjs-llms-en#check). It shows the final HTTP status, noindex directives, canonical URL, and text in the initial HTML.
+
+If you are about to launch or move domains and need a handoff report, see the [USD 149 launch and migration review](https://triage.nextaiready.com/launch-review?via=launch-docs-en). It covers up to five public URLs and includes one recheck.
 
 ## Common mistakes
 
@@ -3214,6 +3216,10 @@ Updated: 2026-11-23
 - [Star the repository](https://github.com/mustcanbedo/next-ai-ready) if it has earned a place in your toolchain.
 
 These signals help more than an anonymous donation because they show which problems are worth maintaining.
+
+## Website launch and migration review
+
+If you need to verify a release or a domain move, the [USD 149 launch review](https://triage.nextaiready.com/launch-review?via=launch-docs-en) checks up to five public URLs on one site and provides a written handoff with one follow-up check.
 
 ## Fixed-scope diagnostic
 
@@ -5485,7 +5491,9 @@ pnpm exec next-ai-ready audit https://example.com --version 3
 
 按 [生产站 HTTP 示例](#查看生产案例) 复验。将命令中的域名、页面路径和 Markdown 标题换成你站点的实际值。
 
-也可以[用网站收录急诊检测正式网址](https://triage.nextaiready.com/zh#check)，快速核对最终 HTTP 状态、noindex、规范网址和初始 HTML 正文。
+也可以[用网站收录急诊检测正式网址](https://triage.nextaiready.com/zh?via=nextjs-llms-zh#check)，快速核对最终 HTTP 状态、noindex、规范网址和初始 HTML 正文。
+
+如果即将上线或换域名，需要一份可交给开发人员的报告，可以查看[每站 149 美元的上线与迁移验收](https://triage.nextaiready.com/zh/launch-review?via=launch-docs-zh)，覆盖最多五条公开网址，包含一次复查。
 
 ## 常见问题
 
@@ -6444,6 +6452,10 @@ Updated: 2026-11-23
 - 如果项目确实进入了你的工具链，可以为 [GitHub 仓库加星](https://github.com/mustcanbedo/next-ai-ready)。
 
 这些信号通常比匿名赞助更有价值，因为它们能说明哪些问题值得长期维护。
+
+## 上线与迁移验收
+
+如果网站即将上线或换域名，可申请[每站 149 美元的上线验收](https://triage.nextaiready.com/zh/launch-review?via=launch-docs-zh)。覆盖同一个站点的最多五条公开网址，提供书面报告和一次复查。
 
 ## 固定范围诊断
 

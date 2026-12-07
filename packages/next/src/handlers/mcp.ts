@@ -54,14 +54,14 @@ export interface AiReadyMcpOptions {
  * so this module loads even in environments that don't have it installed,
  * failing only with a clear, actionable message when actually invoked.
  */
-export async function createAiReadyMcpHandler(opts: AiReadyMcpOptions = {}) {
+export async function createAiReadyMcpHandler(opts: AiReadyMcpOptions = {}): Promise<any> {
   const { createMcpHandler } = await importMcpHandler();
   const graph = opts.resources === false ? undefined : await loadGraph().catch(() => undefined);
   const basePath = opts.basePath ?? "/api/mcp";
 
   const innerHandler = createMcpHandler(
-    (server: McpServerLike) => {
-      registerAiReady(server, { graph, searchProvider: opts.searchProvider });
+    (server) => {
+      registerAiReady(server as unknown as McpServerLike, { graph, searchProvider: opts.searchProvider });
     },
     undefined,
     { basePath },
@@ -79,17 +79,19 @@ export async function createAiReadyMcpHandler(opts: AiReadyMcpOptions = {}) {
   };
 }
 
-async function importMcpHandler(): Promise<{ createMcpHandler: (...args: any[]) => any }> {
+async function importMcpHandler() {
   try {
-    // Indirect specifier: keeps TS/bundlers from statically resolving a
-    // package that consumers may legitimately not have installed (it's an
-    // optional peer dep). Resolved at runtime only when the route is hit.
-    const spec = "mcp-handler";
-    return (await import(/* @vite-ignore */ spec)) as never;
-  } catch {
+    // Next's server bundlers need the literal specifier to resolve the peer.
+    const transport = await import("mcp-handler");
+    if (typeof transport?.createMcpHandler !== "function") {
+      throw new TypeError("mcp-handler does not export createMcpHandler.");
+    }
+    return transport;
+  } catch (cause) {
     throw new Error(
-      "[next-ai-ready] The MCP HTTP handler requires the `mcp-handler` package. " +
-        "Install it: `npm i mcp-handler @modelcontextprotocol/sdk`.",
+      "[next-ai-ready] The MCP HTTP handler could not load the optional `mcp-handler` package. " +
+        "Check the installation: `npm i mcp-handler @modelcontextprotocol/sdk`.",
+      { cause },
     );
   }
 }

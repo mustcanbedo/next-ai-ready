@@ -30,6 +30,26 @@ afterEach(() => {
 });
 
 describe("createAiReadyMcpHandler", () => {
+  it.each([
+    {
+      scenario: "fails to load",
+      load: () => {
+        throw new Error("fixture transport is unavailable");
+      },
+    },
+    { scenario: "has no factory", load: () => ({ createMcpHandler: undefined }) },
+  ])("reports the installation command when the HTTP transport $scenario", async ({ load }) => {
+    vi.doMock("mcp-handler", load);
+    try {
+      await expect(createAiReadyMcpHandler()).rejects.toMatchObject({
+        message: expect.stringContaining("npm i mcp-handler @modelcontextprotocol/sdk"),
+        cause: expect.any(Error),
+      });
+    } finally {
+      vi.doUnmock("mcp-handler");
+    }
+  });
+
   it("mounts the generated transport route at /api/mcp by default", async () => {
     const handler = await createAiReadyMcpHandler({ auth: false, resources: false });
     const response = await handler(initializeRequest("/api/mcp/mcp"));

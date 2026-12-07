@@ -21,12 +21,13 @@
     },
     {
       "function": {
-        "description": "Search the product catalog by keyword. Use when: User asks about products, pricing, or availability.",
+        "description": "Find public catalog products by name or tag and return their prices in USD. Use when: User asks to find public catalog products or check their prices.",
         "name": "search_products",
         "parameters": {
           "additionalProperties": false,
           "properties": {
             "q": {
+              "maxLength": 80,
               "minLength": 1,
               "type": "string"
             }

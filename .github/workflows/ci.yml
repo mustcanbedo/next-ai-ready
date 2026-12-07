@@ -67,6 +67,9 @@ jobs:
       - name: Run e2e smoke test
         run: node scripts/e2e-smoke.mjs
 
+      - name: Verify the read-only catalog task over MCP and HTTP
+        run: node --test scripts/verify-agent-task.test.mjs scripts/verify-catalog-stdio.test.mjs && pnpm verify:agent-task
+
       - name: Release checks
         run: node --test scripts/production-contract-check.test.mjs && pnpm exports:check && pnpm api:check && pnpm pack:check && pnpm bin:smoke
 

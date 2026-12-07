@@ -1,0 +1,42 @@
+{
+  "taskId": "catalog.search.v1",
+  "date": "2026-12-07",
+  "environment": "local-fixture",
+  "client": "Codex CLI 0.174.0-alpha.17",
+  "transport": "stdio",
+  "model": "gpt-6.2-sol",
+  "reasoningEffort": "xhigh",
+  "sandbox": "read-only",
+  "prompt": "Use $next-ai-ready in Verify mode. With the local catalog MCP server configured for this synthetic demo, find the public products tagged merch. Give each product ID and its USD price from the actual tool response. Only use this local catalog and the project skill. No code changes or installs.",
+  "attempts": [
+    {
+      "status": "timeout",
+      "observation": "The initial 120-second client deadline expired during transport retries."
+    },
+    {
+      "status": "blocked",
+      "observation": "The model selected search_products, but the headless session could not present the required interactive approval."
+    },
+    {
+      "status": "pass",
+      "observation": "The same read-only task completed with Codex automatic approval review enabled.",
+      "toolCall": {
+        "server": "catalog",
+        "tool": "search_products",
+        "arguments": {
+          "q": "merch"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"results\": [\n    {\n      \"id\": \"mug\",\n      \"name\": \"LLM Mug\",\n      \"price\": 18\n    },\n    {\n      \"id\": \"stickers\",\n      \"name\": \"Sticker Pack\",\n      \"price\": 9\n    }\n  ]\n}"
+            }
+          ],
+          "structured_content": null
+        }
+      },
+      "finalAnswer": "Verify mode passed for the `merch` lookup. The local catalog’s `search_products` tool returned:\n\n| Product ID | USD price |\n|---|---:|\n| `mug` | $18.00 |\n| `stickers` | $9.00 |\n\nIntegration status `no_change_needed`."
+    }
+  ]
+}

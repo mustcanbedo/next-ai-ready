@@ -9,6 +9,7 @@ Central map for **next-ai-ready** repository docs (not the live docs site — th
 | New adopter | [quickstart-10min.md](./quickstart-10min.md) · [中文](./quickstart-10min.zh-CN.md) |
 | Maintainer / release | [ga-readiness.md](./ga-readiness.md) → [completion-audit.md](./completion-audit.md) |
 | Current improvement status | [improvement-plan.zh-CN.md](./improvement-plan.zh-CN.md) |
+| Agent toolkit 2.0 | [Product brief](./Next-AI-Ready-2.0-PRD.md) · [Phase 1 acceptance guide (中文)](./agent-toolkit-phase-1.zh-CN.md) |
 | Early-adopter operations | [early-adopter-operations.zh-CN.md](./early-adopter-operations.zh-CN.md) |
 | Distribution / launch | [distribution/README.md](./distribution/README.md) |
 | Long-term backlog | [backlog.md](./backlog.md) |

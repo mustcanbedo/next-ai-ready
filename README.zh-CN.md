@@ -15,6 +15,8 @@ English | [中文文档](./README.zh-CN.md)
 
 ## 10 分钟开始
 
+如果要让 Agent 调用现有业务，可以先运行[商品查询示例](./examples/ecommerce/README.md)，核对返回的商品和价格，再用 [Next AI Ready Skill](./skills/next-ai-ready/SKILL.md) 验证自己应用里的一个只读任务。[2.0 第一阶段验收说明](./docs/agent-toolkit-phase-1.zh-CN.md)
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init

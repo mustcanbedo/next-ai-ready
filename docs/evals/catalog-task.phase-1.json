@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0",
+  "runId": "094521f3-f8f5-44f6-baba-05df901e8ae9",
+  "startedAt": "2026-12-07T10:07:52.044Z",
+  "taskId": "catalog.search.v1",
+  "task": "Find the public catalog products tagged merch and return their prices.",
+  "environment": "local-fixture",
+  "mode": "mcp",
+  "model": null,
+  "status": "pass",
+  "client": {
+    "name": "@modelcontextprotocol/sdk",
+    "transport": "streamable-http",
+    "path": "/api/mcp/mcp"
+  },
+  "versions": {
+    "node": "v20.20.1",
+    "next": "16.2.6",
+    "mcpSdk": "1.29.0"
+  },
+  "assertions": [
+    {
+      "name": "production fixture responds on loopback",
+      "status": "pass"
+    },
+    {
+      "name": "MCP initializes with the fixture bearer token",
+      "status": "pass"
+    },
+    {
+      "name": "MCP discovers search_products and its query schema",
+      "status": "pass"
+    },
+    {
+      "name": "MCP returns the expected catalog products and prices",
+      "status": "pass"
+    },
+    {
+      "name": "Public HTTP action returns the same products and prices",
+      "status": "pass",
+      "httpStatus": 200
+    },
+    {
+      "name": "MCP rejects initialization with no bearer token",
+      "status": "pass",
+      "httpStatus": 401
+    },
+    {
+      "name": "MCP rejects initialization with an incorrect bearer token",
+      "status": "pass",
+      "httpStatus": 401
+    },
+    {
+      "name": "MCP rejects an empty product query",
+      "status": "pass"
+    },
+    {
+      "name": "HTTP rejects an empty product query",
+      "status": "pass",
+      "httpStatus": 400
+    }
+  ],
+  "evidence": {
+    "tool": "search_products",
+    "arguments": {
+      "q": "merch"
+    },
+    "protocolVersion": "2025-11-25",
+    "results": [
+      {
+        "id": "mug",
+        "name": "LLM Mug",
+        "price": 18
+      },
+      {
+        "id": "stickers",
+        "name": "Sticker Pack",
+        "price": 9
+      }
+    ]
+  },
+  "metrics": {
+    "elapsedMs": 36,
+    "inputTokens": null,
+    "outputTokens": null,
+    "costUsd": null
+  },
+  "limitations": [
+    "Scripted call with the official MCP SDK against a fixed, public catalog fixture.",
+    "Elapsed time covers the MCP connection, discovery, and catalog lookup.",
+    "Model task selection, GUI comparison, and tenant isolation are unmeasured."
+  ]
+}

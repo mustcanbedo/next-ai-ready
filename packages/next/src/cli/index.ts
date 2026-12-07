@@ -205,8 +205,8 @@ export async function runCli(argv: string[]): Promise<number> {
       }
 
       case "mcp": {
-        // Blocks until the client disconnects. All logging goes to stderr so
-        // stdout stays a clean JSON-RPC channel.
+        // The transport listens on stdin after setup. Diagnostics go to
+        // stderr to keep stdout a clean JSON-RPC channel.
         await runMcpStdio({ noResources: flags.has("--no-resources") });
         return 0;
       }
@@ -252,6 +252,13 @@ export {
 } from "./audit.js";
 
 export async function main(): Promise<void> {
-  const code = await runCli(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  const code = await runCli(args);
+  if (args[0] === "mcp" && code === 0) {
+    // MCP connect returns once stdin listeners are installed. Let those
+    // listeners keep the process alive until the client's input stream ends.
+    process.exitCode = code;
+    return;
+  }
   process.exit(code);
 }

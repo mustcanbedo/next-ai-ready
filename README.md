@@ -13,6 +13,8 @@
 
 **Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.** Add authenticated agent actions later, when you need them.
 
+**Trying a business task with your coding agent?** Run the [catalog example](./examples/ecommerce/README.md) to retrieve products and prices over MCP. Use the [Next AI Ready Skill](./skills/next-ai-ready/SKILL.md) to work through one read-only task in your own application.
+
 ## Start in 10 minutes
 
 ```bash

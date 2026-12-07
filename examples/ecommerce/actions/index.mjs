@@ -1,31 +1,22 @@
-import { defineActions, defineAction } from "next-ai-ready";
-import { z } from "zod";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { defineActions, defineAction } from "next-ai-ready/actions";
+import { z } from "zod";
+import { catalogSearchInput, searchProducts } from "../lib/catalog.mjs";
 
-const PRODUCTS = [
-  { id: "hoodie", name: "AI Hoodie", price: 49, tags: ["apparel"] },
-  { id: "mug", name: "LLM Mug", price: 18, tags: ["merch"] },
-  { id: "stickers", name: "Sticker Pack", price: 9, tags: ["merch"] },
-];
+const PRODUCT_PAGE_IDS = new Set(["hoodie", "mug"]);
 
 export default defineActions([
   defineAction({
     name: "search_products",
-    description: "Search the product catalog by keyword.",
-    whenToUse: "User asks about products, pricing, or availability.",
+    description: "Find public catalog products by name or tag and return their prices in USD.",
+    whenToUse: "User asks to find public catalog products or check their prices.",
     public: true,
-    input: z.object({ q: z.string().min(1) }),
+    input: catalogSearchInput,
     output: z.object({
       results: z.array(z.object({ id: z.string(), name: z.string(), price: z.number() })),
     }),
-    handler: async ({ q }) => {
-      const needle = q.toLowerCase();
-      const results = PRODUCTS.filter(
-        (p) => p.name.toLowerCase().includes(needle) || p.tags.some((t) => t.includes(needle)),
-      );
-      return { results };
-    },
+    handler: ({ q }) => ({ results: searchProducts(q) }),
   }),
   defineAction({
     name: "get_product_page",
@@ -35,6 +26,8 @@ export default defineActions([
     input: z.object({ id: z.string() }),
     output: z.object({ markdown: z.string().nullable() }),
     handler: async ({ id }) => {
+      if (!PRODUCT_PAGE_IDS.has(id)) return { markdown: null };
+
       try {
         const md = await readFile(join(process.cwd(), "content", "products", `${id}.mdx`), "utf8");
         return { markdown: md };

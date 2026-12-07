@@ -2,12 +2,18 @@
   "name": "@next-ai-ready/example-ecommerce",
   "version": "0.0.0",
   "private": true,
-  "description": "E-commerce demo — Capability plane with product search action (R-09).",
+  "description": "Read-only catalog search fixture for Next.js, HTTP Actions, and MCP.",
   "scripts": {
-    "build": "node ../../packages/meta/dist/cli.js build"
+    "build": "node ../../packages/meta/dist/cli.js build && next build",
+    "start": "next start"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "mcp-handler": "1.1.0",
+    "next": "16.2.6",
     "next-ai-ready": "workspace:*",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
     "zod": "^4.4.3"
   }
 }

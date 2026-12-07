@@ -147,7 +147,7 @@
     },
     "/api/actions/search_products": {
       "post": {
-        "description": "User asks about products, pricing, or availability.",
+        "description": "User asks to find public catalog products or check their prices.",
         "operationId": "search_products",
         "requestBody": {
           "content": {
@@ -156,6 +156,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "q": {
+                    "maxLength": 80,
                     "minLength": 1,
                     "type": "string"
                   }
@@ -294,8 +295,8 @@
             "description": "Handler error"
           }
         },
-        "summary": "Search the product catalog by keyword.",
-        "x-ai-when-to-use": "User asks about products, pricing, or availability."
+        "summary": "Find public catalog products by name or tag and return their prices in USD.",
+        "x-ai-when-to-use": "User asks to find public catalog products or check their prices."
       }
     }
   },

@@ -9,6 +9,8 @@
     "@next-ai-ready/example-ecommerce#build": {
       "dependsOn": ["^build"],
       "outputs": [
+        ".next/**",
+        "!.next/cache/**",
         ".next-ai-ready/**",
         "public/llms.txt",
         "public/llms-full.txt",

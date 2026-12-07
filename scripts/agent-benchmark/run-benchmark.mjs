@@ -15,6 +15,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const adapterFile = join(here, "adapter.mjs");
 const taskOptions = Object.keys(tasks).join(", ");
 const maxCalls = 8;
+const reviewPolicy = "approval_policy={granular={sandbox_approval=false,rules=false,mcp_elicitations=true,request_permissions=false,skill_approval=false}}";
+const toolNames = new Set([
+  "browser_view", "browser_search_catalog", "browser_search_docs", "browser_follow_link",
+  ...Object.values(tasks).flatMap(({ sdkTools }) => sdkTools),
+]);
 const cleanEnv = localEnvironment(process.env);
 const browserEnv = localEnvironment(process.env, browserEnvironmentNames);
 const codexEnv = localEnvironment(process.env, [...browserEnvironmentNames, "CODEX_HOME"]);
@@ -37,7 +42,7 @@ function parse() {
     "catalog-port": { type: "string" }, "docs-port": { type: "string" },
   } });
   if (values.help) {
-    console.log("node run-benchmark.mjs --repo REPO [--plan | --preflight | --run --out DIR] [--task TASK] [--pairs 1-10] [--timeout-seconds 30-180]");
+    console.log("node run-benchmark.mjs --repo REPO [--plan | --preflight | --run --out DIR] [--task TASK] [--pairs 1-10] [--timeout-seconds 30-300]");
     console.log("Available tasks: " + taskOptions + ". Default: both tasks.");
     return null;
   }
@@ -55,7 +60,7 @@ function parse() {
   if (new Set(taskIds).size !== taskIds.length || taskIds.some((taskId) => !Object.hasOwn(tasks, taskId)) ||
       !/^[a-z0-9][a-z0-9.-]{0,39}$/.test(values.model) || !["low", "medium", "high", "xhigh"].includes(values.effort) ||
       !["gui", "mcp"].includes(firstMode) || !Number.isInteger(pairs) || pairs < 1 || pairs > 10 ||
-      !Number.isInteger(seconds) || seconds < 30 || seconds > 180 ||
+      !Number.isInteger(seconds) || seconds < 30 || seconds > 300 ||
       Object.values(ports).some((port) => port !== null && (!Number.isInteger(port) || port < 1024 || port > 65535))) {
     throw new Error("Use fixed tasks and valid pilot settings. See --help.");
   }
@@ -174,8 +179,12 @@ async function readTrace(path) {
   for (const line of text.split("\n").filter(Boolean)) {
     try { events.push(JSON.parse(line)); } catch { incomplete = true; }
   }
-  return { adapter: events.find(({ type }) => type === "adapter") ?? null, incomplete,
-    trace: events.filter(({ type }) => type === "action").sort((a, b) => a.index - b.index) };
+  const { observedAtMs: adapterReadyMs, ...metadata } = events.find(({ type }) => type === "adapter") ?? {};
+  return {
+    adapter: adapterReadyMs !== undefined ? metadata : null, adapterReadyMs, incomplete,
+    dispatches: events.filter(({ type }) => type === "dispatch").sort((a, b) => a.index - b.index),
+    trace: events.filter(({ type }) => type === "action").sort((a, b) => a.index - b.index),
+  };
 }
 
 async function preflightTask(settings, fixtures, scratch, taskId, mode) {
@@ -203,9 +212,9 @@ async function preflightTask(settings, fixtures, scratch, taskId, mode) {
     } else {
       for (const [name, input] of checks[taskId][mode]) await call(name, input);
     }
-    const { adapter, trace, incomplete } = await readTrace(tracePath);
+    const { adapter, dispatches, trace, incomplete } = await readTrace(tracePath);
     const evidence = verify(taskId, checks[taskId].answer, trace, trace.length);
-    if (incomplete || !adapter || !evidence.assertions.slice(1).every(({ pass }) => pass)) {
+    if (incomplete || !adapter || dispatches.length !== trace.length || !evidence.assertions.slice(1).every(({ pass }) => pass)) {
       throw new Error("Deterministic observation could not be verified: " + taskId + " / " + mode);
     }
     return { taskId, mode, status: "pass", adapter };
@@ -219,8 +228,10 @@ function readCliEvents(stream, state) {
   lines.on("line", (line) => {
     let event;
     try { event = JSON.parse(line); } catch { return; }
+    if (event.type === "turn.started") state.turnStartedMs = elapsed(state);
     if (event.type === "turn.completed") {
       state.completed = true;
+      state.turnCompletedMs = elapsed(state);
       state.usage = Object.fromEntries(usageKeys
         .filter((key) => Number.isSafeInteger(event.usage?.[key]) && event.usage[key] >= 0).map((key) => [key, event.usage[key]]));
     }
@@ -232,28 +243,63 @@ function readCliEvents(stream, state) {
     }
     if (item?.type === "error") observeFailure(state, item.message);
     if (item?.type === "mcp_tool_call" && typeof item.id === "string") {
-      (item.server === "fixture" ? state.fixtureCalls : state.outsideCalls).add(item.id);
+      if (item.server !== "fixture" || !toolNames.has(item.tool)) state.outsideCalls.add(item.id);
+      if (item.server === "fixture") {
+        let call = state.fixtureCalls.get(item.id);
+        if (!call) {
+          call = { operation: toolNames.has(item.tool) ? item.tool : null, startMs: null, terminalMs: null, status: "incomplete" };
+          state.fixtureCalls.set(item.id, call);
+        }
+        if (event.type === "item.started") call.startMs = elapsed(state);
+        if (event.type === "item.completed") {
+          call.terminalMs = elapsed(state);
+          call.status = item.status === "completed" ? "completed" : item.status === "failed" ? "failed" : "unknown";
+          call.reason = observeFailure(state, item.error?.message ?? item.error) ?? null;
+        }
+      }
     }
     if (typeof item?.id === "string" && extraTool.test(item.type)) state.outsideCalls.add(item.id);
   });
   return once(lines, "close");
 }
 
-function observeFailure(state, message) {
-  if (typeof message !== "string") return;
-  if (/approval|permission denied|policy denied|mcp call.*(?:denied|cancelled)/i.test(message)) state.blocked = "approval_or_permission";
-  else if (/log[ -]?in|not authenticated|credentials|token refresh/i.test(message)) state.blocked ??= "authentication";
-  else if (/mcp.*(?:failed to start|not ready|startup|connection closed)/i.test(message)) state.blocked ??= "adapter_startup";
-  else if (/usage limit|rate limit|quota exceeded/i.test(message)) state.blocked ??= "account_limit";
+function elapsed(state) {
+  return Math.round(performance.now() - state.started);
+}
+
+const diagnostics = [
+  ["approval_unavailable", /interactive approval is unavailable/i, true],
+  ["approval_policy_refused", /approval policy is never|policy denied/i, true],
+  ["approval_cancelled", /MCP tool call cancelled|approval.*cancelled/i, true],
+  ["approval_or_permission", /permission denied|approval.*(?:denied|declined|required)/i, true],
+  ["provider_transport_fallback", /falling back from WebSockets to HTTPS/i],
+  ["provider_reconnect_timeout", /reconnecting.*timed out/i],
+  ["provider_reconnect", /reconnecting|stream closed before response\.completed/i],
+  ["adapter_startup", /mcp.*(?:failed to start|not ready|startup|connection closed)/i, true],
+  ["tool_timeout", /(?:mcp|tool call).*timed?\s*out|tool call.*timeout/i],
+  ["provider_timeout", /request timed out/i],
+  ["authentication", /not authenticated|token refresh failed|log in to continue/i, true],
+  ["account_limit", /usage limit|rate limit|quota exceeded/i, true],
+];
+
+function observeFailure(state, message, source = "event") {
+  if (typeof message !== "string") return null;
+  const match = diagnostics.find(([, pattern]) => pattern.test(message));
+  if (!match) return null;
+  const [category, , blocker] = match;
+  if (state.diagnostics.length < 80) state.diagnostics.push({ category, source, offsetMs: elapsed(state) });
+  if (blocker) state.blocked ??= category;
+  return category;
 }
 
 function codexArguments(settings, task, cwd, schema, origin, trace) {
   const mcp = "mcp_servers.fixture={command=" + JSON.stringify(process.execPath) + ",args=" +
     JSON.stringify([adapterFile, settings.repo, task.taskId, task.mode, origin, trace, String(maxCalls)]) +
-    ',default_tools_approval_mode="approve",startup_timeout_sec=15,tool_timeout_sec=15,' +
+    ',startup_timeout_sec=15,tool_timeout_sec=15,' +
     "env_vars=" + JSON.stringify(browserEnvironmentNames) + "}";
   return [
-    "--no-daemon", "-a", "never", "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral",
+    "--no-daemon", "exec", "--strict-config", "--ignore-user-config", "--ignore-rules", "--ephemeral",
+    "-c", reviewPolicy, "-c", 'approvals_reviewer="auto_review"',
     "--skip-git-repo-check", "--sandbox", "read-only", "--model", settings.model,
     "-c", "model_provider=\"openai\"", "-c", "forced_login_method=\"chatgpt\"", "-c", "web_search=\"disabled\"",
     "-c", "model_reasoning_effort=" + JSON.stringify(settings.effort), "-c", mcp,
@@ -292,21 +338,29 @@ async function runTrial(settings, fixtures, scratch, planned, position, versions
   const traceFile = join(scratch, runId + ".jsonl");
   await writeFile(schema, JSON.stringify(tasks[planned.taskId].schema), { mode: 0o600 });
   const args = codexArguments(settings, planned, cwd, schema, fixtures[planned.taskId].origin, traceFile);
-  const startedAt = new Date().toISOString();
   const started = performance.now();
+  const startedWall = performance.timeOrigin + started;
+  const startedAt = new Date(startedWall).toISOString();
   const child = childProcess(args, cwd, codexEnv, cli, ["ignore", "pipe", "pipe"]);
-  const state = { fixtureCalls: new Set(), outsideCalls: new Set() };
+  const state = { started, fixtureCalls: new Map(), outsideCalls: new Set(), diagnostics: [] };
   const lines = readCliEvents(child.stdout, state);
-  child.stderr.on("data", (chunk) => observeFailure(state, chunk.toString("utf8")));
+  const stderr = createInterface({ input: child.stderr, crlfDelay: Infinity });
+  stderr.on("line", (line) => observeFailure(state, line, "stderr"));
+  const stderrClosed = once(stderr, "close");
   const exitCode = await waitRun(child, settings.timeoutMs, state);
-  await lines;
+  await Promise.all([lines, stderrClosed]);
   const elapsedMs = Math.round(performance.now() - started);
-  const { adapter, trace, incomplete } = await readTrace(traceFile);
+  const { adapter, adapterReadyMs, dispatches, trace: completedTrace, incomplete } = await readTrace(traceFile);
+  const offset = (absolute) => Number.isFinite(absolute) ? Math.max(0, Math.round(absolute - startedWall)) : null;
+  const trace = completedTrace.map(({ observedAtMs, ...event }) => ({ ...event, completedOffsetMs: offset(observedAtMs) }));
+  const adapterDispatches = dispatches.map(({ observedAtMs, ...event }) => ({ ...event, receivedOffsetMs: offset(observedAtMs) }));
+  const modelFixtureCalls = [...state.fixtureCalls.values()];
+  const adapterIncomplete = adapterDispatches.filter(({ index }) => !trace.some((event) => event.index === index)).length;
   const outcome = verify(planned.taskId, state.answer, trace, state.fixtureCalls.size);
   const assertions = [
     ...outcome.assertions,
     { name: "used_only_fixture_tools", pass: state.outsideCalls.size === 0 && !trace.some(({ reason }) => reason === "unknown_tool") },
-    { name: "has_complete_adapter_evidence", pass: Boolean(adapter) && !incomplete },
+    { name: "has_complete_adapter_evidence", pass: Boolean(adapter) && !incomplete && adapterIncomplete === 0 },
     { name: "respected_operation_limit", pass: !trace.some(({ reason }) => reason === "operation_budget") },
   ];
   let status = "pass";
@@ -325,6 +379,14 @@ async function runTrial(settings, fixtures, scratch, planned, position, versions
     metrics: { wallClockCapMs: settings.timeoutMs, adapterCallCap: maxCalls, elapsedMs,
       modelFixtureToolCalls: state.fixtureCalls.size, otherModelToolCalls: state.outsideCalls.size,
       reportedUsage: state.usage ?? null, costUsd: null },
+    approval: { sandbox: "read-only", reviewer: "auto_review", enabledApprovalCategory: "mcp_elicitations" },
+    timing: { turnStartedMs: state.turnStartedMs ?? null, turnCompletedMs: state.turnCompletedMs ?? null,
+      adapterReadyMs: offset(adapterReadyMs), modelFixtureCalls, adapterDispatches, diagnostics: state.diagnostics },
+    callAccounting: { cliFixtureCalls: modelFixtureCalls.length,
+      cliFixtureTerminalCalls: modelFixtureCalls.filter(({ terminalMs }) => terminalMs !== null).length,
+      adapterReceivedCalls: adapterDispatches.length, adapterTerminalCalls: trace.length,
+      adapterIncompleteCalls: adapterIncomplete, cliMinusAdapterReceived: modelFixtureCalls.length - adapterDispatches.length,
+      adapterTraceMayBeTruncated: incomplete || adapterDispatches.length === 40 },
     assertions, result: outcome.result, evidence: trace,
   };
 }

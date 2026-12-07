@@ -51,7 +51,7 @@ const adapter = mode === "gui"
   : await openMcpAdapter();
 
 function write(event) {
-  appendFileSync(tracePath, JSON.stringify(event) + "\n", { mode: 0o600 });
+  appendFileSync(tracePath, JSON.stringify({ ...event, observedAtMs: performance.timeOrigin + performance.now() }) + "\n", { mode: 0o600 });
 }
 
 function sdkResult(result, isError = false) {
@@ -71,11 +71,16 @@ write({
 let actions = 0;
 const names = new Set(adapter.tools.map(({ name }) => name));
 const server = new Server({ name: "comparison-fixture", version: "1.0.0" }, { capabilities: { tools: {} } });
-server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: adapter.tools }));
+server.setRequestHandler(ListToolsRequestSchema, () => ({
+  tools: adapter.tools.map((tool) => ({
+    ...tool, annotations: { ...tool.annotations, readOnlyHint: true, openWorldHint: false },
+  })),
+}));
 server.setRequestHandler(CallToolRequestSchema, async ({ params: { name, arguments: args = {} } }) => {
   const operation = names.has(name) ? name : null;
   const started = performance.now();
   const index = ++actions;
+  if (index <= 40) write({ type: "dispatch", operation, index });
   if (!operation || index > Number(maxCalls)) {
     const reason = operation ? "operation_budget" : "unknown_tool";
     if (index <= 40) write({ type: "action", operation, index, status: "blocked", elapsedMs: 0, reason });

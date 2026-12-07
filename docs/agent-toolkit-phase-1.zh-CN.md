@@ -12,7 +12,7 @@ corepack pnpm --filter '@next-ai-ready/example-ecommerce...' -r build
 corepack pnpm verify:agent-task
 ```
 
-验收程序临时启动本机生产构建，用 MCP 客户端发现和调用 `search_products`，然后用 HTTP Action 核对业务结果。它也检查无凭据、凭据错误和空查询的响应。成功时输出 `catalog.search.v1 PASS` 和两行商品。失败或缺少运行条件时返回非零退出码。要保存本次实际结果，可运行 `node scripts/verify-agent-task.mjs --json > catalog-result.json`。
+验收程序临时启动本机生产构建，用 MCP 客户端发现和调用 `search_products`，然后用 HTTP Action 核对业务结果。它还会换一个搜索词、查一个不存在的商品，并检查无凭据、凭据错误和空查询的响应。成功时输出 `catalog.search.v1 PASS` 和两行商品。失败或缺少运行条件时返回非零退出码。要保存本次实际结果，可运行 `node scripts/verify-agent-task.mjs --json > catalog-result.json`。
 
 手工核对时，在仓库根目录运行以下命令，再打开 [本地商品查询](http://127.0.0.1:3043/?q=merch)。试试 `hoodie`（一件，49 美元）或一个不存在的商品。完成后按 Ctrl+C 关闭本地服务。
 
@@ -55,6 +55,8 @@ codex -c 'mcp_servers.catalog.command="node"' \
 | 仓库回归 | 空目录从锁文件安装、构建和任务复测通过，6 项专项回归通过。`pnpm lint` 和 `pnpm verify:release` 也已通过，包含用本地打包产物安装到 Next.js 15 项目后执行生产构建。 |
 
 ## 后续阶段
+
+各阶段交付前执行 [Owner 自省验收](./agent-toolkit-owner-review.zh-CN.md)。第一阶段已完成反例测试和网页复核，更新后的任务验收含 13 项断言。
 
 | 阶段 | 交付与验收条件 |
 | --- | --- |

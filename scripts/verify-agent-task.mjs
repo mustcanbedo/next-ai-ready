@@ -27,7 +27,7 @@ const EXPECTED = {
 const REQUEST_TIMEOUT_MS = 5_000;
 const STARTUP_TIMEOUT_MS = 30_000;
 
-export function assertMcpTaskResult(result) {
+export function assertMcpTaskResult(result, expected = EXPECTED) {
   assert.ok(result?.isError === undefined || result.isError === false, "MCP tool reported an error");
   assert.equal(result?.content?.length, 1, "MCP task requires exactly one result content item");
   assert.equal(result.content[0]?.type, "text", "MCP result must carry a JSON text item");
@@ -37,14 +37,14 @@ export function assertMcpTaskResult(result) {
   } catch {
     assert.fail("MCP result is not valid JSON");
   }
-  assert.deepEqual(payload, EXPECTED, "MCP result does not match the expected products and prices");
+  assert.deepEqual(payload, expected, "MCP result does not match the expected products and prices");
   return payload;
 }
 
-export function assertHttpTaskResult(status, body) {
+export function assertHttpTaskResult(status, body, expected = EXPECTED) {
   assert.equal(status, 200, "HTTP action did not return status 200");
   assert.equal(body?.ok, true, "HTTP action did not return ok: true");
-  assert.deepEqual(body.data, EXPECTED, "HTTP result does not match the expected products and prices");
+  assert.deepEqual(body.data, expected, "HTTP result does not match the expected products and prices");
   return body.data;
 }
 
@@ -230,6 +230,22 @@ async function verifyAgentTask() {
       assertHttpTaskResult(response.status, await response.json());
       return { httpStatus: response.status };
     });
+
+    // Independent expectations catch a catalog that returns the demo answer for every query.
+    for (const { q, expected } of [
+      { q: "  HoOdIe  ", expected: { results: [{ id: "hoodie", name: "AI Hoodie", price: 49 }] } },
+      { q: "no-such-catalog-item", expected: { results: [] } },
+    ]) {
+      await check(`MCP search matches the catalog for ${JSON.stringify(q)}`, async () => {
+        const { results } = assertMcpTaskResult(await callTool({ q }), expected);
+        return { query: q, results };
+      });
+      await check(`HTTP search matches the catalog for ${JSON.stringify(q)}`, async () => {
+        const response = await invokeHttp({ q });
+        const { results } = assertHttpTaskResult(response.status, await response.json(), expected);
+        return { query: q, results, httpStatus: response.status };
+      });
+    }
 
     const wrongToken = `${FIXTURE_TOKEN.slice(0, -1)}x`;
     for (const [name, authorization] of [["no bearer token", undefined], ["an incorrect bearer token", `Bearer ${wrongToken}`]]) {

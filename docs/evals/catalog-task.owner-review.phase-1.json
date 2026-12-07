@@ -1,0 +1,114 @@
+{
+  "scope": "Phase 1 public catalog fixture",
+  "baselineCommit": "25d9e38",
+  "changeInTemporaryCopy": "In examples/ecommerce/lib/catalog.mjs set the search needle to \"merch\" for every valid query, then rebuild the example.",
+  "command": "node scripts/verify-agent-task.mjs --json",
+  "originalVerifierOnIncorrectSearch": {
+    "runId": "294f7c9b-f9be-49e2-bb96-d4e6af3fe0cd",
+    "startedAt": "2026-12-07T10:54:27.262Z",
+    "status": "pass",
+    "exitCode": 0,
+    "passedAssertions": 9
+  },
+  "updatedVerifierOnSameIncorrectSearch": {
+    "runId": "e326cc0c-ed2e-4ecd-a6f2-f8cb71636055",
+    "startedAt": "2026-12-07T10:55:23.541Z",
+    "status": "fail",
+    "exitCode": 1,
+    "passedAssertions": 5,
+    "failedCheck": {
+      "name": "MCP search matches the catalog for \"  HoOdIe  \"",
+      "status": "fail",
+      "reason": "MCP result does not match the expected products and prices\n+ actual - expected\n\n  {\n    results: [\n      {\n+       id: 'mug',\n+       name: 'LLM Mug',\n+       price: 18\n+     },\n+     {\n+       id: 'stickers',\n+       name: 'Sticker Pack',\n+       price: 9\n-       id: 'hoodie',\n-       name: 'AI Hoodie',\n-       price: 49\n      }\n    ]\n  }"
+    }
+  },
+  "updatedVerifierOnRestoredSearch": {
+    "runId": "838a882b-e049-4e2f-a9f6-eb61bccf5920",
+    "startedAt": "2026-12-07T10:55:25.990Z",
+    "status": "pass",
+    "exitCode": 0,
+    "passedAssertions": 13,
+    "versions": {
+      "node": "v20.20.1",
+      "next": "16.2.6",
+      "mcpSdk": "1.29.0"
+    },
+    "alternateQueries": [
+      {
+        "name": "MCP search matches the catalog for \"  HoOdIe  \"",
+        "status": "pass",
+        "query": "  HoOdIe  ",
+        "results": [
+          {
+            "id": "hoodie",
+            "name": "AI Hoodie",
+            "price": 49
+          }
+        ]
+      },
+      {
+        "name": "HTTP search matches the catalog for \"  HoOdIe  \"",
+        "status": "pass",
+        "query": "  HoOdIe  ",
+        "results": [
+          {
+            "id": "hoodie",
+            "name": "AI Hoodie",
+            "price": 49
+          }
+        ],
+        "httpStatus": 200
+      },
+      {
+        "name": "MCP search matches the catalog for \"no-such-catalog-item\"",
+        "status": "pass",
+        "query": "no-such-catalog-item",
+        "results": []
+      },
+      {
+        "name": "HTTP search matches the catalog for \"no-such-catalog-item\"",
+        "status": "pass",
+        "query": "no-such-catalog-item",
+        "results": [],
+        "httpStatus": 200
+      }
+    ]
+  },
+  "browserForm": {
+    "browser": "Chrome/158.0.8127.108",
+    "observed": [
+      {
+        "query": "merch",
+        "rows": [
+          [
+            "LLM Mug",
+            "mug",
+            "18.00"
+          ],
+          [
+            "Sticker Pack",
+            "stickers",
+            "9.00"
+          ]
+        ],
+        "emptyState": ""
+      },
+      {
+        "query": "  HoOdIe  ",
+        "rows": [
+          [
+            "AI Hoodie",
+            "hoodie",
+            "49.00"
+          ]
+        ],
+        "emptyState": ""
+      },
+      {
+        "query": "no-such-catalog-item",
+        "rows": [],
+        "emptyState": "No products match “no-such-catalog-item”."
+      }
+    ]
+  }
+}

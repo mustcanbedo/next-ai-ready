@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-07",
+  "scope": "First-party reruns of two upstream native tools. Neither project has confirmed adoption or returned an independent rerun as of the invitations below.",
+  "shadcn": {
+    "contact": "https://github.com/shadcn-ui/ui/pull/13023#issuecomment-7485464189",
+    "issue": "https://github.com/shadcn-ui/ui/issues/9730",
+    "revisions": {
+      "base": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+      "head": "a39fe65a26c64ff8453d958938cda9b34165bdf5"
+    },
+    "build": {
+      "pnpm": "10.33.4",
+      "serverCliVersion": "4.24.1",
+      "dependencyInstall": "Exact same upstream pnpm lock. Base public registry install. Head offline from disposable store. Frozen lock and dependency lifecycle scripts disabled on both.",
+      "siblingBuildCommand": "corepack pnpm --filter 'shadcn...' build",
+      "pnpmLockSha256": "9591e4cfd79f474592540303bce54cd5b61c099844925facce8100d29ba69fea"
+    },
+    "setup": "Use a root components.json with no additional registries. Copy it to packages/ui/components.json and add a registries entry for @acme pointing to https://example.invalid/r/{name}.json. Build each pinned upstream CLI. Launch the built CLI from the fixture root with mcp --cwd packages/ui.",
+    "call": {
+      "name": "get_project_registries",
+      "arguments": {}
+    },
+    "protocol": {
+      "client": "@modelcontextprotocol/sdk 1.29.0 StdioClientTransport",
+      "node": "v26.3.0",
+      "runFinished": [
+        "2026-12-07T14:33:56.162Z",
+        "2026-12-07T14:34:32.458Z"
+      ],
+      "runsAgree": true,
+      "checks": [
+        {
+          "label": "base-explicit-cwd",
+          "startDirectory": "fixture",
+          "cliArgs": [
+            "mcp",
+            "--cwd",
+            "packages/ui"
+          ],
+          "registryRows": [
+            "@shadcn"
+          ],
+          "status": "pass"
+        },
+        {
+          "label": "head-explicit-cwd",
+          "startDirectory": "fixture",
+          "cliArgs": [
+            "mcp",
+            "--cwd",
+            "packages/ui"
+          ],
+          "registryRows": [
+            "@shadcn",
+            "@acme"
+          ],
+          "status": "pass"
+        },
+        {
+          "label": "base-leaf-cwd-control",
+          "startDirectory": "fixture/packages/ui",
+          "cliArgs": [
+            "mcp"
+          ],
+          "registryRows": [
+            "@shadcn",
+            "@acme"
+          ],
+          "status": "pass"
+        },
+        {
+          "label": "head-root-default-control",
+          "startDirectory": "fixture",
+          "cliArgs": [
+            "mcp"
+          ],
+          "registryRows": [
+            "@shadcn"
+          ],
+          "status": "pass"
+        }
+      ]
+    },
+    "codex": {
+      "client": "Codex CLI 0.174.0-alpha.17",
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "xhigh",
+      "vsCodeExtensionTested": false,
+      "runs": [
+        {
+          "side": "base",
+          "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+          "completedCalls": 1,
+          "registryRows": [
+            "@shadcn"
+          ],
+          "elapsedMs": 161920,
+          "providerTimeoutEventsBeforeRecovery": 4,
+          "exitCode": 0
+        },
+        {
+          "side": "head",
+          "revision": "a39fe65a26c64ff8453d958938cda9b34165bdf5",
+          "completedCalls": 1,
+          "registryRows": [
+            "@shadcn",
+            "@acme"
+          ],
+          "elapsedMs": 163395,
+          "providerTimeoutEventsBeforeRecovery": 4,
+          "exitCode": 0
+        }
+      ]
+    },
+    "requestedUpstreamCheck": "Run the patch in the VS Code/Codex extension setup and share extension version and registry rows."
+  },
+  "mui": {
+    "contact": "https://github.com/mui/material-ui/issues/46778#issuecomment-7485405286",
+    "reportedInput": "https://github.com/mui/material-ui/issues/46778#issuecomment-3420027487",
+    "packages": {
+      "@mui/mcp": "0.1.11",
+      "@mui/x-agent-tools": "0.1.11",
+      "@modelcontextprotocol/sdk": "1.32.2"
+    },
+    "protocolVersion": "2025-11-25",
+    "transport": "MCP stdio JSON-RPC with raw UTF-8 line measurement",
+    "call": {
+      "name": "fetchDocs",
+      "arguments": {
+        "urls": [
+          "https://mui.com/material-ui/react-dialog/",
+          "https://mui.com/material-ui/react-modal/"
+        ]
+      }
+    },
+    "initialSandboxRun": {
+      "status": "incomplete",
+      "diagnostics": [
+        "ENOTFOUND",
+        "fetch failed"
+      ],
+      "textBytes": 142,
+      "fullHtmlDocuments": 0
+    },
+    "runs": [
+      {
+        "checkedAt": "2026-12-07T14:36:05.319Z",
+        "node": "v22.22.1",
+        "status": "pass",
+        "textSha256": "a5341cc6e9f66ab98114cd82d6b4cc5962230d7e84c6c68536a669306490c79a"
+      },
+      {
+        "checkedAt": "2026-12-07T14:36:54.988Z",
+        "node": "v26.3.0",
+        "status": "pass",
+        "textSha256": "a5341cc6e9f66ab98114cd82d6b4cc5962230d7e84c6c68536a669306490c79a"
+      }
+    ],
+    "matchingResult": {
+      "contentTypes": [
+        "text"
+      ],
+      "isError": null,
+      "structuredContentPresent": false,
+      "utf8TextBytes": 740340,
+      "unicodeCodePoints": 740277,
+      "utf16CodeUnits": 740284,
+      "textSha256": "a5341cc6e9f66ab98114cd82d6b4cc5962230d7e84c6c68536a669306490c79a",
+      "jsonRpcUtf8BytesIncludingLf": 752287,
+      "fullHtmlDocuments": 2,
+      "pages": [
+        {
+          "url": "https://mui.com/material-ui/react-dialog/",
+          "utf8Bytes": 378821,
+          "sha256": "0d5989a17044094a84c907c94d52a8274d12869bd6472a8ce4a416ee3d60cfdf",
+          "htmlDocument": true,
+          "hasComponentHeading": true,
+          "hasArticleMarkup": true,
+          "containsHydrationMarkup": true
+        },
+        {
+          "url": "https://mui.com/material-ui/react-modal/",
+          "utf8Bytes": 361518,
+          "sha256": "cd347eef16d0482e0a12c4ff8c7dba4e30c63c1b25f95cdb2fa031dd5e21e2b5",
+          "htmlDocument": true,
+          "hasComponentHeading": true,
+          "hasArticleMarkup": true,
+          "containsHydrationMarkup": true
+        }
+      ],
+      "failedUrls": []
+    },
+    "modelCalls": 0,
+    "claudeCodeInvoked": false,
+    "measuredClientTokens": null,
+    "requestedUpstreamCheck": "Run the same input in Claude Code, identify the client version and whether both guides are visible, saved to a file, or rejected."
+  }
+}

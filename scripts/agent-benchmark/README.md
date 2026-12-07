@@ -1,0 +1,35 @@
+# Compare two read-only tasks through a browser and MCP
+
+The tasks ask for public merchandise IDs and prices, and for the documented authentication settings of the English documentation MCP server. Each pair uses the same model, reasoning effort, prompt, answer schema, data, caller permissions and deadline. The browser arm uses Playwright to operate visible form and search controls in Chrome. The MCP arm uses the official SDK to call the fixture's existing read-only tools over stdio.
+
+## Reproduce from the repository root
+
+Use the repository's pinned pnpm, Node.js 20.20.1 or later, a local Chrome installation and the Codex CLI. The real model runs require a ChatGPT login. Set `CHROME_BIN` only if Chrome is outside its usual location. Build the fixtures from the same checkout. The source CLI includes the stdio startup fix.
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm --filter next-ai-ready... build
+corepack pnpm --filter @next-ai-ready/example-ecommerce build
+corepack pnpm --filter docs-site build
+node --test scripts/agent-benchmark/benchmark-contract.test.mjs
+corepack pnpm benchmark:agent --plan
+corepack pnpm benchmark:agent --preflight
+```
+
+Preflight opens real local browser controls and checks the native tool responses deterministically. It makes zero model calls. The runner starts both examples on temporary loopback ports. To test already running builds from this checkout, supply `--catalog-port` and `--docs-port`.
+
+## Run a measured pair for each task
+
+```sh
+corepack pnpm benchmark:agent --run --out ./benchmark-receipts --pairs 1 --effort xhigh --timeout-seconds 120
+```
+
+Use a new output directory for each invocation. The example requests four model runs through the current ChatGPT account. The runner checks the login type and supplies a credential allowlist to the child process. Each turn starts in an empty ephemeral project with one fixture adapter, up to eight operations, a fresh GUI context or stdio connection, and a 120-second default deadline. The two modes alternate first position by task and pair. A blocked prerequisite stops the schedule. The summary keeps the attempted and scheduled counts and writes a failing exit status for any incomplete or failed evaluation.
+
+Success requires both the correct answer and a successful tool trace showing its source. The receipt contains the allowed result fields, failure code, fixture and client versions, action count, elapsed time, and token counts when the CLI reports them. Unreported model revisions and dollar costs remain unknown. The elapsed time includes Codex startup, model and tools. Starting the two websites and deterministic preflight are outside the timer. Browser calls operate groups of visible controls. A search call, for example, fills the search field and submits it. Report their counts as model-requested operations. Repeated runs may benefit from warm fixture and provider caches.
+
+The initial pilot checks the measurement chain. For a larger sample use `--pairs 10`, record all failures and timeouts, and compare success rate alongside median time and the full distribution. These public read-only fixtures measure neither tenant isolation nor external adoption.
+
+## Choice of browser runner
+
+The existing AI Web Tester supports general test planning and review with additional model calls, recording and saved login sessions. This comparison needs a single fixed model per arm and fresh anonymous state per run. It reuses the two existing Next.js fixtures and their SDK and uses the pinned Playwright Core dependency directly. It incorporates no source from AI Web Tester. [AI Web Tester implementation overview](https://github.com/mustcanbedo/ai-web-tester/blob/main/README.md)

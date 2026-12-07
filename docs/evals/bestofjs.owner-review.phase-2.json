@@ -1,0 +1,135 @@
+{
+  "phase": 2,
+  "project": "bestofjs/bestofjs",
+  "demand": "https://github.com/bestofjs/bestofjs/issues/559",
+  "pullRequest": "https://github.com/bestofjs/bestofjs/pull/568",
+  "base": "bf4bf3fd8344a5f0cad87e2ea56877f16058446f",
+  "head": "d3e69401b6a5b1246b28c4bcd2d035b74057a4a3",
+  "ownerRun": {
+    "date": "2026-12-07",
+    "timezone": "Asia/Shanghai",
+    "web": "Next.js 16.4.5",
+    "verifiedNode": "26.3.0",
+    "pnpm": "12.3.4",
+    "source": {
+      "url": "https://bestofjs.org/projects.md?tags=react&tags=component&sort=weekly",
+      "sha256": "cdea2568973ef1402719044764b0919209c23fe2450a4c6d133607ddef1ff02c",
+      "listedTotal": 69,
+      "sampleRows": 30,
+      "database": "Disposable PostgreSQL 17, upstream migrations, SELECT-only application role. Tags and other relational fixture fields populated locally."
+    },
+    "input": {
+      "tags": [
+        "react",
+        "component"
+      ],
+      "sort": "weekly",
+      "page": 1,
+      "limit": 5
+    },
+    "officialClient": {
+      "package": "@modelcontextprotocol/sdk",
+      "version": "1.29.0",
+      "comparedAgainst": [
+        "ordered project links in the actual Next.js HTML response",
+        "sampled public project rows, star totals and weekly deltas"
+      ],
+      "runs": [
+        {
+          "query": null,
+          "ranked": [
+            {
+              "slug": "astryx",
+              "stars": 35241,
+              "weekly": 1352
+            },
+            {
+              "slug": "shadcnui",
+              "stars": 130094,
+              "weekly": 638
+            },
+            {
+              "slug": "magic-ui",
+              "stars": 24043,
+              "weekly": 366
+            },
+            {
+              "slug": "radix",
+              "stars": 19813,
+              "weekly": 152
+            },
+            {
+              "slug": "canvas-ui",
+              "stars": 5827,
+              "weekly": 141
+            }
+          ],
+          "total": 30
+        },
+        {
+          "query": "shadcn",
+          "ranked": [
+            {
+              "slug": "shadcnui",
+              "stars": 130094,
+              "weekly": 638
+            },
+            {
+              "slug": "cult-ui",
+              "stars": 7889,
+              "weekly": 113
+            },
+            {
+              "slug": "reui",
+              "stars": 4433,
+              "weekly": 75
+            },
+            {
+              "slug": "tweakcn",
+              "stars": 10614,
+              "weekly": 22
+            },
+            {
+              "slug": "shadcnspace",
+              "stars": 878,
+              "weekly": 20
+            }
+          ],
+          "total": 7
+        },
+        {
+          "query": "zzzz-no-matching-project-53201",
+          "ranked": [],
+          "total": 0
+        }
+      ]
+    },
+    "maintainerCommand": "node apps/web/scripts/verify-mcp-search.mjs",
+    "defaultCommandExit": 0,
+    "maintainerCommandProtocol": "2026-07-28",
+    "noAi": {
+      "POST /mcp": 404,
+      "GET /projects.md": 404
+    },
+    "negativeControl": {
+      "change": "Removed the shadcn query from the local MCP request only. Left the comparison page request intact.",
+      "firstSearch": "pass",
+      "filteredSearch": "FAIL Ranked results differ from /projects.md?tags=react&tags=component&query=shadcn&sort=weekly&page=1&limit=5",
+      "exitCode": 1
+    },
+    "webTests": {
+      "passed": 53,
+      "failed": 0,
+      "files": 6
+    },
+    "typecheckExit": 0,
+    "biomeExit": 0
+  },
+  "externalRerun": {
+    "status": "awaiting_maintainer",
+    "requestedAt": "2026-12-07T11:17:21Z",
+    "lastCheckedAt": "2026-12-07T11:19:45Z",
+    "evidenceUrl": null,
+    "setupMinutes": null
+  }
+}

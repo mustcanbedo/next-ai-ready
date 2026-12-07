@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { defineAction, defineActions, clearRegistry } from "@next-ai-ready/actions";
 import type { SemanticGraph } from "@next-ai-ready/core";
-import { toMcpPageToolDefinitions, toMcpToolDefinitions } from "../src/tools.js";
+import { toMcpPageToolDefinitions, toMcpToolDefinitions, type McpToolResult } from "../src/tools.js";
 import { toMcpResourceDefinitions, readMcpResource } from "../src/resources.js";
 import { registerAiReady, type McpServerLike } from "../src/server.js";
 
@@ -270,6 +270,67 @@ describe("page discovery tools", () => {
 });
 
 describe("registerAiReady()", () => {
+  it("uses the original object schema when modern registration is available", () => {
+    const schema = z.strictObject({ genre: z.string() });
+    defineActions([defineAction({
+      name: "search_books",
+      description: "Search the library.",
+      public: true,
+      input: schema,
+      handler: async ({ genre }) => ({ genre }),
+    })]);
+    const registrations: Array<{ name: string; inputSchema: unknown }> = [];
+    const server: McpServerLike = {
+      tool: () => { throw new Error("Modern registration should take precedence"); },
+      registerTool: (name, { inputSchema }) => registrations.push({ name, inputSchema }),
+    };
+
+    expect(registerAiReady(server)).toEqual({ tools: 1, resources: 0 });
+    expect(registrations[0].name).toBe("search_books");
+    expect(registrations[0].inputSchema).toBe(schema);
+  });
+
+  it("keeps passing raw shapes and working callbacks to legacy servers", async () => {
+    seedActions();
+    const handlers: Array<Parameters<McpServerLike["tool"]>[3]> = [];
+    const shapes: Record<string, unknown>[] = [];
+    const server: McpServerLike = {
+      tool: (_name, _description, shape, handler) => {
+        handlers.push(handler);
+        shapes.push(shape);
+      },
+    };
+
+    expect(registerAiReady(server)).toEqual({ tools: 1, resources: 0 });
+    expect(shapes[0]).toEqual({ query: expect.any(z.ZodString) });
+    const result = await handlers[0]({ query: "shoes" });
+    expect(JSON.parse(result.content[0].text)).toEqual({ items: ["shoes"] });
+  });
+
+  it("uses the supplied raw shape for custom SchemaLike inputs", async () => {
+    const shape = { genre: z.string() };
+    const object = z.object(shape);
+    const schema = { shape, parse: object.parse, safeParse: object.safeParse };
+    defineActions([defineAction({
+      name: "search_custom",
+      description: "Search the library using a custom schema.",
+      public: true,
+      input: schema,
+      handler: async ({ genre }) => ({ genre }),
+    })]);
+    const results: Array<Promise<McpToolResult>> = [];
+    const server: McpServerLike = {
+      tool: () => { throw new Error("Modern registration should take precedence"); },
+      registerTool: (_name, { inputSchema }, handler) => {
+        expect(inputSchema).toBe(shape);
+        results.push(handler({ genre: "science" }));
+      },
+    };
+
+    expect(registerAiReady(server)).toEqual({ tools: 1, resources: 0 });
+    expect(JSON.parse((await results[0]).content[0].text)).toEqual({ genre: "science" });
+  });
+
   it("registers public tools and graph resources onto a server-like object", () => {
     seedActions();
     const toolCalls: string[] = [];

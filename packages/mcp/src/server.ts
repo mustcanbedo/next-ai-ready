@@ -1,4 +1,4 @@
-import type { SemanticGraph } from "@next-ai-ready/core";
+import type { SchemaLike, SemanticGraph } from "@next-ai-ready/core";
 import type { PageSearchProvider } from "@next-ai-ready/semantic/search";
 import { toMcpPageToolDefinitions, toMcpToolDefinitions, type McpToolResult } from "./tools.js";
 import { toMcpResourceDefinitions } from "./resources.js";
@@ -15,8 +15,13 @@ export interface McpServerLike {
   tool(
     name: string,
     description: string,
-    /** JSON Schema object passed to MCP SDK (named `paramsSchema` in SDK; actions use Zod `inputShape` internally). */
+    /** Raw Zod shape expected by the legacy SDK registration API. */
     paramsSchema: Record<string, unknown>,
+    handler: (args: unknown) => Promise<McpToolResult>,
+  ): void;
+  registerTool?(
+    name: string,
+    config: { description: string; inputSchema: SchemaLike | Record<string, unknown> },
     handler: (args: unknown) => Promise<McpToolResult>,
   ): void;
   resource?: (
@@ -54,7 +59,13 @@ export function registerAiReady(server: McpServerLike, opts: RegisterOptions = {
     // Public user actions keep their established names. A colliding built-in
     // page helper is skipped instead of preventing the MCP server from starting.
     if (registeredNames.has(def.name)) continue;
-    server.tool(def.name, def.description, def.inputShape, (args) => def.execute(args));
+    const handle = (args: unknown) => def.execute(args);
+    if (typeof server.registerTool === "function") {
+      // Reconstructing an object from its shape would lose its unknown-key policy.
+      server.registerTool(def.name, { description: def.description, inputSchema: def.inputZodSchema ?? def.inputShape }, handle);
+    } else {
+      server.tool(def.name, def.description, def.inputShape, handle);
+    }
     registeredNames.add(def.name);
     tools += 1;
   }

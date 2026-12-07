@@ -1,5 +1,5 @@
-import { invokeAction, listActions, schemaToJsonSchema } from "@next-ai-ready/actions";
-import type { SemanticGraph, SemanticNode } from "@next-ai-ready/core";
+import { invokeAction, isZodSchema, listActions, schemaToJsonSchema } from "@next-ai-ready/actions";
+import type { SchemaLike, SemanticGraph, SemanticNode } from "@next-ai-ready/core";
 import { renderPageMarkdown } from "@next-ai-ready/llms";
 import {
   createGraphSearchProvider,
@@ -40,10 +40,8 @@ export interface McpToolResult {
 
 /**
  * A transport-agnostic description of one MCP tool, derived from a public
- * action. We keep both the JSON Schema (for inspection / non-Zod clients)
- * and the raw Zod shape (which the `@modelcontextprotocol/sdk` `tool()` /
- * `registerTool()` APIs expect) so the binder in `@next-ai-ready/next` can
- * pick whichever the installed SDK version wants.
+ * action. Keep JSON Schema for discovery and both forms of the Zod input
+ * for modern and legacy MCP servers.
  */
 export interface McpToolDefinition {
   name: string;
@@ -51,8 +49,10 @@ export interface McpToolDefinition {
   description: string;
   /** JSON Schema 2020-12 of the input. */
   inputSchema: Record<string, unknown>;
-  /** Zod raw shape (`schema.shape`) when the input is a Zod object, else `{}`. */
+  /** Raw Zod shape for the legacy `tool()` registration API. */
   inputShape: Record<string, unknown>;
+  /** Original Zod object for `registerTool()`, including its unknown-key policy. */
+  inputZodSchema?: SchemaLike;
   /** Execute the tool — delegates to `invokeAction` so all security rules apply. */
   execute(args: unknown, request?: Request): Promise<McpToolResult>;
 }
@@ -70,8 +70,7 @@ export function toMcpToolDefinitions(): McpToolDefinition[] {
     .map((action) => ({
       name: action.name,
       description: foldDescription(action.description, action.whenToUse, action.whenNotToUse),
-      inputSchema: schemaToJsonSchema(action.input),
-      inputShape: extractShape(action.input),
+      ...toolInput(action.input),
       async execute(args: unknown, request?: Request): Promise<McpToolResult> {
         // Built-in MCP registrations omit the transport request. Supply a
         // synthetic request so auth hooks still run without a user session.
@@ -169,8 +168,7 @@ function createGraphTool<T>(
   return {
     name,
     description,
-    inputSchema: schemaToJsonSchema(schema),
-    inputShape: extractShape(schema),
+    ...toolInput(schema),
     async execute(args: unknown): Promise<McpToolResult> {
       const parsed = schema.safeParse(args);
       if (!parsed.success) return toolError("invalid_input", "Tool input failed validation");
@@ -274,14 +272,14 @@ function stringify(data: unknown): string {
   return typeof data === "string" ? data : JSON.stringify(data, null, 2);
 }
 
-/**
- * Pull the Zod raw shape from an object schema. The SDK registers tools with
- * a `ZodRawShape` (a plain object of Zod types), not a full schema.
- */
-function extractShape(schema: unknown): Record<string, unknown> {
-  if (schema && typeof schema === "object" && "shape" in schema) {
-    const shape = (schema as { shape: unknown }).shape;
-    if (shape && typeof shape === "object") return shape as Record<string, unknown>;
-  }
-  return {};
+function toolInput(schema: SchemaLike): Pick<McpToolDefinition, "inputSchema" | "inputShape" | "inputZodSchema"> {
+  const shape = "shape" in schema ? schema.shape : undefined;
+  const rawShape = shape && typeof shape === "object" && !Array.isArray(shape) ? shape as z.ZodRawShape : undefined;
+  const inputSchema = schemaToJsonSchema(rawShape && !isZodSchema(schema) ? z.object(rawShape) : schema);
+  return {
+    inputSchema,
+    inputShape: rawShape ?? {},
+    // Zod's core object check also recognizes objects from another Zod v4 copy.
+    ...(schema instanceof z.core.$ZodObject ? { inputZodSchema: schema } : {}),
+  };
 }

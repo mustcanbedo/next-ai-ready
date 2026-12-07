@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+
 /** Production site URL — used for metadata, sitemap, and Open Graph. */
 export function getSiteBaseUrl(): string {
   if (process.env.SITE_URL) {
@@ -14,9 +16,20 @@ export function getSiteBaseUrl(): string {
 
 export const SITE_NAME = "next-ai-ready";
 
+export function getAgentReadinessUrl(locale: Locale): string {
+  const origin = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
+  return new URL(locale === "zh" ? "/zh/agent" : "/agent", origin).href;
+}
+
+export function getSiteTitle(locale: Locale): string {
+  return locale === "zh"
+    ? "next-ai-ready — 让 AI Agent 用得上你的网站"
+    : "next-ai-ready — Make your website usable by AI agents";
+}
+
 export const SITE_DESCRIPTIONS = {
-  en: "Add llms.txt, page Markdown, JSON-LD, MCP, and authenticated agent actions to a Next.js App Router site.",
-  zh: "为 Next.js App Router 站点添加 llms.txt、逐页 Markdown、JSON-LD、MCP 与经过鉴权的 Agent Action。",
+  en: "Make your website usable by AI agents. Install the Skill, verify a local MCP task, and add llms.txt and Markdown to Next.js.",
+  zh: "让 AI Agent 用得上你的网站。安装 Skill，验证本地 MCP 任务，并为 Next.js 添加 llms.txt 和 Markdown。",
 } as const;
 
 export const SITE_DESCRIPTION = SITE_DESCRIPTIONS.en;

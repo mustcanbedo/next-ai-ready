@@ -12,6 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.DOCS_SITE_SMOKE_PORT ?? 3100);
 const ORIGIN = `http://${HOST}:${PORT}`;
+const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
 const START_TIMEOUT_MS = 30_000;
 const NEXT_BIN = join(ROOT, "node_modules/next/dist/bin/next");
 const MCP_TOKEN = "next-ai-ready-docs-site-smoke-token";
@@ -295,6 +296,8 @@ async function main() {
     includes: [
       "<lastmod>2026-08-24T00:00:00.000Z</lastmod>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/guides/mcp-integration"',
+      "<loc>https://nextaiready.com/en/docs/guides/agent-task</loc>",
+      'hreflang="zh" href="https://nextaiready.com/zh/docs/guides/agent-task"',
       "<loc>https://nextaiready.com/en/docs/support</loc>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/support"',
     ],
@@ -318,9 +321,12 @@ async function main() {
   await expectResponse("/en", {
     contentType: "text/html",
     includes: [
-      'content="Add llms.txt, page Markdown, JSON-LD, MCP, and authenticated agent actions to a Next.js App Router site."',
+      'content="Make your website usable by AI agents. Install the Skill, verify a local MCP task, and add llms.txt and Markdown to Next.js."',
       'property="og:image"',
       'name="twitter:image"',
+      `href="${new URL("/agent", AGENT_APP_ORIGIN).href}"`,
+      'href="/en/docs/guides/agent-task"',
+      "Install the Skill",
       'href="/en/docs/guides/nextjs-llms-txt"',
       'href="/en/docs/guides/mdx-content"',
       "Add llms.txt to Next.js",
@@ -331,8 +337,11 @@ async function main() {
   await expectResponse("/zh", {
     contentType: "text/html",
     includes: [
-      'content="为 Next.js App Router 站点添加 llms.txt、逐页 Markdown、JSON-LD、MCP 与经过鉴权的 Agent Action。"',
+      'content="让 AI Agent 用得上你的网站。安装 Skill，验证本地 MCP 任务，并为 Next.js 添加 llms.txt 和 Markdown。"',
       '<link rel="canonical" href="https://nextaiready.com/zh"',
+      `href="${new URL("/zh/agent", AGENT_APP_ORIGIN).href}"`,
+      'href="/zh/docs/guides/agent-task"',
+      "安装 Skill",
       'href="/zh/docs/guides/nextjs-llms-txt"',
       'href="/zh/docs/guides/mdx-content"',
       "为 Next.js 添加 llms.txt",
@@ -350,6 +359,28 @@ async function main() {
     includes: "# next-ai-ready",
     requestHeaders: { "user-agent": "Vercel-Agent/1.0" },
   });
+  for (const [locale, title, demoAnchor] of [
+    ["en", "Install the Skill and verify an agent task", "run-the-local-demo"],
+    ["zh", "安装 Skill 并验证一项 Agent 任务", "运行本地演示"],
+  ]) {
+    const path = `/${locale}/docs/guides/agent-task`;
+    await expectResponse(path, {
+      contentType: "text/html",
+      includes: [
+        title,
+        `id="${demoAnchor}"`,
+        'href="/downloads/next-ai-ready-skill.tar.gz"',
+        'href="/downloads/next-ai-ready-catalog-demo.tar.gz"',
+        'href="https://github.com/bestofjs/bestofjs/pull/568"',
+        `href="${new URL(locale === "zh" ? "/zh/agent" : "/agent", AGENT_APP_ORIGIN).href}"`,
+      ],
+    });
+    await expectResponse(`${path}.md`, {
+      contentType: "text/markdown",
+      headerIncludes: { link: `<https://nextaiready.com${path}>; rel="canonical"` },
+      includes: [`# ${title}`, "corepack pnpm verify:agent-task", "catalog.search.v1 PASS"],
+    });
+  }
   await expectResponse("/en/docs/introduction.md", {
     contentType: "text/markdown",
     headerIncludes: {

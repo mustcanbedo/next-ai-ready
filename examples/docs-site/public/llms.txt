@@ -2,12 +2,12 @@
 
 > AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.
 
-<!-- Last updated: 2026-12-03 -->
+<!-- Last updated: 2026-12-07 -->
 
 ## Home
 
-- [next-ai-ready](https://nextaiready.com/en): Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.
-- [next-ai-ready](https://nextaiready.com/zh): 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。
+- [next-ai-ready](https://nextaiready.com/en): Make your website usable by AI agents. Install the Skill and verify a read-only task in the local Demo Shop.
+- [next-ai-ready](https://nextaiready.com/zh): 让 AI Agent 用得上你的网站。安装 Skill，并在本地演示商店验证一项只读任务。
 
 ## Introduction
 
@@ -42,6 +42,8 @@
 
 ## Guides
 
+- [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
+- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
 - [Next.js MDX content collections for AI-readable docs](https://nextaiready.com/en/docs/guides/mdx-content): Configure a local MDX content collection in Next.js, map files to routes, add useful frontmatter, and generate llms.txt, page Markdown, and JSON-LD.
 - [Add llms.txt and Markdown endpoints to Next.js App Router](https://nextaiready.com/en/docs/guides/nextjs-llms-txt): Add llms.txt and per-page Markdown to an existing Next.js App Router site. Keep the browser UI and verify all three public responses with curl.
 - [Nextra llms.txt and Markdown endpoint setup](https://nextaiready.com/en/docs/guides/nextra-ai-ready): Integrate next-ai-ready with a Nextra 4 App Router documentation site without replacing Nextra navigation, search, themes, or MDX rendering.

@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "scope": "local paired production-build previews, owner run",
+  "publishedToProduction": false,
+  "before": {
+    "https://nextaiready.com/en": 200,
+    "https://nextaiready.com/zh": 200,
+    "https://triage.nextaiready.com/": 200,
+    "https://triage.nextaiready.com/launch-review": 200,
+    "https://triage.nextaiready.com/agent": 404
+  },
+  "downloads": {
+    "source": "e80dad42439c9aac6649e1eb7ac94ca2bfde2658",
+    "sha256": {
+      "next-ai-ready-skill.tar.gz": "e428c0ad904ca23ac2850fdfe07036056df727428d021736703ad8ae34ec5708",
+      "next-ai-ready-catalog-demo.tar.gz": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91"
+    },
+    "cleanInstall": true,
+    "cleanBuild": true,
+    "catalogAssertionsPassed": 13
+  },
+  "browser": {
+    "chrome": "158.0.8127.108",
+    "desktopWidth": 1280,
+    "mobileWidth": 390,
+    "crossSiteLocales": [
+      "en",
+      "zh"
+    ],
+    "mobileOverflow": false,
+    "postedKeys": [
+      "url",
+      "qa"
+    ],
+    "checkedAt": "2026-12-07T11:40:39.179Z",
+    "signals": {
+      "httpStatus": 200,
+      "redirectCount": 0,
+      "robots": "allowed",
+      "robotsStatus": 200,
+      "html": "observed",
+      "visibleText": "observed",
+      "title": "observed",
+      "heading": "observed",
+      "truncated": false,
+      "declarations": [
+        "llms",
+        "openapi"
+      ]
+    },
+    "goalSanitized": "核对标签为 merch 的商品价格；联系 [email redacted]",
+    "taskStatus": "not_tested",
+    "copied": true,
+    "downloaded": true,
+    "invalidRetry": "该网址或它的其中一个跳转指向检测工具无法公开读取的地址。"
+  },
+  "docs": {
+    "contentRoutes": 52,
+    "unitTestsPassed": 57,
+    "quickstartAndSeoTestsPassed": 27,
+    "searchIntentQueriesPassed": 30
+  },
+  "app": {
+    "serviceTestsPassed": 15,
+    "staticExportResources": 156,
+    "compiledRoutes": 16,
+    "legacyIndexCheckHttp": 200,
+    "oldAndNewPageChecks": 9,
+    "legacyReviewApplicationsInMemory": {
+      "standard": [
+        201,
+        200
+      ],
+      "launch-review": [
+        201,
+        200
+      ]
+    },
+    "workerLiveAgentCheck": 503
+  },
+  "compatibility": {
+    "package": "next-ai-ready@0.1.0-alpha.22",
+    "environment": "Published route handlers in process. Official SDK 1.29.0, real local stdio process. Node 22.22.1.",
+    "runs": [
+      {
+        "publishedMcpHttp": "PASS",
+        "protocol": "2025-11-25",
+        "unauthenticated": 401,
+        "wrongToken": 401,
+        "emptyRejected": true,
+        "tool": "search_products",
+        "successfulQueries": [
+          "merch",
+          "hoodie",
+          "no_such_product"
+        ],
+        "expected": {
+          "merch": [
+            {
+              "id": "mug",
+              "name": "LLM Mug",
+              "price": 18
+            },
+            {
+              "id": "stickers",
+              "name": "Sticker Pack",
+              "price": 9
+            }
+          ],
+          "hoodie": [
+            {
+              "id": "hoodie",
+              "name": "AI Hoodie",
+              "price": 49
+            }
+          ],
+          "no_such_product": []
+        }
+      },
+      {
+        "publishedHttpAction": "PASS",
+        "successfulQueries": [
+          "merch",
+          "hoodie",
+          "no_such_product"
+        ],
+        "emptyStatus": 400
+      },
+      {
+        "sourceStdio": "PASS",
+        "tool": "search_products",
+        "successfulQueries": [
+          "merch",
+          "hoodie",
+          "no_such_product"
+        ],
+        "expected": {
+          "merch": [
+            {
+              "id": "mug",
+              "name": "LLM Mug",
+              "price": 18
+            },
+            {
+              "id": "stickers",
+              "name": "Sticker Pack",
+              "price": 9
+            }
+          ],
+          "hoodie": [
+            {
+              "id": "hoodie",
+              "name": "AI Hoodie",
+              "price": 49
+            }
+          ],
+          "no_such_product": []
+        }
+      },
+      {
+        "publishedStdio": "FAIL",
+        "package": "0.1.0-alpha.22",
+        "node": "v22.22.1",
+        "officialClientError": "MCP error -32000: Connection closed",
+        "exitCode": 0,
+        "stdoutBytes": 0,
+        "readyOnStderr": true
+      }
+    ]
+  }
+}

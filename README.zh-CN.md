@@ -11,7 +11,9 @@ English | [中文文档](./README.zh-CN.md)
 [![Agent Readability](https://github.com/mustcanbedo/next-ai-ready/actions/workflows/agent-readability.yml/badge.svg)](https://github.com/mustcanbedo/next-ai-ready/actions/workflows/agent-readability.yml)
 [![Vercel Agent Readability: 100/100](https://img.shields.io/badge/Vercel%20Agent%20Readability-100%2F100-000000?logo=vercel)](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json)
 
-**约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。** 需要时，再添加经过鉴权的 Agent Action。
+**让 AI Agent 在你的网站上完成一个真实任务。** Next AI Ready Skill 帮助你的 Coding Agent 找到已有的只读业务逻辑，按需要接入工具，并用实际返回值验收。
+
+从 [Skill 安装与验证指南](./examples/docs-site/content/zh/docs/guides/agent-task.mdx)或[本地商品查询示例](./examples/ecommerce/README.md)开始。示例在 HTTP 和 MCP 上核对同一组商品及价格。Next.js App Router 站点也可以单独使用 SDK 的 Markdown 与内容发现能力。
 
 ## 10 分钟开始
 

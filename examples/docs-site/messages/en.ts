@@ -7,13 +7,21 @@ const en = {
     github: "GitHub",
   },
   hero: {
-    badge: "alpha.22 candidate · npm tags are authoritative",
-    title: "next-ai-ready",
+    title: "Make your website usable by AI agents",
     subtitle:
-      "Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes. Add authenticated agent actions later, when you need them.",
-    cta: "Start the 10-minute setup",
-    setup: "pnpm add next-ai-ready zod@^4\npnpm exec next-ai-ready init\npnpm exec next-ai-ready build\npnpm exec next-ai-ready doctor --score",
-    success: "Done when doctor reports 0 errors and llms.txt lists your content.",
+      "Use your coding agent to expose one read-only task, such as searching a catalog, and verify what the tool returns.",
+    checkWebsite: "Check my website",
+    installSkill: "Install the Skill",
+  },
+  demo: {
+    title: "Verify a catalog search",
+    description: "Build the local Demo Shop and check that the HTTP action and MCP tool return the same products and prices.",
+    anchor: "run-the-local-demo",
+    link: "Run the local demo",
+    terminal: "From the built demo",
+    expected: "The merch query should give catalog.search.v1 PASS, with mug at $18 and stickers at $9.",
+    pilot: "Best of JS draft PR #568",
+    pilotStatus: "Locally verified. Awaiting an independent rerun by the maintainer.",
   },
   verification: {
     label: "Third-party tool baseline",
@@ -137,9 +145,10 @@ const en = {
     ],
   },
   cta: {
-    title: "Ready to make your site AI-ready?",
-    subtitle: "Complete the verified setup in about 10 minutes.",
+    title: "Install the Next.js SDK",
+    subtitle: "Add llms.txt and page Markdown, then opt into callable actions and MCP when needed.",
     button: "Install and verify",
+    badge: "alpha.22 candidate · check npm dist-tags for availability",
   },
   footer: {
     license: "MIT License",

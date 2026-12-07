@@ -1,8 +1,10 @@
 ---
 title: next-ai-ready
-summary: Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.
-description: Make a Next.js site easier for AI tools to discover and read, then add authenticated agent actions when needed.
+summary: Make your website usable by AI agents. Install the Skill and verify a read-only task in the local Demo Shop.
+description: Use your coding agent to expose one read-only task and verify what the tool returns. Add llms.txt and page Markdown with the Next.js SDK.
 questions:
+  - q: How do I verify that an agent can complete a website task?
+    a: Choose a read-only task and define the expected result. Use the Skill to find or expose a suitable tool, then verify the result through the tool in a local or authorized test environment.
   - q: What does next-ai-ready add to a Next.js site?
     a: It adds AI-readable content artifacts, structured metadata, OpenAPI actions, and an MCP server alongside the existing website.
   - q: Does next-ai-ready replace SEO?
@@ -15,15 +17,26 @@ tags:
   - next.js
   - aeo
   - agent-api
-updatedAt: '2026-10-03'
+updatedAt: '2026-12-07'
 author: next-ai-ready team
 ---
 
 # next-ai-ready
 
-Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes. Add authenticated agent actions later, when you need them.
+Make your website usable by AI agents. Use your coding agent to expose one read-only task, such as searching a catalog, and verify what the tool returns.
 
-## Start in 10 minutes
+- [Check my website with Agent Readiness](https://triage.nextaiready.com/agent)
+- [Install the Skill](/en/docs/guides/agent-task)
+
+## Verify a catalog search
+
+[Run the local Demo Shop](/en/docs/guides/agent-task#run-the-local-demo) to check that the HTTP action and MCP tool return the same products and prices. The `merch` query should give `catalog.search.v1 PASS`, with `mug` at $18 and `stickers` at $9.
+
+We locally verified the Best of JS draft for searching projects by tag and weekly star gain. The maintainer’s independent rerun is pending. [Best of JS draft PR #568](https://github.com/bestofjs/bestofjs/pull/568)
+
+## Next.js SDK quickstart
+
+Add AI-readable discovery and Markdown endpoints to a Next.js App Router site. Enable authenticated actions separately when you need them.
 
 ```bash
 pnpm add next-ai-ready

@@ -1,0 +1,84 @@
+---
+title: 安装 Skill 并验证一项 Agent 任务
+summary: 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
+order: 0
+tags:
+  - agent-skill
+  - mcp
+  - verification
+updatedAt: '2026-12-07'
+author: next-ai-ready 团队
+---
+
+# 安装 Skill 并验证一项 Agent 任务
+
+Next AI Ready Skill 会引导你的编程 Agent 处理一项只读任务。你可以直接用自己的项目试用，也可以先运行下面的演示，看看通过验收时会返回什么。
+
+## 安装 Skill
+
+[下载 Skill 压缩包](/downloads/next-ai-ready-skill.tar.gz)并解压。将整个 `next-ai-ready` 目录复制到下表所示的项目内位置，保留 `SKILL.md` 和 `references/`。如果已有同名目录，先比较版本再决定是否替换。
+
+| 客户端 | 项目内位置 | 在新会话中调用 |
+| --- | --- | --- |
+| Codex | `.agents/skills/next-ai-ready/` | `$next-ai-ready` |
+| Claude Code | `.claude/skills/next-ai-ready/` | `/next-ai-ready` |
+
+试用结束后，删除本次复制的 `next-ai-ready` 目录并重新打开会话，即可卸载。
+
+两个压缩包均来自源码版本 `e80dad4`。[SHA-256 校验值](/downloads/SHA256SUMS.txt)
+
+### 从一条只读请求开始
+
+> 分析这个项目里的公开商品目录。客服需要按标签查询商品 ID 和价格。找出已有查询和权限检查，再提出验收办法，写明预期结果。
+
+Skill 先分析现有项目，检查已有 API 或 MCP 工具能否完成任务。如果需要新增适配层，先审核拟修改的文件和依赖，再授权实施。在本地测试夹具或已获授权的测试环境中核对业务结果和权限检查。
+
+## 运行本地演示
+
+[下载演示商店压缩包](/downloads/next-ai-ready-catalog-demo.tar.gz)。使用 Node.js 20.20.1 或兼容版本，并确保可用 Corepack。压缩包内的工作区固定使用 pnpm 9.12.0。在下载目录打开终端，依次运行以下命令。
+
+```bash
+tar -xzf next-ai-ready-catalog-demo.tar.gz
+cd next-ai-ready-catalog-demo
+corepack pnpm install --frozen-lockfile
+corepack pnpm --filter '@next-ai-ready/example-ecommerce...' -r build
+corepack pnpm verify:agent-task
+```
+
+验收脚本会在本机回环地址启动生产构建，通过 MCP 调用 `search_products`，输入 `{"q":"merch"}`，再通过 HTTP Action 核对相同的商品结果。脚本还会换用其他关键词、测试空查询，以及验证缺少或使用错误 MCP 凭据时会被拒绝。通过时退出码为 0，输出包含以下几行。
+
+```text
+catalog.search.v1 PASS (local-fixture, MCP Streamable HTTP)
+  mug | LLM Mug | $18
+  stickers | Sticker Pack | $9
+```
+
+如需核对网页，启动已构建的应用，打开[本地 `merch` 搜索](http://127.0.0.1:3043/?q=merch)，检查两件商品及价格。结束后按 Ctrl+C 关闭服务。
+
+```bash
+corepack pnpm --filter @next-ai-ready/example-ecommerce start --hostname 127.0.0.1 --port 3043
+```
+
+### 在 Codex 中试用
+
+构建完成后，按上表中的 Codex 路径，将 Skill 装到刚解压的演示工作区。在工作区根目录启动交互会话，这条命令只为本次会话配置本地 MCP 工具。
+
+```bash
+codex -c 'mcp_servers.catalog.command="node"' \
+  -c 'mcp_servers.catalog.args=["../../packages/meta/dist/cli.js","mcp","--no-resources"]' \
+  -c "mcp_servers.catalog.cwd='$PWD/examples/ecommerce'"
+```
+
+> $next-ai-ready 验证本地商品搜索。用 catalog MCP 工具查询标签为 merch 的公开商品，列出商品 ID 和美元价格。
+
+客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
+
+## Best of JS 试点
+
+我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+
+## 接入自己的网站
+
+- [用 Agent Readiness 检查公开网址](https://triage.nextaiready.com/zh/agent)。
+- [为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
+- [连接 MCP 客户端](/zh/docs/guides/mcp-integration)。

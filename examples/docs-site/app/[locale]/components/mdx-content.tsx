@@ -4,6 +4,7 @@ import { codeToHtml } from "shiki";
 import { CopyButton } from "./copy-button";
 import type { Locale } from "@/lib/i18n";
 import type { DocBlock } from "../../../lib/doc-content";
+import { getAgentReadinessUrl } from "../../../lib/site";
 import nextraHtml from "../../../public/guides/nextra/html.jpg";
 import nextraConfig from "../../../public/guides/nextra/config.jpg";
 
@@ -11,6 +12,12 @@ const guideImages: Record<string, StaticImageData> = {
   "/guides/nextra/html.jpg": nextraHtml,
   "/guides/nextra/config.jpg": nextraConfig,
 };
+
+// Keep source Markdown canonical while allowing both rendered sites to use preview URLs.
+const agentReadinessLinks = new Map([
+  ["https://triage.nextaiready.com/agent", getAgentReadinessUrl("en")],
+  ["https://triage.nextaiready.com/zh/agent", getAgentReadinessUrl("zh")],
+]);
 
 const orderedListItem = /^(\d{1,9})\. (.+)$/;
 const emailLink = /^\[([^\s\]@]+@[^\s\]]+)\]\((mailto:\1(?:\?[^\s)]*)?)\)$/;
@@ -236,8 +243,9 @@ function Inline({ text }: { text: string }) {
         </code>,
       );
     } else if (first.type === "link") {
+      const href = first.match[2];
       parts.push(
-        <a key={k++} href={first.match[2]}>
+        <a key={k++} href={agentReadinessLinks.get(href) ?? href}>
           {first.match[1]}
         </a>,
       );

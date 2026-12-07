@@ -1,0 +1,2 @@
+e428c0ad904ca23ac2850fdfe07036056df727428d021736703ad8ae34ec5708  next-ai-ready-skill.tar.gz
+9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91  next-ai-ready-catalog-demo.tar.gz

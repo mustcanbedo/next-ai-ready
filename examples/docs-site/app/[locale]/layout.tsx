@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getSiteJsonLd } from "next-ai-ready/json-ld";
 import { JsonLd } from "../components/json-ld";
 import { locales, type Locale } from "@/lib/i18n";
-import { getSiteBaseUrl, getSiteDescription, SITE_NAME } from "@/lib/site";
+import { getSiteBaseUrl, getSiteDescription, getSiteTitle, SITE_NAME } from "@/lib/site";
 import { DocsThemeProvider } from "./components/theme-provider";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -22,10 +22,7 @@ export async function generateMetadata({
   const { locale: value } = await params;
   const locale = locales.includes(value as Locale) ? (value as Locale) : "en";
   const description = getSiteDescription(locale);
-  const defaultTitle =
-    locale === "zh"
-      ? "next-ai-ready — 为 Next.js 生成 llms.txt 与 MCP"
-      : "next-ai-ready — llms.txt and MCP for Next.js";
+  const defaultTitle = getSiteTitle(locale);
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
 
   return {

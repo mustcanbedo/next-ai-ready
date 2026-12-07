@@ -20,6 +20,7 @@ Optional env (Vercel → Settings → Environment Variables):
 | Variable | Purpose |
 |----------|---------|
 | `SITE_URL` | Override `baseUrl` for llms/openapi metadata (defaults to `https://nextaiready.com`) |
+| `NEXT_PUBLIC_AGENT_APP_ORIGIN` | Set before building to point the rendered Agent Readiness links at a preview (defaults to `https://triage.nextaiready.com`). |
 | `NEXT_AI_READY_MCP_TOKEN` | Bearer token for `/api/mcp` in production |
 
 AI endpoints (after `next-ai-ready build` / prebuild):

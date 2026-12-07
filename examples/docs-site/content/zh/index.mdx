@@ -1,8 +1,10 @@
 ---
 title: next-ai-ready
-summary: 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。
-description: 先让 Next.js 站点更容易被 AI 工具发现和读取，需要时再添加经过鉴权的 Agent Action。
+summary: 让 AI Agent 用得上你的网站。安装 Skill，并在本地演示商店验证一项只读任务。
+description: 用自己的编程 Agent 开放一项只读任务并核对工具返回的结果。用 Next.js SDK 添加 llms.txt 和逐页 Markdown。
 questions:
+  - q: 怎样验证 Agent 能完成网站上的一项任务？
+    a: 选定一项只读任务并写明预期结果。用 Skill 查找或开放合适的工具，再在本地或已获授权的测试环境中实际调用并核对结果。
   - q: next-ai-ready 会为 Next.js 站点增加什么？
     a: 它在现有网站之外增加 AI 可读内容产物、结构化元数据、OpenAPI Action 和 MCP 服务。
   - q: next-ai-ready 会取代 SEO 吗？
@@ -15,15 +17,26 @@ tags:
   - next.js
   - aeo
   - agent-api
-updatedAt: '2026-10-03'
+updatedAt: '2026-12-07'
 author: next-ai-ready 团队
 ---
 
 # next-ai-ready
 
-约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。需要时，再添加经过鉴权的 Agent Action。
+让 AI Agent 用得上你的网站。用自己的编程 Agent 开放一项只读任务，例如搜索商品，并验证工具返回的业务结果。
 
-## 10 分钟开始
+- [用 Agent Readiness 检查我的网站](https://triage.nextaiready.com/zh/agent)
+- [安装 Skill](/zh/docs/guides/agent-task)
+
+## 验证一次商品搜索
+
+[运行本地演示商店](/zh/docs/guides/agent-task#运行本地演示)，验证 HTTP Action 和 MCP 工具是否返回相同的商品与价格。脚本会搜索 `merch`，预期看到 `catalog.search.v1 PASS`，以及 `mug`（18 美元）和 `stickers`（9 美元）。
+
+我们在本地验证了 Best of JS 草稿中的项目搜索，可按标签筛选并按周涨星排序。维护者的独立复跑仍在等待中。[Best of JS 草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568)
+
+## Next.js SDK 快速开始
+
+为 Next.js App Router 站点添加供 AI 工具发现和读取的内容入口，需要时可单独开启经过鉴权的 Action。
 
 ```bash
 pnpm add next-ai-ready

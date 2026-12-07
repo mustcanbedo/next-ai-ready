@@ -15,14 +15,12 @@ export default async function OpenGraphImage({
   const copy =
     locale === "zh"
       ? {
-          eyebrow: "NEXT.JS AEO + AGENT API",
-          headline: "让网站被 AI 读取，\n也能被 Agent 安全调用",
-          detail: "llms.txt  ·  Markdown  ·  JSON-LD  ·  MCP",
+          headline: "让 AI Agent\n用得上你的网站",
+          detail: "安装 Skill · 验证 MCP 任务",
         }
       : {
-          eyebrow: "NEXT.JS AEO + AGENT API",
-          headline: "Readable by AI.\nCallable by agents.",
-          detail: "llms.txt  ·  Markdown  ·  JSON-LD  ·  MCP",
+          headline: "Make your website\nusable by AI agents",
+          detail: "Install the Skill · Verify an MCP task",
         };
 
   return new ImageResponse(
@@ -45,7 +43,6 @@ export default async function OpenGraphImage({
             <div style={{ width: 16, height: 44, background: "#3b82f6" }} />
             <span>next-ai-ready</span>
           </div>
-          <div style={{ fontSize: 19, color: "#60a5fa", letterSpacing: 2 }}>{copy.eyebrow}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>

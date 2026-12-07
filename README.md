@@ -11,9 +11,9 @@
 [![Agent Readability](https://github.com/mustcanbedo/next-ai-ready/actions/workflows/agent-readability.yml/badge.svg)](https://github.com/mustcanbedo/next-ai-ready/actions/workflows/agent-readability.yml)
 [![Vercel Agent Readability: 100/100](https://img.shields.io/badge/Vercel%20Agent%20Readability-100%2F100-000000?logo=vercel)](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json)
 
-**Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.** Add authenticated agent actions later, when you need them.
+**Make one real task on your website usable by AI agents.** The Next AI Ready Skill helps your coding agent reuse an existing read-only service, connect it when needed, and verify the answer against your application.
 
-**Trying a business task with your coding agent?** Run the [catalog example](./examples/ecommerce/README.md) to retrieve products and prices over MCP. Use the [Next AI Ready Skill](./skills/next-ai-ready/SKILL.md) to work through one read-only task in your own application.
+Start with the [Skill installation and verification guide](./examples/docs-site/content/en/docs/guides/agent-task.mdx) or [run the catalog example](./examples/ecommerce/README.md). The example checks the same products and prices through HTTP and MCP. The SDK also serves Markdown and discovery files for Next.js App Router sites.
 
 ## Start in 10 minutes
 

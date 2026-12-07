@@ -7,13 +7,21 @@ const zh = {
     github: "GitHub",
   },
   hero: {
-    badge: "alpha.22 候选 · npm 标签为准",
-    title: "next-ai-ready",
+    title: "让 AI Agent 用得上你的网站",
     subtitle:
-      "约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。需要时，再添加经过鉴权的 Agent Action。",
-    cta: "开始 10 分钟接入",
-    setup: "pnpm add next-ai-ready zod@^4\npnpm exec next-ai-ready init\npnpm exec next-ai-ready build\npnpm exec next-ai-ready doctor --score",
-    success: "当 doctor 显示 0 个错误，且 llms.txt 已列出你的内容时，即完成接入。",
+      "用自己的编程 Agent 开放一项只读任务，例如搜索商品，并验证工具返回的业务结果。",
+    checkWebsite: "检查我的网站",
+    installSkill: "安装 Skill",
+  },
+  demo: {
+    title: "验证一次商品搜索",
+    description: "构建本地演示商店，验证 HTTP Action 和 MCP 工具是否返回相同的商品与价格。",
+    anchor: "运行本地演示",
+    link: "运行本地演示",
+    terminal: "构建演示后运行",
+    expected: "脚本会搜索 merch，预期看到 catalog.search.v1 PASS，以及 mug（18 美元）和 stickers（9 美元）。",
+    pilot: "Best of JS 草稿 PR #568",
+    pilotStatus: "我方已在本地验证，等待维护者独立复跑。",
   },
   verification: {
     label: "第三方工具基线",
@@ -134,9 +142,10 @@ const zh = {
     ],
   },
   cta: {
-    title: "准备让你的站点 AI-Ready？",
-    subtitle: "约 10 分钟完成可验证的基础接入。",
+    title: "安装 Next.js SDK",
+    subtitle: "先添加 llms.txt 和逐页 Markdown，需要时再开启 Action 和 MCP。",
     button: "开始安装并验证",
+    badge: "alpha.22 候选版本 · 可用版本以 npm dist-tags 为准",
   },
   footer: {
     license: "MIT 许可证",

@@ -1,0 +1,84 @@
+---
+title: Install the Skill and verify an agent task
+summary: Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
+order: 0
+tags:
+  - agent-skill
+  - mcp
+  - verification
+updatedAt: '2026-12-07'
+author: next-ai-ready team
+---
+
+# Install the Skill and verify an agent task
+
+The Next AI Ready Skill guides your coding agent through one read-only task. Try it in your own project, or start with the demo below to see what a passing task looks like.
+
+## Install the Skill
+
+[Download the Skill archive](/downloads/next-ai-ready-skill.tar.gz) and extract it. Copy the entire `next-ai-ready` folder, including `SKILL.md` and `references/`, into the matching location in your project. If that location already has a copy, compare versions before replacing it.
+
+| Client | Project path | Invoke in a new session |
+| --- | --- | --- |
+| Codex | `.agents/skills/next-ai-ready/` | `$next-ai-ready` |
+| Claude Code | `.claude/skills/next-ai-ready/` | `/next-ai-ready` |
+
+To uninstall, remove the `next-ai-ready` folder you copied and reopen the session.
+
+Both downloads use source revision `e80dad4`. [SHA-256 checksums](/downloads/SHA256SUMS.txt)
+
+### Start with a read-only request
+
+> Analyze my public product catalog in this project. Support needs to look up product IDs and prices by tag. Find the existing query and permission checks, then propose a way to verify the task with an expected result.
+
+The Skill starts with analysis. It checks whether an existing API or MCP tool already serves the task. If the project needs an adapter, review the proposed files and dependencies before authorizing the change. Use a local fixture or an authorized test environment and verify the business result and permission checks.
+
+## Run the local demo
+
+[Download the Demo Shop archive](/downloads/next-ai-ready-catalog-demo.tar.gz). Use Node.js 20.20.1 or a compatible version with Corepack available. The bundled workspace pins pnpm 9.12.0. Open a terminal in the download folder and run these commands.
+
+```bash
+tar -xzf next-ai-ready-catalog-demo.tar.gz
+cd next-ai-ready-catalog-demo
+corepack pnpm install --frozen-lockfile
+corepack pnpm --filter '@next-ai-ready/example-ecommerce...' -r build
+corepack pnpm verify:agent-task
+```
+
+The verifier starts the production build on loopback, calls `search_products` over MCP with `{"q":"merch"}`, and verifies the same rows through the HTTP action. It also checks alternate and empty queries and rejects missing or incorrect MCP credentials. A successful run exits with code 0 and includes these lines among its results.
+
+```text
+catalog.search.v1 PASS (local-fixture, MCP Streamable HTTP)
+  mug | LLM Mug | $18
+  stickers | Sticker Pack | $9
+```
+
+To compare with the storefront, start the built app, open [the local `merch` search](http://127.0.0.1:3043/?q=merch), and check both products and prices. Press Ctrl+C when finished.
+
+```bash
+corepack pnpm --filter @next-ai-ready/example-ecommerce start --hostname 127.0.0.1 --port 3043
+```
+
+### Try it with Codex
+
+After building, install the Skill into the extracted demo workspace using the Codex path above. From that workspace root, start an interactive session with the local MCP tool configured for this session.
+
+```bash
+codex -c 'mcp_servers.catalog.command="node"' \
+  -c 'mcp_servers.catalog.args=["../../packages/meta/dist/cli.js","mcp","--no-resources"]' \
+  -c "mcp_servers.catalog.cwd='$PWD/examples/ecommerce'"
+```
+
+> $next-ai-ready Verify the local catalog search. Use the catalog MCP tool to find public products tagged merch. Return their IDs and USD prices.
+
+Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
+
+## Best of JS pilot
+
+We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Draft PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+
+## Connect your own site
+
+- [Check a public URL with Agent Readiness](https://triage.nextaiready.com/agent).
+- [Add a typed action to a Next.js app](/en/docs/guides/actions).
+- [Connect an MCP client](/en/docs/guides/mcp-integration).

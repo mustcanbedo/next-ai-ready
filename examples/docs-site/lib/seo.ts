@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
-import { getSiteBaseUrl, getSiteDescription, SITE_NAME } from "./site";
+import { getSiteBaseUrl, getSiteDescription, getSiteTitle, SITE_NAME } from "./site";
 
 export function docPageMetadata(input: {
   locale: Locale;
@@ -60,10 +60,7 @@ export function docPageMetadata(input: {
 export function homeMetadata(locale: Locale): Metadata {
   const base = getSiteBaseUrl();
   const url = `${base}/${locale}`;
-  const title =
-    locale === "zh"
-      ? "next-ai-ready — 为 Next.js 生成 llms.txt 与 MCP"
-      : "next-ai-ready — llms.txt and MCP for Next.js";
+  const title = getSiteTitle(locale);
   const description = getSiteDescription(locale);
 
   const languages: Record<string, string> = {

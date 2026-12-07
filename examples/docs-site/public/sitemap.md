@@ -4,7 +4,7 @@
 
 ## Pages
 
-- [next-ai-ready](https://nextaiready.com/en): Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.
+- [next-ai-ready](https://nextaiready.com/en): Make your website usable by AI agents. Install the Skill and verify a read-only task in the local Demo Shop.
 - [CLI](https://nextaiready.com/en/docs/api-reference/cli): Command-line interface — init, build, doctor, audit, and mcp.
 - [Configuration](https://nextaiready.com/en/docs/api-reference/config): Configure site metadata, content directories, actions, robots policy, and generated outputs in ai-ready.config.mjs.
 - [defineAction](https://nextaiready.com/en/docs/api-reference/define-action): API reference for defineAction() and defineActions().
@@ -17,6 +17,7 @@
 - [Architecture Decisions](https://nextaiready.com/en/docs/decisions/adr-index): Index of all Architecture Decision Records (ADRs) for next-ai-ready.
 - [Project Structure](https://nextaiready.com/en/docs/getting-started/project-structure): Understanding the files next-ai-ready creates and where they live.
 - [Actions](https://nextaiready.com/en/docs/guides/actions): How to define, expose, and secure AI-callable actions.
+- [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
 - [Analytics](https://nextaiready.com/en/docs/guides/analytics): Track which AI bots read your content and which actions agents invoke.
 - [Add llms.txt and Markdown endpoints to Fumadocs](https://nextaiready.com/en/docs/guides/fumadocs-ai-ready): Reuse a Fumadocs content collection for llms.txt and per-page Markdown. Compare native AI routes with next-ai-ready and verify the page mapping.
 - [i18n and AI-friendly URLs](https://nextaiready.com/en/docs/guides/i18n-ai-urls): Middleware, locale prefixes, and SemanticGraph routes for multilingual sites.
@@ -29,7 +30,7 @@
 - [Installation](https://nextaiready.com/en/docs/installation): Install next-ai-ready and scaffold your first config.
 - [Introduction](https://nextaiready.com/en/docs/introduction): Choose a setup for AI-readable Next.js documentation, from native features to generated Markdown and optional agent actions.
 - [Support and services](https://nextaiready.com/en/docs/support): Support the open-source project or request a fixed-scope Next.js search and AI visibility diagnostic.
-- [next-ai-ready](https://nextaiready.com/zh): 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。
+- [next-ai-ready](https://nextaiready.com/zh): 让 AI Agent 用得上你的网站。安装 Skill，并在本地演示商店验证一项只读任务。
 - [CLI](https://nextaiready.com/zh/docs/api-reference/cli): 命令行接口——init、build、doctor、audit 和 mcp。
 - [配置](https://nextaiready.com/zh/docs/api-reference/config): 在 ai-ready.config.mjs 中配置站点元数据、内容目录、Actions、robots 策略与生成产物。
 - [defineAction](https://nextaiready.com/zh/docs/api-reference/define-action): defineAction() 和 defineActions() 的 API 参考。
@@ -42,6 +43,7 @@
 - [架构决策](https://nextaiready.com/zh/docs/decisions/adr-index): next-ai-ready 所有架构决策记录（ADR）的索引。
 - [项目结构](https://nextaiready.com/zh/docs/getting-started/project-structure): 了解 next-ai-ready 创建的文件及其作用。
 - [Actions](https://nextaiready.com/zh/docs/guides/actions): 如何定义、暴露和保护 AI 可调用的 action。
+- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
 - [分析](https://nextaiready.com/zh/docs/guides/analytics): 追踪哪些 AI 爬虫读取了你的内容，哪些 agent 调用了你的 action。
 - [为 Fumadocs 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/fumadocs-ai-ready): 复用 Fumadocs 的 MDX 内容集合，生成 llms.txt 与逐页 Markdown。比较原生 AI 路由与 next-ai-ready，再验证页面映射。
 - [国际化与 AI 友好 URL](https://nextaiready.com/zh/docs/guides/i18n-ai-urls): 多语言站点的 middleware、locale 前缀与 SemanticGraph 路由策略。

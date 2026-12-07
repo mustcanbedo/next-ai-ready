@@ -11,6 +11,7 @@ Central map for **next-ai-ready** repository docs (not the live docs site — th
 | Current improvement status | [improvement-plan.zh-CN.md](./improvement-plan.zh-CN.md) |
 | Agent toolkit 2.0 | [Product brief](./Next-AI-Ready-2.0-PRD.md) · [Phase 1 acceptance guide (中文)](./agent-toolkit-phase-1.zh-CN.md) · [Phase 2 external pilot (中文)](./agent-toolkit-phase-2.zh-CN.md) · [Owner self-review (中文)](./agent-toolkit-owner-review.zh-CN.md) |
 | Early-adopter operations | [early-adopter-operations.zh-CN.md](./early-adopter-operations.zh-CN.md) |
+| 2.0 delivery status | [PRD acceptance and phased delivery (中文)](./agent-toolkit-roadmap.zh-CN.md) |
 | Distribution / launch | [distribution/README.md](./distribution/README.md) |
 | Long-term backlog | [backlog.md](./backlog.md) |
 | After 0.1 GA | [post-ga.md](./post-ga.md) |

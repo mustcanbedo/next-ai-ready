@@ -21,7 +21,7 @@ Action 是能力平面的构建块。每个 action 是一个带类型的函数�
 
 ## 定义 action
 
-在 `actions/` 目录下创建文件，使用 `defineAction()`：
+在 `actions/` 目录下创建文件，使用 `defineAction()`。可选的 `mcp` 字段适用于尚未发布的 SDK 源码候选版本。使用 npm 的 `next-ai-ready@0.1.0-alpha.22` 时请省略该字段。
 
 ```js
 import { defineAction } from "next-ai-ready"
@@ -33,6 +33,7 @@ export default defineAction({
   whenToUse: "当用户想要按名称或特性查找产品时。",
   whenNotToUse: "当用户想要查看订单状态时。",
   public: true,
+  mcp: { readOnlyHint: true, structuredOutput: true },
   tags: ["catalog"],
   input: z.object({
     query: z.string().min(1),
@@ -47,6 +48,10 @@ export default defineAction({
   },
 })
 ```
+
+支持 MCP `registerTool()` 的服务可以独立启用这两个选项。对只读取数据的 handler 设置 `readOnlyHint: true`，向客户端声明工具的行为。权限校验和只读约束仍由业务服务执行。
+
+启用 `structuredOutput: true` 时，`output` 必须是可转换为 JSON Schema 的 Zod 4 对象 schema。SDK 将其作为 `outputSchema` 发布，校验返回值，并同时在 `structuredContent` 和 JSON 文本中返回结果。未启用该选项的 Action 和旧版 MCP 注册方式仍返回文本。直接调用 HTTP Action 的响应格式保持原样。
 
 ## 注册 action
 

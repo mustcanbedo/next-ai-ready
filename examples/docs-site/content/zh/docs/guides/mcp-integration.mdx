@@ -74,6 +74,8 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 4. 传入 graph 时还会自动注册 `list_pages`、`get_page` 和 `search_pages`。
 5. Action 工具调用复用 `invokeAction()` 的输入校验和鉴权。内置 MCP 向该函数提供合成请求。
 
+尚未发布的 SDK 源码候选版本支持按需启用[只读提示和结构化结果](./actions#定义-action)。在支持 `registerTool()` 的服务上，可用 `tools/list` 检查 `annotations.readOnlyHint` 和 `outputSchema`，再核对工具成功调用时返回的 `structuredContent` 与 JSON 文本。使用已发布的 alpha.22 或旧版注册接口时，请读取成功调用返回的 JSON 文本。
+
 ## 页面发现工具
 
 只要 `registerAiReady(server, { graph })` 收到 SemanticGraph，就会提供三个只读工具：

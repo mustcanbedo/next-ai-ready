@@ -21,7 +21,12 @@ export interface McpServerLike {
   ): void;
   registerTool?(
     name: string,
-    config: { description: string; inputSchema: SchemaLike | Record<string, unknown> },
+    config: {
+      description: string;
+      inputSchema: SchemaLike | Record<string, unknown>;
+      outputSchema?: SchemaLike;
+      annotations?: { readOnlyHint: boolean };
+    },
     handler: (args: unknown) => Promise<McpToolResult>,
   ): void;
   resource?: (
@@ -59,12 +64,17 @@ export function registerAiReady(server: McpServerLike, opts: RegisterOptions = {
     // Public user actions keep their established names. A colliding built-in
     // page helper is skipped instead of preventing the MCP server from starting.
     if (registeredNames.has(def.name)) continue;
-    const handle = (args: unknown) => def.execute(args);
     if (typeof server.registerTool === "function") {
+      const { readOnlyHint, outputZodSchema } = def;
       // Reconstructing an object from its shape would lose its unknown-key policy.
-      server.registerTool(def.name, { description: def.description, inputSchema: def.inputZodSchema ?? def.inputShape }, handle);
+      server.registerTool(def.name, {
+        description: def.description,
+        inputSchema: def.inputZodSchema ?? def.inputShape,
+        ...(outputZodSchema ? { outputSchema: outputZodSchema } : {}),
+        ...(readOnlyHint === undefined ? {} : { annotations: { readOnlyHint } }),
+      }, (args) => def.execute(args, undefined, { structuredOutput: true }));
     } else {
-      server.tool(def.name, def.description, def.inputShape, handle);
+      server.tool(def.name, def.description, def.inputShape, (args) => def.execute(args));
     }
     registeredNames.add(def.name);
     tools += 1;

@@ -27,6 +27,8 @@ The HTTP Action returns `{"ok":true,"data":{"results":[{"id":"mug","name":"LLM M
 
 For MCP Streamable HTTP, configure the client with `http://127.0.0.1:3043/api/mcp/mcp` and `Authorization: Bearer catalog-fixture-mcp-token`. The production MCP endpoint requires the bearer token configured at startup. List tools, then call `search_products` with `{"q":"merch"}` to receive the same results as JSON in an MCP text response.
 
+This source example also opts in to the unreleased SDK candidate's `mcp.readOnlyHint` and `mcp.structuredOutput`. With modern MCP registration, `tools/list` includes `annotations.readOnlyHint: true` and an `outputSchema` for `{ results: [...] }`. The successful call includes the same object in `structuredContent` alongside the JSON text. The previously packaged catalog download and npm alpha.22 use the text payload.
+
 For local MCP stdio, use the command below from the repository root as the client subprocess. The local process reads this same fixture without a running Next.js server.
 
 ```bash

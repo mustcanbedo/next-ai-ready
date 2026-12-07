@@ -4,7 +4,7 @@ import { defineAction, defineActions, clearRegistry } from "@next-ai-ready/actio
 import type { SemanticGraph } from "@next-ai-ready/core";
 import { toMcpPageToolDefinitions, toMcpToolDefinitions, type McpToolResult } from "../src/tools.js";
 import { toMcpResourceDefinitions, readMcpResource } from "../src/resources.js";
-import { registerAiReady, type McpServerLike } from "../src/server.js";
+import { registerAiReady, type McpServerLike, type RegisterOptions } from "../src/server.js";
 
 beforeEach(() => clearRegistry());
 
@@ -29,6 +29,16 @@ function seedActions() {
       handler: async () => ({}),
     }),
   ]);
+}
+
+function captureModernTools(options?: RegisterOptions) {
+  type Registration = Parameters<NonNullable<McpServerLike["registerTool"]>>;
+  const tools = new Map<string, { config: Registration[1]; execute: Registration[2] }>();
+  registerAiReady({
+    tool: () => { throw new Error("Expected modern MCP registration"); },
+    registerTool: (name, config, execute) => tools.set(name, { config, execute }),
+  }, options);
+  return tools;
 }
 
 const GRAPH: SemanticGraph = {
@@ -270,6 +280,135 @@ describe("page discovery tools", () => {
 });
 
 describe("registerAiReady()", () => {
+  it("publishes explicit MCP hints and sends the validated object beside the text payload", async () => {
+    const output = z.strictObject({ items: z.array(z.string()) });
+    defineActions([defineAction({
+      name: "find_items",
+      description: "Find public items.",
+      public: true,
+      mcp: { readOnlyHint: true, structuredOutput: true },
+      input: z.strictObject({ query: z.string().min(1) }),
+      output,
+      handler: ({ query }) => ({ items: [query] }),
+    })]);
+    const tool = captureModernTools().get("find_items")!;
+    expect(tool.config.annotations).toEqual({ readOnlyHint: true });
+    expect(tool.config.outputSchema).toBe(output);
+    const result = await tool.execute({ query: "shoes" });
+    expect(result.structuredContent).toEqual({ items: ["shoes"] });
+    expect(JSON.parse(result.content[0].text)).toEqual(result.structuredContent);
+    const invalidInput = await tool.execute({ query: "" });
+    expect(invalidInput.isError).toBe(true);
+    expect(invalidInput).not.toHaveProperty("structuredContent");
+  });
+
+  it("keeps old object-output actions textual and treats explicit false as an independent hint", async () => {
+    const input = z.object({});
+    const output = z.strictObject({ items: z.array(z.string()) });
+    defineActions([
+      defineAction<{}, unknown>({
+        name: "existing_action",
+        description: "Existing discovery-only contract.",
+        public: true, input, output,
+        handler: () => ({ legacy: true }),
+      }),
+      defineAction({
+        name: "write_action",
+        description: "Change one public item.",
+        public: true, input, output,
+        mcp: { readOnlyHint: false, structuredOutput: false },
+        handler: () => ({ items: [] }),
+      }),
+    ]);
+    const tools = captureModernTools();
+    const existing = tools.get("existing_action")!;
+    expect(existing.config).not.toHaveProperty("annotations");
+    expect(existing.config).not.toHaveProperty("outputSchema");
+    const result = await existing.execute({});
+    expect(JSON.parse(result.content[0].text)).toEqual({ legacy: true });
+    expect(result).not.toHaveProperty("structuredContent");
+    expect(tools.get("write_action")!.config.annotations).toEqual({ readOnlyHint: false });
+    expect(tools.get("write_action")!.config).not.toHaveProperty("outputSchema");
+  });
+
+  it.each([
+    { name: "scalar", output: z.string(), data: "current text", text: "current text" },
+    { name: "array", output: z.array(z.string()), data: ["item"], text: '[\n  "item"\n]' },
+    { name: "record", output: z.record(z.string(), z.string()), data: { key: "item" }, text: '{\n  "key": "item"\n}' },
+    {
+      name: "non-json-object",
+      output: z.object({ day: z.date() }),
+      data: { day: new Date("2026-01-01T00:00:00.000Z") },
+      text: '{\n  "day": "2026-01-01T00:00:00.000Z"\n}',
+    },
+  ])("keeps the text-only contract for unsupported $name output", async ({ output, data, text }) => {
+    defineActions([defineAction<{}, unknown>({
+      name: "unsupported_output",
+      description: "Preserve an existing response type.",
+      public: true,
+      mcp: { structuredOutput: true },
+      input: z.object({}),
+      output,
+      handler: () => data,
+    })]);
+    const tool = captureModernTools().get("unsupported_output")!;
+    expect(tool.config).not.toHaveProperty("outputSchema");
+    expect(await tool.execute({})).toEqual({ content: [{ type: "text", text }] });
+  });
+
+  it.each([
+    { scenario: "field type mismatch", value: { name: 27 } },
+    { scenario: "a key that the schema would strip", value: { name: "visible", internal: "private fixture" } },
+    { scenario: "a nonserializable value", value: { name: 27n } },
+    { scenario: "a string containing object JSON", value: '{"name":"private fixture"}' },
+  ])("returns a fixed tool error for $scenario in opted-in output", async ({ value }) => {
+    defineActions([defineAction<{}, unknown>({
+      name: "bad_result",
+      description: "Produces a mismatched fixture result.",
+      public: true,
+      mcp: { structuredOutput: true },
+      input: z.object({}),
+      output: z.object({ name: z.string() }),
+      handler: () => value,
+    })]);
+    const tool = captureModernTools().get("bad_result")!;
+    expect(tool.config).not.toHaveProperty("annotations");
+    expect(tool.config).toHaveProperty("outputSchema");
+    const result = await tool.execute({});
+    expect(result.isError).toBe(true);
+    expect(result).not.toHaveProperty("structuredContent");
+    expect(JSON.parse(result.content[0].text)).toEqual({
+      error: "invalid_output", message: "Tool output failed validation.",
+    });
+  });
+
+  it("retains the original text output on legacy MCP servers after opt-in", async () => {
+    defineActions([defineAction<{}, unknown>({
+      name: "legacy_result",
+      description: "Preserves the old output contract with legacy registration.",
+      public: true,
+      mcp: { readOnlyHint: true, structuredOutput: true },
+      input: z.object({}),
+      output: z.strictObject({ items: z.array(z.string()) }),
+      handler: () => ({ legacy: true }),
+    })]);
+    const results: Array<Promise<McpToolResult>> = [];
+    registerAiReady({ tool: (_name, _description, _schema, run) => results.push(run({})) });
+    expect(await results[0]).toEqual({ content: [{ type: "text", text: '{\n  "legacy": true\n}' }] });
+  });
+
+  it("marks built-in graph reads and leaves a custom search provider unclassified", () => {
+    const builtin = captureModernTools({ graph: GRAPH });
+    for (const name of ["list_pages", "get_page", "search_pages"]) {
+      expect(builtin.get(name)!.config.annotations).toEqual({ readOnlyHint: true });
+    }
+    const custom = captureModernTools({
+      graph: GRAPH,
+      searchProvider: { search: ({ query }) => ({ query, results: [], totalMatches: 0 }) },
+    });
+    expect(custom.get("search_pages")!.config).not.toHaveProperty("annotations");
+  });
+
   it("uses the original object schema when modern registration is available", () => {
     const schema = z.strictObject({ genre: z.string() });
     defineActions([defineAction({

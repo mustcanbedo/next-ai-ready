@@ -23,7 +23,7 @@ Actions are the building blocks of the Capability Plane. Each action is a typed 
 
 ## Defining an action
 
-Create a file in `actions/` and use `defineAction()`:
+Create a file in `actions/` and use `defineAction()`. The optional `mcp` block uses the unreleased SDK source candidate. Omit it when using npm `next-ai-ready@0.1.0-alpha.22`.
 
 ```js
 import { defineAction } from "next-ai-ready"
@@ -35,6 +35,7 @@ export default defineAction({
   whenToUse: "When the user asks to find a product by name or feature.",
   whenNotToUse: "When the user wants to check order status.",
   public: true,
+  mcp: { readOnlyHint: true, structuredOutput: true },
   tags: ["catalog"],
   input: z.object({
     query: z.string().min(1),
@@ -49,6 +50,10 @@ export default defineAction({
   },
 })
 ```
+
+The two options work independently on servers that support MCP's `registerTool()`. Use `readOnlyHint: true` for a handler that only reads data. The hint describes the tool to clients. Enforce permissions and read-only behavior in your service.
+
+To use `structuredOutput: true`, provide an `output` schema for a Zod 4 object that can be represented in JSON Schema. The SDK advertises it as `outputSchema`, validates the returned data, and includes the object in `structuredContent` alongside the JSON text. Actions without this option and older MCP registrations keep the text payload. Direct HTTP Actions keep their existing response envelope.
 
 ## Registering actions
 

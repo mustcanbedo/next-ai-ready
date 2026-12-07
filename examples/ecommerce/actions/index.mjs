@@ -12,6 +12,7 @@ export default defineActions([
     description: "Find public catalog products by name or tag and return their prices in USD.",
     whenToUse: "User asks to find public catalog products or check their prices.",
     public: true,
+    mcp: { readOnlyHint: true, structuredOutput: true },
     input: catalogSearchInput,
     output: z.object({
       results: z.array(z.object({ id: z.string(), name: z.string(), price: z.number() })),

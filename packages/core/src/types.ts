@@ -153,6 +153,13 @@ export interface ActionDefinition<I = unknown, O = unknown> {
   input: SchemaLike<I>;
   /** Schema for discovery metadata. Invocation returns the handler output directly. */
   output?: SchemaLike<O>;
+  /** Optional metadata and output contract for modern MCP registration. */
+  mcp?: {
+    /** Declare whether the action is read-only. This hint does not grant access. */
+    readOnlyHint?: boolean;
+    /** Validate and expose JSON object results using the action's Zod object output schema. */
+    structuredOutput?: boolean;
+  };
   tags?: string[];
   examples?: ActionExample<I, O>[];
   /**

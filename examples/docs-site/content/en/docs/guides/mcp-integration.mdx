@@ -74,6 +74,8 @@ The MCP package (`@next-ai-ready/mcp`) is a thin adapter:
 4. Supplying the graph also registers `list_pages`, `get_page`, and `search_pages` automatically.
 5. Action tool invocations reuse `invokeAction()` for input validation and authorization. Built-in MCP supplies a synthetic request to that function.
 
+The unreleased SDK source candidate supports opt-in [read-only hints and structured results](./actions#defining-an-action). On a server with `registerTool()`, look for `annotations.readOnlyHint` and `outputSchema` in `tools/list`, then check `structuredContent` and the JSON text in a successful tool call. On published alpha.22 and older registration interfaces, read the JSON text when a tool call succeeds.
+
 ## Page discovery tools
 
 The three read-only tools are available whenever `registerAiReady(server, { graph })` receives a SemanticGraph:

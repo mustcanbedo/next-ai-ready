@@ -1155,7 +1155,7 @@ Actions are the building blocks of the Capability Plane. Each action is a typed 
 
 ## Defining an action
 
-Create a file in `actions/` and use `defineAction()`:
+Create a file in `actions/` and use `defineAction()`. The optional `mcp` block uses the unreleased SDK source candidate. Omit it when using npm `next-ai-ready@0.1.0-alpha.22`.
 
 ```js
 import { defineAction } from "next-ai-ready"
@@ -1167,6 +1167,7 @@ export default defineAction({
   whenToUse: "When the user asks to find a product by name or feature.",
   whenNotToUse: "When the user wants to check order status.",
   public: true,
+  mcp: { readOnlyHint: true, structuredOutput: true },
   tags: ["catalog"],
   input: z.object({
     query: z.string().min(1),
@@ -1181,6 +1182,10 @@ export default defineAction({
   },
 })
 ```
+
+The two options work independently on servers that support MCP's `registerTool()`. Use `readOnlyHint: true` for a handler that only reads data. The hint describes the tool to clients. Enforce permissions and read-only behavior in your service.
+
+To use `structuredOutput: true`, provide an `output` schema for a Zod 4 object that can be represented in JSON Schema. The SDK advertises it as `outputSchema`, validates the returned data, and includes the object in `structuredContent` alongside the JSON text. Actions without this option and older MCP registrations keep the text payload. Direct HTTP Actions keep their existing response envelope.
 
 ## Registering actions
 
@@ -1817,6 +1822,8 @@ The MCP package (`@next-ai-ready/mcp`) is a thin adapter:
 3. Each page in the SemanticGraph becomes an MCP resource with `airead://page/<route>` URI.
 4. Supplying the graph also registers `list_pages`, `get_page`, and `search_pages` automatically.
 5. Action tool invocations reuse `invokeAction()` for input validation and authorization. Built-in MCP supplies a synthetic request to that function.
+
+The unreleased SDK source candidate supports opt-in [read-only hints and structured results](./actions#defining-an-action). On a server with `registerTool()`, look for `annotations.readOnlyHint` and `outputSchema` in `tools/list`, then check `structuredContent` and the JSON text in a successful tool call. On published alpha.22 and older registration interfaces, read the JSON text when a tool call succeeds.
 
 ## Page discovery tools
 
@@ -4538,7 +4545,7 @@ Action 是能力平面的构建块。每个 action 是一个带类型的函数�
 
 ## 定义 action
 
-在 `actions/` 目录下创建文件，使用 `defineAction()`：
+在 `actions/` 目录下创建文件，使用 `defineAction()`。可选的 `mcp` 字段适用于尚未发布的 SDK 源码候选版本。使用 npm 的 `next-ai-ready@0.1.0-alpha.22` 时请省略该字段。
 
 ```js
 import { defineAction } from "next-ai-ready"
@@ -4550,6 +4557,7 @@ export default defineAction({
   whenToUse: "当用户想要按名称或特性查找产品时。",
   whenNotToUse: "当用户想要查看订单状态时。",
   public: true,
+  mcp: { readOnlyHint: true, structuredOutput: true },
   tags: ["catalog"],
   input: z.object({
     query: z.string().min(1),
@@ -4564,6 +4572,10 @@ export default defineAction({
   },
 })
 ```
+
+支持 MCP `registerTool()` 的服务可以独立启用这两个选项。对只读取数据的 handler 设置 `readOnlyHint: true`，向客户端声明工具的行为。权限校验和只读约束仍由业务服务执行。
+
+启用 `structuredOutput: true` 时，`output` 必须是可转换为 JSON Schema 的 Zod 4 对象 schema。SDK 将其作为 `outputSchema` 发布，校验返回值，并同时在 `structuredContent` 和 JSON 文本中返回结果。未启用该选项的 Action 和旧版 MCP 注册方式仍返回文本。直接调用 HTTP Action 的响应格式保持原样。
 
 ## 注册 action
 
@@ -5191,6 +5203,8 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 3. SemanticGraph 中的每个页面成为 MCP 资源，URI 为 `airead://page/<route>`。
 4. 传入 graph 时还会自动注册 `list_pages`、`get_page` 和 `search_pages`。
 5. Action 工具调用复用 `invokeAction()` 的输入校验和鉴权。内置 MCP 向该函数提供合成请求。
+
+尚未发布的 SDK 源码候选版本支持按需启用[只读提示和结构化结果](./actions#定义-action)。在支持 `registerTool()` 的服务上，可用 `tools/list` 检查 `annotations.readOnlyHint` 和 `outputSchema`，再核对工具成功调用时返回的 `structuredContent` 与 JSON 文本。使用已发布的 alpha.22 或旧版注册接口时，请读取成功调用返回的 JSON 文本。
 
 ## 页面发现工具
 

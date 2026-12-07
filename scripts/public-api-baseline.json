@@ -45,24 +45,11 @@
           "stripLocaleFromRoute",
           "withDefaults"
         ],
-        "./scanner": [
-          "fileToRoute",
-          "scanContent"
-        ],
-        "./bots": [
-          "AI_BOTS",
-          "identifyAiBot"
-        ],
-        "./json": [
-          "serializeStable"
-        ],
-        "./robots": [
-          "aiRobots",
-          "buildRobotsTxt"
-        ],
-        "./url": [
-          "absoluteUrl"
-        ]
+        "./scanner": ["fileToRoute", "scanContent"],
+        "./bots": ["AI_BOTS", "identifyAiBot"],
+        "./json": ["serializeStable"],
+        "./robots": ["aiRobots", "buildRobotsTxt"],
+        "./url": ["absoluteUrl"]
       },
       "declarationHashes": {
         ".": "8d65c20bd4846b4ee9e84dbd9ef9311b6568ad9a6aefaff5c89bb0c1be26534e",
@@ -179,50 +166,24 @@
           "VERCEL_AGENT_READABILITY_VERSION",
           "runAudit"
         ],
-        "./config": [
-          "withAiReady"
-        ],
-        "./handlers/llms-txt": [
-          "GET"
-        ],
-        "./handlers/llms-full": [
-          "GET"
-        ],
-        "./handlers/page-md": [
-          "GET"
-        ],
-        "./handlers/page-ai-json": [
-          "GET"
-        ],
-        "./handlers/openapi": [
-          "GET"
-        ],
-        "./handlers/tools": [
-          "GET"
-        ],
-        "./handlers/action": [
-          "POST"
-        ],
-        "./handlers/mcp": [
-          "createAiReadyMcpHandler"
-        ],
-        "./handlers/ai-plugin": [
-          "GET"
-        ],
-        "./hooks": [
-          "clearAiHooks",
-          "registerAiHooks"
-        ],
+        "./config": ["withAiReady"],
+        "./handlers/llms-txt": ["GET"],
+        "./handlers/llms-full": ["GET"],
+        "./handlers/page-md": ["GET"],
+        "./handlers/page-ai-json": ["GET"],
+        "./handlers/openapi": ["GET"],
+        "./handlers/tools": ["GET"],
+        "./handlers/action": ["POST"],
+        "./handlers/mcp": ["createAiReadyMcpHandler"],
+        "./handlers/ai-plugin": ["GET"],
+        "./hooks": ["clearAiHooks", "registerAiHooks"],
         "./json-ld": [
           "getPageJsonLd",
           "getSiteJsonLd",
           "pageJsonLdFromGraph",
           "siteJsonLdFromGraph"
         ],
-        "./robots": [
-          "aiRobots",
-          "buildRobotsTxt"
-        ],
+        "./robots": ["aiRobots", "buildRobotsTxt"],
         "./search": [
           "createGraphSearchProvider",
           "isSearchablePageQuery",
@@ -295,48 +256,23 @@
           "VERCEL_AGENT_READABILITY_VERSION",
           "runAudit"
         ],
-        "./config": [
-          "withAiReady"
-        ],
-        "./handlers/llms-txt": [
-          "GET"
-        ],
-        "./handlers/llms-full": [
-          "GET"
-        ],
-        "./handlers/page-md": [
-          "GET"
-        ],
-        "./handlers/page-ai-json": [
-          "GET"
-        ],
-        "./handlers/openapi": [
-          "GET"
-        ],
-        "./handlers/tools": [
-          "GET"
-        ],
-        "./handlers/action": [
-          "POST"
-        ],
-        "./handlers/mcp": [
-          "createAiReadyMcpHandler"
-        ],
-        "./handlers/ai-plugin": [
-          "GET"
-        ],
+        "./config": ["withAiReady"],
+        "./handlers/llms-txt": ["GET"],
+        "./handlers/llms-full": ["GET"],
+        "./handlers/page-md": ["GET"],
+        "./handlers/page-ai-json": ["GET"],
+        "./handlers/openapi": ["GET"],
+        "./handlers/tools": ["GET"],
+        "./handlers/action": ["POST"],
+        "./handlers/mcp": ["createAiReadyMcpHandler"],
+        "./handlers/ai-plugin": ["GET"],
         "./json-ld": [
           "getPageJsonLd",
           "getSiteJsonLd",
           "pageJsonLdFromGraph",
           "siteJsonLdFromGraph"
         ],
-        "./hooks": [
-          "clearAiHooks",
-          "emitAiRequest",
-          "emitInvoke",
-          "registerAiHooks"
-        ]
+        "./hooks": ["clearAiHooks", "emitAiRequest", "emitInvoke", "registerAiHooks"]
       },
       "declarationHashes": {
         ".": "760fbbd117e4f8e460480d6de371bd79d31d0c2d538477cab35b8c475c0e6664",
@@ -359,11 +295,7 @@
     "@next-ai-ready/openapi": {
       "directory": "packages/openapi",
       "entrypoints": {
-        ".": [
-          "buildAiPlugin",
-          "buildOpenApi",
-          "buildToolsJson"
-        ]
+        ".": ["buildAiPlugin", "buildOpenApi", "buildToolsJson"]
       },
       "declarationHashes": {
         ".": "6132b736c1bf1e97d90788fe104883d3b0a901030be5a3e65e6c90402444f158"
@@ -382,10 +314,7 @@
           "searchGraphPages",
           "siteJsonLd"
         ],
-        "./jsonld": [
-          "pageJsonLd",
-          "siteJsonLd"
-        ],
+        "./jsonld": ["pageJsonLd", "siteJsonLd"],
         "./search": [
           "createGraphSearchProvider",
           "isSearchablePageQuery",

@@ -2,6 +2,24 @@
 
 截至 2026-12-07，共核对 30 个不同项目。只有 Best of JS 已收到接入 PR 和独立复跑邀请，维护者回执待确认。下表的 29 个项目来自公开工单和实际 Next.js 应用的依赖清单，试用、接入或付费意愿仍待开发者确认。 [Best of JS 接入及复跑邀请 #568](https://github.com/bestofjs/bestofjs/pull/568)
 
+## 下一轮拟联系的两个项目
+
+截至 2026-12-07，以下邀请均为草稿。选这两个项目，是因为上游已有原生工具，维护者可以用一个确定的输入判定结果。这一轮可验证我们的复跑方法；SDK 接入和持续使用仍需另行验证。
+
+### 首选 shadcn/ui
+
+用户在 VS Code 的 Codex 中遇到工具漏列自定义 registry。修复 PR #13023 仍开放，可以用同一套客户端和 monorepo 配置比较修复前后。仅在子目录的 `components.json` 定义公开的 `@acme`，从根目录指定 `--cwd packages/ui` 启动原生 MCP，再调用 `get_project_registries({})`。检查返回的 registry **列表**是否包含 `@shadcn` 和 `@acme`，示例命令中出现的名称不计。若上游已补过相同客户端的回执，跳过邀请。 [用户工单](https://github.com/shadcn-ui/ui/issues/9730) · [修复 PR](https://github.com/shadcn-ui/ui/pull/13023)
+
+> Would a VS Code/Codex comparison help review #13023? I can prepare a clean monorepo with one public custom registry and compare the native tool’s registry list on the base and patch. If that’s useful, could you rerun the same fixture in your client and share the registry names you see?
+
+### 备选 MUI Docs
+
+用户曾报告 Claude Code 拒收超出响应上限的文档，后续评论给出了 Dialog 和 Modal 两条具体 URL。该工单仍开放，当前版本是否还有问题待确认。固定包与客户端版本，用原生 `fetchDocs` 一次请求两篇指南，记录接收或拒收、响应字节数及实际可引用的来源。只有原客户端可验证原来报告的响应上限。 [原报告](https://github.com/mui/material-ui/issues/46778) · [两页输入](https://github.com/mui/material-ui/issues/46778#issuecomment-3420027487) · [原生 MCP 文档](https://mui.com/material-ui/getting-started/mcp/)
+
+> Does the Dialog and Modal request from #46778 still exceed your client’s limit with the current MUI MCP? I can prepare a pinned reproduction that checks whether both guides reach the client. If you can rerun it, the client and package versions plus the result or rejection message would let us compare the two runs.
+
+**独立回执的验收条件**为上游人员使用自己的客户端执行相同输入，回传版本、实际结果，以及两边结果是否一致。接受邀请只计为一次回复。两份草稿都未发出。
+
 ## 已知需求与可验收的范围
 
 | 项目 | 一项可验收的只读任务 | 当前证据和适配范围 |

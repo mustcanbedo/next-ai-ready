@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "pullRequest": "https://github.com/bestofjs/bestofjs/pull/568",
+  "head": "d3e69401b6a5b1246b28c4bcd2d035b74057a4a3",
+  "base": "bf4bf3fd8344a5f0cad87e2ea56877f16058446f",
+  "githubActions": {
+    "url": "https://github.com/bestofjs/bestofjs/actions/runs/47808596156",
+    "workflow": ".github/workflows/pull-request-check.yml",
+    "name": "PR check",
+    "event": "pull_request",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "action_required",
+    "jobs": 0
+  },
+  "upstreamPermission": "READ",
+  "mergeState": "BLOCKED",
+  "vercel": {
+    "contexts": ["Vercel – bestofjs", "Vercel – bestofjs-classic", "Vercel – bestofjs-noai"],
+    "stateForEach": "FAILURE",
+    "descriptionForEach": "Authorization required to deploy.",
+    "explanation": "https://github.com/bestofjs/bestofjs/pull/568#issuecomment-7480307916"
+  },
+  "ownerLocalRerun": {
+    "source": "git archive of exact PR head",
+    "system": "linux/amd64, Debian Bookworm container",
+    "image": "node:24-bookworm",
+    "imageDigest": "sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc",
+    "node": "24.23.0",
+    "pnpm": "12.3.4",
+    "commands": [
+      {"command": "pnpm install", "exit": 0, "workspaces": 8},
+      {"command": "pnpm run typecheck", "exit": 0, "tasksPassed": 6, "tasksCached": 0},
+      {"command": "pnpm run lint", "exit": 0, "tasksPassed": 6, "tasksCached": 0},
+      {"command": "pnpm -F web test:ci", "exit": 0, "testFilesPassed": 6, "testsPassed": 53}
+    ],
+    "e2e": "Excluded for this PR by the workflow condition github.ref == 'refs/heads/develop'."
+  },
+  "approvalAndRerunRequest": "https://github.com/bestofjs/bestofjs/pull/568#issuecomment-7486321237",
+  "maintainerBusinessReceipt": null
+}

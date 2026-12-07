@@ -22,6 +22,8 @@ Agent 可以按关键词和标签查项目，读取总星数、日周月年增�
 
 ## 等待维护者的回执
 
+**上游 CI 尚未通过。** 在提交 `d3e6940` 上，Actions 的 `PR check` 为 `action_required`，当次作业数为 0。三个 Vercel 预览均显示 `FAILURE`，原因都是需要上游团队授权部署。提交账号在上游只有读取权限。Owner 在干净 Linux/amd64 容器里用 Node 24.23.0、pnpm 12.3.4 运行此提交的 CI 命令。类型检查 6/6、lint 6/6、Web 单测 53/53 全部通过。已请维护者批准 Actions，并可使用自己的开发数据库完成下列业务复跑。[Actions 运行](https://github.com/bestofjs/bestofjs/actions/runs/47808596156) · [本地 Linux 回执](./evals/bestofjs-ci.phase-6.json) · [维护者跟进](https://github.com/bestofjs/bestofjs/pull/568#issuecomment-7486321237)
+
 维护者在上述 PR 分支安装依赖，用现有且含周趋势的开发数据库启动 `pnpm -F web dev`，然后在仓库根目录运行以下命令。脚本也支持 `--url` 指向运行此分支的预览站。主站默认地址为 `http://localhost:3000`。[上游复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
 
 ```sh

@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0",
-  "checkedAt": "2026-12-07T13:22:34.806Z",
+  "checkedAt": "2026-12-07T13:53:58.998Z",
   "status": "pass",
-  "sourceCommit": "77f8b0be525849280a062e7519f6850f7a04fb90",
+  "sourceCommit": "472c59647d7bf6a0f7e165bd600bfa9ff5972382",
   "prePackGate": {
     "buildTasks": 12,
     "agentTaskAssertions": 13,
     "agentTaskTransport": "MCP Streamable HTTP"
   },
-  "scope": "Independent local consumer installed and operated by the verification team using the repository catalog fixture",
+  "scope": "Independent local consumer installed and operated by the verification team using the repository catalog and a synthetic library fixture",
   "install": {
     "provenance": "Unpublished, versioned candidate tarballs with explicit local file overrides for every internal dependency",
     "pnpm": "9.12.0",
@@ -20,7 +20,7 @@
     "environment": "Allowlisted process environment with isolated home, temp directory and disabled user/global npm configs",
     "frozenLockfile": true,
     "lockfileUnchanged": true,
-    "lockfileSha256": "3dfc34cfe7d49ea8ade2e2e47003f3f077025d0172e2a08dda7d22c3b300f88b",
+    "lockfileSha256": "d3dd859892e74e49db65922ff6a04f7fefe0f9ac66f8dfcec5f3d4cb5b625d16",
     "sourceWorkspaceLockSha256": "5a9bbbe3957ba6b3931405e0381f86806f3d5a7eaa6b3cdcf5b599137711c731",
     "thirdPartyResolverPins": 308,
     "publicPackageCacheIndexes": 227,
@@ -82,10 +82,10 @@
       "name": "@next-ai-ready/mcp",
       "version": "0.1.0-alpha.19",
       "tarball": "next-ai-ready-mcp-0.1.0-alpha.19.tgz",
-      "sha256": "ff244a276d66e246e380ed76fe53189d80fc59de5980713b7b89d0cdcc8cc661",
-      "integrity": "sha512-S0OuskGdk0Kf71fDFt/tZ/zKKJUc0ey+xfDsH7Fm27bgU2yCHvcSd3FcczoC2tySESyUuilFWP6VsLcvgtEUiA==",
+      "sha256": "05ef032398fd1be25e0a2c2f21490f870a5eae2a113b6daf3c9106f881c51090",
+      "integrity": "sha512-nv2CmCWmrrqrHaYwLliXpJ7XFsBPzhB342N7WGL9t2HBYQwwhioHDBYNhX80HJ6BILX9liLg04+t4cjR82gTxg==",
       "installedEntrySha256": {
-        "dist/index.js": "50ff35f83217e1314571bb88c238c113e1b1bbfd8f1bb1af4b2bbcb7a489cc85"
+        "dist/index.js": "a708dcda44dd329f6328271698cd225a48b06151467c7a210a32f1af34d958b5"
       }
     },
     {
@@ -102,8 +102,8 @@
       "name": "@next-ai-ready/next",
       "version": "0.1.0-alpha.23",
       "tarball": "next-ai-ready-next-0.1.0-alpha.23.tgz",
-      "sha256": "88049e351cc8b16c675680f98ce407e8bc70a4002385cdb13ad19708e7b64c3c",
-      "integrity": "sha512-MPVNjoRnZkuZr+CI/yoGAMT1nLlTnOhegs0ZnR5ubG1+ZFr2AlzXL6SFX09Jn3AHk9pKslNEEX600kvIylVd3w==",
+      "sha256": "30b5718caa1dc58ca696f43dee10a061d3124949de51699744c5a85cac4e29db",
+      "integrity": "sha512-yHceLMaW48eokefKI91SZb+DM5RcMZfxruSXxTzCZhT3a3wBOwedUPmKpfdJC2/LdD3S0Rvt252vbNK2PJxiQw==",
       "installedEntrySha256": {
         "dist/index.js": "130237178d7762ee7a9fddd12cac75a998f13cf6a42f1edf86f2ff9c1c7e34e8",
         "dist/cli/index.js": "bd981c9645d6759f03c5afa93234934d0d3e0c44866a6693fe114156bde8ad81"
@@ -113,8 +113,8 @@
       "name": "next-ai-ready",
       "version": "0.1.0-alpha.23",
       "tarball": "next-ai-ready-0.1.0-alpha.23.tgz",
-      "sha256": "aa763226896f65be8c65e433689498c75e0ad6d8beee3c68db6954e1f260df20",
-      "integrity": "sha512-OMaKum9X9sQzNXQ60vcJdtd4XSY4kR3mOfAph2w7bsttPJ4wgKMJH1zdKNYEa/HRBP4kvOlJi+K4eOJ8RSQIQQ==",
+      "sha256": "e09aa0c355d94c46ba6447ccdf21bd64d1f55fb31a98d8cdfcf033b3a7edb9d2",
+      "integrity": "sha512-llSdaGXCiTJya6S4qRuKyRcV+UQ9Mu2na+vg2+fH+Ug19UIa5h+21b2EwIEbGje5yAmkrwq3lyUZN1+2LFOhmQ==",
       "installedEntrySha256": {
         "dist/index.js": "70c8c28f2526cac4163232365b1420aaf8bebb1d8105501819a9bec876c3d6e1",
         "dist/cli.js": "3ea5ac86c16b0aae91fdbd9369dd0f72e769b3ae0b69c18613879d745cb094ac"
@@ -170,11 +170,11 @@
         "--help"
       ],
       "exitCode": 0,
-      "checkedProjectEntries": 12,
+      "checkedProjectEntries": 15,
       "stdoutHelp": true,
       "stderrBytes": 0,
-      "beforeTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71",
-      "afterTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71"
+      "beforeTreeSha256": "b3f71a02b2e9b6757586efbc543b43358964f0232c0664089fff2cce2aff49ae",
+      "afterTreeSha256": "b3f71a02b2e9b6757586efbc543b43358964f0232c0664089fff2cce2aff49ae"
     },
     {
       "check": "init_help_no_changes",
@@ -184,11 +184,11 @@
         "-h"
       ],
       "exitCode": 0,
-      "checkedProjectEntries": 12,
+      "checkedProjectEntries": 15,
       "stdoutHelp": true,
       "stderrBytes": 0,
-      "beforeTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71",
-      "afterTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71"
+      "beforeTreeSha256": "b3f71a02b2e9b6757586efbc543b43358964f0232c0664089fff2cce2aff49ae",
+      "afterTreeSha256": "b3f71a02b2e9b6757586efbc543b43358964f0232c0664089fff2cce2aff49ae"
     },
     {
       "check": "initialize",
@@ -257,6 +257,126 @@
       "check": "stdio_streams",
       "readyOnStderr": true,
       "protocolErrors": 0
+    },
+    {
+      "check": "library_initialize_and_list",
+      "strictAdditionalProperties": false,
+      "toolNames": [
+        "inspect_passthrough_input",
+        "inspect_stripped_input",
+        "search_custom_input",
+        "search_public_books"
+      ]
+    },
+    {
+      "check": "library_tools/call",
+      "name": "search_public_books",
+      "input": {
+        "genre": "fiction"
+      },
+      "result": {
+        "books": [
+          {
+            "id": "glass-orchard",
+            "title": "The Glass Orchard"
+          },
+          {
+            "id": "moon-tide",
+            "title": "Moon Tide"
+          }
+        ]
+      }
+    },
+    {
+      "check": "library_tools/call",
+      "name": "search_public_books",
+      "input": {
+        "genre": "science"
+      },
+      "result": {
+        "books": [
+          {
+            "id": "river-maps",
+            "title": "River Maps"
+          }
+        ]
+      }
+    },
+    {
+      "check": "library_tools/call",
+      "name": "search_public_books",
+      "input": {
+        "genre": "history"
+      },
+      "result": {
+        "books": []
+      }
+    },
+    {
+      "check": "library_invalid_input",
+      "input": {},
+      "rejectedAs": "toolInputError"
+    },
+    {
+      "check": "library_invalid_input",
+      "input": {
+        "genre": ""
+      },
+      "rejectedAs": "toolInputError"
+    },
+    {
+      "check": "library_invalid_input",
+      "input": {
+        "genre": "fiction",
+        "unexpected": "marker"
+      },
+      "rejectedAs": "toolInputError"
+    },
+    {
+      "check": "library_invalid_input",
+      "input": {
+        "genre": "fiction",
+        "limit": 0
+      },
+      "rejectedAs": "toolInputError"
+    },
+    {
+      "check": "library_tools/call",
+      "name": "inspect_stripped_input",
+      "input": {
+        "genre": "fiction",
+        "unexpected": "marker"
+      },
+      "result": {
+        "genre": "fiction"
+      }
+    },
+    {
+      "check": "library_tools/call",
+      "name": "inspect_passthrough_input",
+      "input": {
+        "genre": "fiction",
+        "unexpected": "marker"
+      },
+      "result": {
+        "genre": "fiction",
+        "unexpected": "marker"
+      }
+    },
+    {
+      "check": "library_tools/call",
+      "name": "search_custom_input",
+      "input": {
+        "genre": "science"
+      },
+      "result": {
+        "books": [
+          {
+            "id": "river-maps",
+            "title": "River Maps"
+          }
+        ]
+      }
     }
   ],
   "publishedBaseline": {
@@ -273,15 +393,17 @@
   "releaseGate": {
     "command": "corepack pnpm verify:release",
     "exitCode": 0,
-    "candidateBranch": "codex/agent-toolkit-release-candidate-2",
-    "candidateRevision": "77f8b0be525849280a062e7519f6850f7a04fb90",
-    "baseRevision": "3da8864",
+    "candidateBranch": "codex/agent-toolkit-release-verified",
+    "candidateRevision": "472c59647d7bf6a0f7e165bd600bfa9ff5972382",
+    "baseRevision": "2d9758b",
     "registryMainAtCheck": "a886e0cd662ca4d8b5c4f89af1e1b351d6e04dde",
     "releaseScope": [
       "Previously queued default locale support",
       "MCP stdio lifecycle",
       "Per-page Markdown frontmatter serialization",
-      "Side-effect-free CLI subcommand help"
+      "Side-effect-free CLI subcommand help",
+      "Resolve installed optional HTTP transport in Next.js Webpack and Turbopack",
+      "Preserve action input object policy during official MCP tool registration"
     ],
     "node": "20.20.1",
     "pnpm": "9.12.0",
@@ -295,10 +417,17 @@
     ],
     "published": false
   },
+  "repeat": {
+    "status": "pass",
+    "checkedAt": "2026-12-07T13:54:02.792Z",
+    "packages": 9,
+    "checks": 26,
+    "lockfileSha256": "d3dd859892e74e49db65922ff6a04f7fefe0f9ac66f8dfcec5f3d4cb5b625d16"
+  },
   "externalInstallationMatrix": {
     "schemaVersion": "1.0",
-    "checkedAt": "2026-12-07T13:22:43.448503+00:00",
-    "candidate": "77f8b0be525849280a062e7519f6850f7a04fb90",
+    "checkedAt": "2026-12-07T13:54:20.917153+00:00",
+    "candidate": "472c59647d7bf6a0f7e165bd600bfa9ff5972382",
     "node": "20.20.1",
     "source": "local candidate tarballs installed into clean external applications, followed by actual production builds",
     "runs": [
@@ -306,7 +435,7 @@
         "packageManager": "pnpm",
         "nextMajor": 14,
         "exitCode": 0,
-        "elapsedSeconds": 33.2,
+        "elapsedSeconds": 26.9,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -319,7 +448,7 @@
         "packageManager": "npm",
         "nextMajor": 14,
         "exitCode": 0,
-        "elapsedSeconds": 32.7,
+        "elapsedSeconds": 19.8,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -332,7 +461,7 @@
         "packageManager": "pnpm",
         "nextMajor": 15,
         "exitCode": 0,
-        "elapsedSeconds": 31.1,
+        "elapsedSeconds": 31.3,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -345,7 +474,7 @@
         "packageManager": "npm",
         "nextMajor": 15,
         "exitCode": 0,
-        "elapsedSeconds": 19.0,
+        "elapsedSeconds": 13.4,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -358,7 +487,7 @@
         "packageManager": "pnpm",
         "nextMajor": 16,
         "exitCode": 0,
-        "elapsedSeconds": 24.9,
+        "elapsedSeconds": 23.2,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -371,7 +500,7 @@
         "packageManager": "npm",
         "nextMajor": 16,
         "exitCode": 0,
-        "elapsedSeconds": 14.8,
+        "elapsedSeconds": 9.8,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -382,69 +511,88 @@
       }
     ]
   },
-  "repeat": {
-    "status": "pass",
-    "checkedAt": "2026-12-07T13:22:38.610Z",
-    "packages": 9,
-    "checks": 15,
-    "lockfileSha256": "3dfc34cfe7d49ea8ade2e2e47003f3f077025d0172e2a08dda7d22c3b300f88b"
-  },
-  "previousLocalCandidate": {
-    "sourceCommit": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
-    "releaseGateExitCode": 0,
-    "matrixPasses": 6,
-    "checksPerOfflineRun": 11,
-    "numberOfOfflineRuns": 2,
-    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555",
-    "packages": [
-      {
-        "name": "@next-ai-ready/core",
-        "version": "0.1.0-alpha.17",
-        "sha256": "a1a990692527a6eb14d86cd405403413f06d34c7a6d3d2242d5db51c1fad9946"
+  "earlierCandidates": [
+    {
+      "sourceCommit": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+      "releaseGateExitCode": 0,
+      "matrixPasses": 6,
+      "checksPerOfflineRun": 11,
+      "numberOfOfflineRuns": 2,
+      "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555",
+      "packages": [
+        {
+          "name": "@next-ai-ready/core",
+          "version": "0.1.0-alpha.17",
+          "sha256": "a1a990692527a6eb14d86cd405403413f06d34c7a6d3d2242d5db51c1fad9946"
+        },
+        {
+          "name": "@next-ai-ready/semantic",
+          "version": "0.1.0-alpha.17",
+          "sha256": "861c7439a0fd268c79c1c5073ae433ececb1dbb698a77b52cdf6857abf2d460b"
+        },
+        {
+          "name": "@next-ai-ready/actions",
+          "version": "0.1.0-alpha.17",
+          "sha256": "e96c9fab8c0ea433c369d545ef2baecde776dd47c9085d560a36c67cdecb2b53"
+        },
+        {
+          "name": "@next-ai-ready/mdx",
+          "version": "0.1.0-alpha.17",
+          "sha256": "00f74a81619b0ace978bc693fc505d41e63547a046db3d66247fb30a27bc67de"
+        },
+        {
+          "name": "@next-ai-ready/llms",
+          "version": "0.1.0-alpha.19",
+          "sha256": "da82bfa9e4008be9423f320ad45f8fff2e64141e590f880fff7c730945f4ab6b"
+        },
+        {
+          "name": "@next-ai-ready/mcp",
+          "version": "0.1.0-alpha.19",
+          "sha256": "7555274cf8996735f0537ffc9192c7c0c6c9893ff241678fd5680bfe200ecf00"
+        },
+        {
+          "name": "@next-ai-ready/openapi",
+          "version": "0.1.0-alpha.17",
+          "sha256": "b9de4d5ace39a168d1104ee737b4dbb829de45c8afb4b53682fa03f94a855fe7"
+        },
+        {
+          "name": "@next-ai-ready/next",
+          "version": "0.1.0-alpha.23",
+          "sha256": "8062acf825882e89befe0f50f517c425fdecc72154ec479db1c2ba334064867f"
+        },
+        {
+          "name": "next-ai-ready",
+          "version": "0.1.0-alpha.23",
+          "sha256": "218160f0cf6580a1f52707630bdac58ca562245ae7926989770a0bc26378d2ce"
+        }
+      ],
+      "observedIssue": "Invoking init --help on the installed CLI executed init and modified the project. Neither version of the alpha.23 candidate has been published."
+    },
+    {
+      "sourceCommit": "77f8b0be525849280a062e7519f6850f7a04fb90",
+      "fullGatePass": true,
+      "matrixPasses": 6,
+      "twoFrozenInstallsChecksPerRound": 15,
+      "lockfileSha256": "3dfc34cfe7d49ea8ade2e2e47003f3f077025d0172e2a08dda7d22c3b300f88b",
+      "packageSha256": {
+        "@next-ai-ready/core": "a1a990692527a6eb14d86cd405403413f06d34c7a6d3d2242d5db51c1fad9946",
+        "@next-ai-ready/semantic": "861c7439a0fd268c79c1c5073ae433ececb1dbb698a77b52cdf6857abf2d460b",
+        "@next-ai-ready/actions": "e96c9fab8c0ea433c369d545ef2baecde776dd47c9085d560a36c67cdecb2b53",
+        "@next-ai-ready/mdx": "00f74a81619b0ace978bc693fc505d41e63547a046db3d66247fb30a27bc67de",
+        "@next-ai-ready/llms": "da82bfa9e4008be9423f320ad45f8fff2e64141e590f880fff7c730945f4ab6b",
+        "@next-ai-ready/mcp": "ff244a276d66e246e380ed76fe53189d80fc59de5980713b7b89d0cdcc8cc661",
+        "@next-ai-ready/openapi": "b9de4d5ace39a168d1104ee737b4dbb829de45c8afb4b53682fa03f94a855fe7",
+        "@next-ai-ready/next": "88049e351cc8b16c675680f98ce407e8bc70a4002385cdb13ad19708e7b64c3c",
+        "next-ai-ready": "aa763226896f65be8c65e433689498c75e0ad6d8beee3c68db6954e1f260df20"
       },
-      {
-        "name": "@next-ai-ready/semantic",
-        "version": "0.1.0-alpha.17",
-        "sha256": "861c7439a0fd268c79c1c5073ae433ececb1dbb698a77b52cdf6857abf2d460b"
-      },
-      {
-        "name": "@next-ai-ready/actions",
-        "version": "0.1.0-alpha.17",
-        "sha256": "e96c9fab8c0ea433c369d545ef2baecde776dd47c9085d560a36c67cdecb2b53"
-      },
-      {
-        "name": "@next-ai-ready/mdx",
-        "version": "0.1.0-alpha.17",
-        "sha256": "00f74a81619b0ace978bc693fc505d41e63547a046db3d66247fb30a27bc67de"
-      },
-      {
-        "name": "@next-ai-ready/llms",
-        "version": "0.1.0-alpha.19",
-        "sha256": "da82bfa9e4008be9423f320ad45f8fff2e64141e590f880fff7c730945f4ab6b"
-      },
-      {
-        "name": "@next-ai-ready/mcp",
-        "version": "0.1.0-alpha.19",
-        "sha256": "7555274cf8996735f0537ffc9192c7c0c6c9893ff241678fd5680bfe200ecf00"
-      },
-      {
-        "name": "@next-ai-ready/openapi",
-        "version": "0.1.0-alpha.17",
-        "sha256": "b9de4d5ace39a168d1104ee737b4dbb829de45c8afb4b53682fa03f94a855fe7"
-      },
-      {
-        "name": "@next-ai-ready/next",
-        "version": "0.1.0-alpha.23",
-        "sha256": "8062acf825882e89befe0f50f517c425fdecc72154ec479db1c2ba334064867f"
-      },
-      {
-        "name": "next-ai-ready",
-        "version": "0.1.0-alpha.23",
-        "sha256": "218160f0cf6580a1f52707630bdac58ca562245ae7926989770a0bc26378d2ce"
-      }
-    ],
-    "observedIssue": "Invoking init --help on the installed CLI executed init and modified the project. Neither version of the alpha.23 candidate has been published."
-  },
+      "nextObservedGap": "The installed HTTP transport could not resolve during Webpack page data collection."
+    },
+    {
+      "sourceCommit": "705865a906f753bdb79ffa3e63f797c9d7d93a35",
+      "fullGatePass": false,
+      "stoppedAt": "changeset:status rejected a post-version formatting commit; the release tree was regenerated so the version commit is the final commit. Both git trees have identical package sources, version files and lockfile."
+    }
+  ],
   "ownerHelpCounterexample": {
     "before": {
       "exitCode": 0,
@@ -472,5 +620,6 @@
       "filesUnchanged": true,
       "printedUsage": true
     }
-  }
+  },
+  "httpBundlerEvidence": "sdk-http-bundlers.phase-5.json"
 }

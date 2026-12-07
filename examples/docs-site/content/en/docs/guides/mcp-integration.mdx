@@ -49,6 +49,8 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
 
+A Next.js 16.2.6 production fixture using Webpack and the alpha.22 handler failed to load its installed transport when the route initialized during the build. If your project already has a working MCP server, you can register the existing business action with that server and verify it with an actual client. Check parameter validation, authorization and the returned records.
+
 Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
 
 ## Stdio (local clients)
@@ -96,7 +98,7 @@ MCP requires two optional peer dependencies:
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-These are declared as optional in `@next-ai-ready/next`. If they are not installed, the MCP route handler returns a 501.
+The peers are optional for a Knowledge-only site. The MCP HTTP route needs both at runtime. If it cannot load the transport, the SDK raises an error with the install command. The HTTP status seen by the client depends on the route and framework error handling.
 
 ## Security
 

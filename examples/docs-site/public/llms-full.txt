@@ -1369,9 +1369,18 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
 
-### Review the Phase 4 comparison
+### Compare GUI and MCP on the same tasks
 
-The comparison used the Demo Shop search and a lookup in the English MCP authentication guide. The 120-second pilot at revision `d9965e8` timed out on all four runs. A separate native Codex CLI diagnostic at `1252809` used a 300-second cap and automatic review for fixture tool requests. All four diagnostic runs passed. Each cohort contains one run per task and interface. In [Agent Readiness](https://triage.nextaiready.com/agent), choose **Compare GUI and MCP on the same tasks** for the two sets of receipts and exact reproduction commands. The repository copies are `docs/evals/benchmark-pilot.phase-4.json` and `docs/evals/benchmark-diagnostic.phase-4.json`.
+In the formal comparison, the native Codex CLI ran 40 fresh sessions at fixture revision `6a37e29`, with the requested model `gpt-6.2-sol` at extra-high effort. Each task and interface had ten trials with identical limits of 300 seconds and eight fixture calls.
+
+| Task                 | GUI passed | MCP passed | GUI median | MCP median |
+| -------------------- | ---------- | ---------- | ---------- | ---------- |
+| Catalog search       | 10/10      | 10/10      | 130.0 s    | 126.8 s    |
+| Documentation lookup | 8/10       | 10/10      | 149.7 s    | 137.7 s    |
+
+Neither task reached the specified time target. MCP had to maintain the GUI success rate and reduce median elapsed time by at least 30%. Timing includes CLI startup and provider reconnects. Model charges are unknown. In 2 documentation GUI trials, the answer was correct but the agent exceeded the limit of eight fixture calls.
+
+The original 120-second pilot timed out on all four trials. A separate 300-second diagnostic passed all four. Open [Agent Readiness](https://triage.nextaiready.com/agent) and choose **Compare GUI and MCP on the same tasks** for all three cohorts, their receipts and the reproduction commands. The complete local receipt is `docs/evals/benchmark-ten-pairs.phase-5.json`.
 
 ## Best of JS pilot
 
@@ -1784,6 +1793,8 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
 
+A Next.js 16.2.6 production fixture using Webpack and the alpha.22 handler failed to load its installed transport when the route initialized during the build. If your project already has a working MCP server, you can register the existing business action with that server and verify it with an actual client. Check parameter validation, authorization and the returned records.
+
 Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
 
 ## Stdio (local clients)
@@ -1831,7 +1842,7 @@ MCP requires two optional peer dependencies:
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-These are declared as optional in `@next-ai-ready/next`. If they are not installed, the MCP route handler returns a 501.
+The peers are optional for a Knowledge-only site. The MCP HTTP route needs both at runtime. If it cannot load the transport, the SDK raises an error with the install command. The HTTP status seen by the client depends on the route and framework error handling.
 
 ## Security
 
@@ -4741,9 +4752,18 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
 
-### 查看第四阶段的对照结果
+### 对照 GUI 与 MCP 完成同一任务
 
-对照任务包括演示商店的商品查询，以及查找英文文档中的 MCP 认证配置。首轮使用版本 `d9965e8` 和 120 秒时限，四次运行均超时。随后单独进行的原生 Codex CLI 诊断使用版本 `1252809`，时限为 300 秒，并对测试工具请求开启自动审核，四次运行全部通过。每批对每项任务与交互方式各运行一次。打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 后，选择**查看 GUI 与 MCP 任务对比**，即可查阅两批回执和复现命令。仓库中的回执文件为 `docs/evals/benchmark-pilot.phase-4.json` 和 `docs/evals/benchmark-diagnostic.phase-4.json`。
+正式实验使用夹具版本 `6a37e29`，原生 Codex CLI 配置 `gpt-6.2-sol` 极高推理，共启动 40 个全新会话。每项任务、每种方式各十次，每次限 300 秒、最多调用八次测试工具。
+
+| 任务   | GUI 通过 | MCP 通过 | GUI 耗时中位数 | MCP 耗时中位数 |
+| ---- | ------ | ------ | --------- | --------- |
+| 商品查询 | 10/10  | 10/10  | 130.0 秒   | 126.8 秒   |
+| 文档查询 | 8/10   | 10/10  | 149.7 秒   | 137.7 秒   |
+
+两项任务均未达到预设耗时门槛。门槛要求 MCP 成功率至少持平，且耗时中位数降低至少 30%。计时包括 CLI 启动和服务连接重试，模型费用未知。文档 GUI 有 2 次答对了配置，但因超过每次八次测试工具调用的上限而未通过。
+
+首轮 120 秒试跑四次均超时，另一次 300 秒诊断的四次均通过。从 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 选择**查看 GUI 与 MCP 任务对比**，可查看三批回执及复现命令。正式实验的完整本地回执为 `docs/evals/benchmark-ten-pairs.phase-5.json`。
 
 ## Best of JS 试点
 
@@ -5147,6 +5167,8 @@ pnpm exec next-ai-ready build
 
 运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
 
+在 Next.js 16.2.6 的 Webpack 生产夹具中，alpha.22 的路由若在构建时初始化，虽已安装传输依赖仍会加载失败。如果项目已有可用的 MCP 服务，可以显式注册现有业务 Action，再用真实客户端核对参数、权限和返回记录。
+
 将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp/mcp`。
 
 ## Stdio（本地客户端）
@@ -5194,7 +5216,7 @@ MCP 需要两个可选的 peer 依赖：
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-这些在 `@next-ai-ready/next` 中声明为可选。如果未安装，MCP route handler 返回 501。
+仅提供内容读取的站点可省略这两个依赖。启用 MCP HTTP 路由时，运行环境必须能加载它们。加载传输失败时，SDK 抛出带安装命令的错误。客户端看到的 HTTP 状态取决于路由和框架如何处理异常。
 
 ## 安全
 

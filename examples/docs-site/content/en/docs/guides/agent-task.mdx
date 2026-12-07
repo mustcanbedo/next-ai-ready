@@ -89,9 +89,18 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
 
-### Review the Phase 4 comparison
+### Compare GUI and MCP on the same tasks
 
-The comparison used the Demo Shop search and a lookup in the English MCP authentication guide. The 120-second pilot at revision `d9965e8` timed out on all four runs. A separate native Codex CLI diagnostic at `1252809` used a 300-second cap and automatic review for fixture tool requests. All four diagnostic runs passed. Each cohort contains one run per task and interface. In [Agent Readiness](https://triage.nextaiready.com/agent), choose **Compare GUI and MCP on the same tasks** for the two sets of receipts and exact reproduction commands. The repository copies are `docs/evals/benchmark-pilot.phase-4.json` and `docs/evals/benchmark-diagnostic.phase-4.json`.
+In the formal comparison, the native Codex CLI ran 40 fresh sessions at fixture revision `6a37e29`, with the requested model `gpt-6.2-sol` at extra-high effort. Each task and interface had ten trials with identical limits of 300 seconds and eight fixture calls.
+
+| Task | GUI passed | MCP passed | GUI median | MCP median |
+| --- | --- | --- | --- | --- |
+| Catalog search | 10/10 | 10/10 | 130.0 s | 126.8 s |
+| Documentation lookup | 8/10 | 10/10 | 149.7 s | 137.7 s |
+
+Neither task reached the specified time target. MCP had to maintain the GUI success rate and reduce median elapsed time by at least 30%. Timing includes CLI startup and provider reconnects. Model charges are unknown. In 2 documentation GUI trials, the answer was correct but the agent exceeded the limit of eight fixture calls.
+
+The original 120-second pilot timed out on all four trials. A separate 300-second diagnostic passed all four. Open [Agent Readiness](https://triage.nextaiready.com/agent) and choose **Compare GUI and MCP on the same tasks** for all three cohorts, their receipts and the reproduction commands. The complete local receipt is `docs/evals/benchmark-ten-pairs.phase-5.json`.
 
 ## Best of JS pilot
 

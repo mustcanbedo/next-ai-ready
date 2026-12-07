@@ -89,9 +89,18 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
 
-### 查看第四阶段的对照结果
+### 对照 GUI 与 MCP 完成同一任务
 
-对照任务包括演示商店的商品查询，以及查找英文文档中的 MCP 认证配置。首轮使用版本 `d9965e8` 和 120 秒时限，四次运行均超时。随后单独进行的原生 Codex CLI 诊断使用版本 `1252809`，时限为 300 秒，并对测试工具请求开启自动审核，四次运行全部通过。每批对每项任务与交互方式各运行一次。打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 后，选择**查看 GUI 与 MCP 任务对比**，即可查阅两批回执和复现命令。仓库中的回执文件为 `docs/evals/benchmark-pilot.phase-4.json` 和 `docs/evals/benchmark-diagnostic.phase-4.json`。
+正式实验使用夹具版本 `6a37e29`，原生 Codex CLI 配置 `gpt-6.2-sol` 极高推理，共启动 40 个全新会话。每项任务、每种方式各十次，每次限 300 秒、最多调用八次测试工具。
+
+| 任务 | GUI 通过 | MCP 通过 | GUI 耗时中位数 | MCP 耗时中位数 |
+| --- | --- | --- | --- | --- |
+| 商品查询 | 10/10 | 10/10 | 130.0 秒 | 126.8 秒 |
+| 文档查询 | 8/10 | 10/10 | 149.7 秒 | 137.7 秒 |
+
+两项任务均未达到预设耗时门槛。门槛要求 MCP 成功率至少持平，且耗时中位数降低至少 30%。计时包括 CLI 启动和服务连接重试，模型费用未知。文档 GUI 有 2 次答对了配置，但因超过每次八次测试工具调用的上限而未通过。
+
+首轮 120 秒试跑四次均超时，另一次 300 秒诊断的四次均通过。从 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 选择**查看 GUI 与 MCP 任务对比**，可查看三批回执及复现命令。正式实验的完整本地回执为 `docs/evals/benchmark-ten-pairs.phase-5.json`。
 
 ## Best of JS 试点
 

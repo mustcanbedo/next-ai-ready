@@ -49,6 +49,8 @@ pnpm exec next-ai-ready build
 
 运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
 
+在 Next.js 16.2.6 的 Webpack 生产夹具中，alpha.22 的路由若在构建时初始化，虽已安装传输依赖仍会加载失败。如果项目已有可用的 MCP 服务，可以显式注册现有业务 Action，再用真实客户端核对参数、权限和返回记录。
+
 将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp/mcp`。
 
 ## Stdio（本地客户端）
@@ -96,7 +98,7 @@ MCP 需要两个可选的 peer 依赖：
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-这些在 `@next-ai-ready/next` 中声明为可选。如果未安装，MCP route handler 返回 501。
+仅提供内容读取的站点可省略这两个依赖。启用 MCP HTTP 路由时，运行环境必须能加载它们。加载传输失败时，SDK 抛出带安装命令的错误。客户端看到的 HTTP 状态取决于路由和框架如何处理异常。
 
 ## 安全
 

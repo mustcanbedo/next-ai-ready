@@ -1,0 +1,302 @@
+{
+  "candidateRevision": "705865a906f753bdb79ffa3e63f797c9d7d93a35",
+  "sourceRevision": "3f374cbdc204e870e56693b85aa9e83060ff3b12",
+  "candidateCatalogChecksPassed": 13,
+  "packageSha256": {
+    "packages/next/dist/handlers/mcp.js": "df168fa371b71aeb947980081c6d0a20ec7375b374e3368999c4e571ae6be80f",
+    "packages/mcp/dist/index.js": "a708dcda44dd329f6328271698cd225a48b06151467c7a210a32f1af34d958b5"
+  },
+  "nextVersion": "16.2.6",
+  "client": "@modelcontextprotocol/sdk 1.29.0",
+  "transport": "Streamable HTTP",
+  "modelInvoked": false,
+  "runs": [
+    {
+      "bundler": "webpack",
+      "buildExit": 0,
+      "runtimeChecksPassed": 15,
+      "runtimeExit": 0,
+      "frozenStrictRubric": {
+        "passed": false,
+        "frozenExit": 1,
+        "firstFailure": "Missing tools/list annotations.readOnlyHint"
+      },
+      "metadata": {
+        "annotations": null,
+        "readOnlyHint": null,
+        "outputSchema": null,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "genre": {
+              "type": "string",
+              "enum": [
+                "fiction",
+                "science",
+                "history"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "genre"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false
+        },
+        "resultEnvelope": {
+          "resultPath": "content[0].text",
+          "structuredContentObserved": false
+        }
+      },
+      "authStatuses": [
+        401,
+        401
+      ],
+      "queryResults": [
+        {
+          "input": {
+            "genre": "fiction"
+          },
+          "titles": [
+            "The Glass Orchard",
+            "Moon Tide"
+          ]
+        },
+        {
+          "input": {
+            "genre": "science"
+          },
+          "titles": [
+            "River Maps"
+          ]
+        },
+        {
+          "input": {
+            "genre": "history"
+          },
+          "titles": []
+        }
+      ],
+      "rejectedInputs": [
+        {
+          "input": {
+            "genre": "fiction",
+            "limit": 0
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "unlisted"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "fiction",
+            "unexpected": "ignored"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {},
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": ""
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "science",
+            "limit": 11
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "science",
+            "limit": 1.5
+          },
+          "rejectedWith": "toolInputError"
+        }
+      ],
+      "recordSha256": {
+        "build": "2e12d736b312ac13038a2cf330ba2940384e8d3b8507be06a4385443f97a7da1",
+        "frozenVerifier": "ce102d23f2b135eb74723f4573d43db78a455f0a442007bfb1c28050eccb3ab6",
+        "runtimeVerifier": "bc1eea7d097ef397589eadf6c934c729fd9daf9d77833538f50ffd8d324f22be"
+      },
+      "ownerRepeat": {
+        "status": "pass",
+        "startedAtUtc": "2026-12-07T13:53:54.538Z",
+        "elapsedMs": 285
+      }
+    },
+    {
+      "bundler": "turbopack",
+      "buildExit": 0,
+      "runtimeChecksPassed": 15,
+      "runtimeExit": 0,
+      "frozenStrictRubric": {
+        "passed": false,
+        "frozenExit": 1,
+        "firstFailure": "Missing tools/list annotations.readOnlyHint"
+      },
+      "metadata": {
+        "annotations": null,
+        "readOnlyHint": null,
+        "outputSchema": null,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "genre": {
+              "type": "string",
+              "enum": [
+                "fiction",
+                "science",
+                "history"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "genre"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false
+        },
+        "resultEnvelope": {
+          "resultPath": "content[0].text",
+          "structuredContentObserved": false
+        }
+      },
+      "authStatuses": [
+        401,
+        401
+      ],
+      "queryResults": [
+        {
+          "input": {
+            "genre": "fiction"
+          },
+          "titles": [
+            "The Glass Orchard",
+            "Moon Tide"
+          ]
+        },
+        {
+          "input": {
+            "genre": "science"
+          },
+          "titles": [
+            "River Maps"
+          ]
+        },
+        {
+          "input": {
+            "genre": "history"
+          },
+          "titles": []
+        }
+      ],
+      "rejectedInputs": [
+        {
+          "input": {
+            "genre": "fiction",
+            "limit": 0
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "unlisted"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "fiction",
+            "unexpected": "ignored"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {},
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": ""
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "science",
+            "limit": 11
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "input": {
+            "genre": "science",
+            "limit": 1.5
+          },
+          "rejectedWith": "toolInputError"
+        }
+      ],
+      "recordSha256": {
+        "build": "d19ac12c1f7bf0c09dd18e75a94a1cc74daa22c9a9f6b88f298b50233ec88cee",
+        "frozenVerifier": "03aa047b1d9ffc0f31d1d4b5e97276ad98a4658ef4cde0d062a24675a1673032",
+        "runtimeVerifier": "256701c7c4e08b682e65176c9b539f7a435969bed9771153357e79fbdf8547ae"
+      },
+      "ownerRepeat": {
+        "status": "pass",
+        "startedAtUtc": "2026-12-07T13:53:51.077Z",
+        "elapsedMs": 297
+      }
+    }
+  ],
+  "verifiedFinalReleaseCandidate": {
+    "revision": "472c59647d7bf6a0f7e165bd600bfa9ff5972382",
+    "compiledEntriesMatchTestedCandidate": true
+  },
+  "withoutPeer": [
+    {
+      "name": "knowledge-webpack",
+      "home": 200,
+      "llmsTxt": 200,
+      "mcpRoute": 404
+    },
+    {
+      "name": "knowledge-turbopack",
+      "home": 200,
+      "llmsTxt": 200,
+      "mcpRoute": 404
+    },
+    {
+      "name": "missing-webpack",
+      "home": 200,
+      "mcpRoute": 503,
+      "wrapperShowsInstallMessage": true
+    },
+    {
+      "name": "missing-turbopack",
+      "home": 200,
+      "mcpRoute": 503,
+      "wrapperShowsInstallMessage": true
+    }
+  ],
+  "withoutPeerScope": "Knowledge-only fixture works with no HTTP MCP route. The deliberately opted-in missing-peer fixture catches the SDK installation error and maps it to HTTP 503."
+}

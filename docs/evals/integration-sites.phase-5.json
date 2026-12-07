@@ -109,5 +109,160 @@
     "All browser visits were QA or used local event interception. An integration link click records intent to open a draft; a genuine enquiry requires a matching message from the user.",
     "Public inspection labels a declaration or response and does not read the linked manifest or execute a business task.",
     "External adoption, npm release, deployment, and retention are separate milestones."
-  ]
+  ],
+  "formalBenchmarkOwnerAcceptance": {
+    "status": "pass",
+    "publicProductionDeployed": false,
+    "receiptFile": "benchmark-ten-pairs.phase-5.json",
+    "globalSha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa",
+    "browser": [
+      {
+        "locale": "en",
+        "width": 1280,
+        "tables": 6,
+        "formalResultsFirst": true,
+        "checkedActualDenominatorsAndWallMedians": true,
+        "downloads": {
+          "benchmark-ten-pairs.phase-5.json": {
+            "count": 40,
+            "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+          },
+          "benchmark-pilot.phase-4.json": {
+            "count": 4,
+            "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d"
+          },
+          "benchmark-diagnostic.phase-4.json": {
+            "count": 4,
+            "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906"
+          }
+        },
+        "mobileOverflow": false,
+        "roundTrip": true,
+        "errors": []
+      },
+      {
+        "locale": "zh",
+        "width": 390,
+        "tables": 6,
+        "formalResultsFirst": true,
+        "checkedActualDenominatorsAndWallMedians": true,
+        "downloads": {
+          "benchmark-ten-pairs.phase-5.json": {
+            "count": 40,
+            "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+          },
+          "benchmark-pilot.phase-4.json": {
+            "count": 4,
+            "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d"
+          },
+          "benchmark-diagnostic.phase-4.json": {
+            "count": 4,
+            "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906"
+          }
+        },
+        "mobileOverflow": false,
+        "roundTrip": true,
+        "errors": []
+      }
+    ],
+    "docsRoundTrip": [
+      {
+        "locale": "en",
+        "width": 1280,
+        "guide": "/en/docs/guides/agent-task",
+        "appPath": "/agent",
+        "roundTrip": true,
+        "includesSourceAndRepairGuidance": true,
+        "mcpGuide": "/en/docs/guides/mcp-integration",
+        "endpoint": "/api/mcp/mcp",
+        "publishedStdioLimitationVisible": true,
+        "pageErrors": []
+      },
+      {
+        "locale": "zh",
+        "width": 390,
+        "guide": "/zh/docs/guides/agent-task",
+        "appPath": "/zh/agent",
+        "roundTrip": true,
+        "includesSourceAndRepairGuidance": true,
+        "mcpGuide": "/zh/docs/guides/mcp-integration",
+        "endpoint": "/api/mcp/mcp",
+        "publishedStdioLimitationVisible": true,
+        "pageErrors": []
+      }
+    ],
+    "appFlow": [
+      {
+        "locale": "en",
+        "width": 1280,
+        "checkedAt": "2026-12-07T13:59:09.539Z",
+        "httpStatus": 200,
+        "robots": "allowed",
+        "declarationSources": {
+          "llms": [
+            "html"
+          ],
+          "openapi": [
+            "html"
+          ],
+          "tools": [
+            "html"
+          ]
+        },
+        "finding": "discovery.llms",
+        "evidence": "Observed in HTML link. The check did not validate a manifest or run a tool.",
+        "task": "not_tested",
+        "goalExcludedFromCheck": true,
+        "download": true,
+        "markdown": true,
+        "pilotContact": {
+          "parameters": [
+            "subject"
+          ],
+          "draftOpenPrevented": true,
+          "qaEventCount": 0,
+          "regularEventInterceptedLocally": true
+        },
+        "pageErrors": []
+      },
+      {
+        "locale": "zh",
+        "width": 390,
+        "checkedAt": "2026-12-07T13:59:11.350Z",
+        "httpStatus": 200,
+        "robots": "allowed",
+        "declarationSources": {
+          "tools": [
+            "response"
+          ]
+        },
+        "finding": "cap.tools",
+        "evidence": "依据来自响应元数据。清单内容和工具执行结果仍待验证。",
+        "task": "not_tested",
+        "goalExcludedFromCheck": true,
+        "download": true,
+        "markdown": true,
+        "pilotContact": {
+          "parameters": [
+            "subject"
+          ],
+          "draftOpenPrevented": true,
+          "qaEventCount": 0,
+          "regularEventInterceptedLocally": true
+        },
+        "pageErrors": []
+      }
+    ],
+    "appServiceTests": {
+      "pass": 18,
+      "attempted": 18
+    },
+    "checks": [
+      "Original stable localhost ports after switching builds",
+      "All three JSON downloads match checked-in bytes in Chrome and Netlify static output",
+      "Bilingual guide and report Markdown include fixture commit and measured medians",
+      "Production builds and bilingual docs route smoke passed",
+      "178 application resources in the static export, including three JSON downloads"
+    ]
+  }
 }

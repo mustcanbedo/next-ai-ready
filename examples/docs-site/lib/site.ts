@@ -18,7 +18,9 @@ export const SITE_NAME = "next-ai-ready";
 
 export function getAgentReadinessUrl(locale: Locale): string {
   const origin = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
-  return new URL(locale === "zh" ? "/zh/agent" : "/agent", origin).href;
+  const url = new URL(locale === "zh" ? "/zh/agent" : "/agent", origin);
+  if (process.env.NEXT_PUBLIC_AGENT_APP_QA === "1") url.searchParams.set("qa", "1");
+  return url.href;
 }
 
 export function getSiteTitle(locale: Locale): string {

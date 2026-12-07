@@ -21,6 +21,7 @@ Optional env (Vercel → Settings → Environment Variables):
 |----------|---------|
 | `SITE_URL` | Override `baseUrl` for llms/openapi metadata (defaults to `https://nextaiready.com`) |
 | `NEXT_PUBLIC_AGENT_APP_ORIGIN` | Set before building to point the rendered Agent Readiness links at a preview (defaults to `https://triage.nextaiready.com`). |
+| `NEXT_PUBLIC_AGENT_APP_QA` | Set to `1` when linking to the Netlify QA preview. English and Chinese Agent links include `?qa=1` so testers can submit a check in that environment. |
 | `NEXT_AI_READY_MCP_TOKEN` | Bearer token for `/api/mcp` in production |
 
 AI endpoints (after `next-ai-ready build` / prebuild):

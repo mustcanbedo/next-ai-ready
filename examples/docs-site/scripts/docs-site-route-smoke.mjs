@@ -13,6 +13,7 @@ const HOST = "127.0.0.1";
 const PORT = Number(process.env.DOCS_SITE_SMOKE_PORT ?? 3100);
 const ORIGIN = `http://${HOST}:${PORT}`;
 const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
+const agentPreviewQuery = process.env.NEXT_PUBLIC_AGENT_APP_QA === "1" ? "?qa=1" : "";
 const START_TIMEOUT_MS = 30_000;
 const NEXT_BIN = join(ROOT, "node_modules/next/dist/bin/next");
 const MCP_TOKEN = "next-ai-ready-docs-site-smoke-token";
@@ -324,7 +325,7 @@ async function main() {
       'content="Make your website usable by AI agents. Install the Skill, verify a local MCP task, and add llms.txt and Markdown to Next.js."',
       'property="og:image"',
       'name="twitter:image"',
-      `href="${new URL("/agent", AGENT_APP_ORIGIN).href}"`,
+      `href="${new URL("/agent" + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
       'href="/en/docs/guides/agent-task"',
       "Install the Skill",
       'href="/en/docs/guides/nextjs-llms-txt"',
@@ -339,7 +340,7 @@ async function main() {
     includes: [
       'content="让 AI Agent 用得上你的网站。安装 Skill，验证本地 MCP 任务，并为 Next.js 添加 llms.txt 和 Markdown。"',
       '<link rel="canonical" href="https://nextaiready.com/zh"',
-      `href="${new URL("/zh/agent", AGENT_APP_ORIGIN).href}"`,
+      `href="${new URL("/zh/agent" + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
       'href="/zh/docs/guides/agent-task"',
       "安装 Skill",
       'href="/zh/docs/guides/nextjs-llms-txt"',
@@ -372,7 +373,7 @@ async function main() {
         'href="/downloads/next-ai-ready-skill.tar.gz"',
         'href="/downloads/next-ai-ready-catalog-demo.tar.gz"',
         'href="https://github.com/bestofjs/bestofjs/pull/568"',
-        `href="${new URL(locale === "zh" ? "/zh/agent" : "/agent", AGENT_APP_ORIGIN).href}"`,
+        `href="${new URL((locale === "zh" ? "/zh/agent" : "/agent") + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
       ],
     });
     await expectResponse(`${path}.md`, {

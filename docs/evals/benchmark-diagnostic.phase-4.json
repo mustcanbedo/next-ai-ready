@@ -1,0 +1,1154 @@
+{
+  "protocol": "native-cli-300s-diagnostic",
+  "environment": "two local public read-only fixtures",
+  "rawReceipts": [
+    {
+      "schemaVersion": "1.0",
+      "runId": "1a0ed906-c342-4f93-8331-ad1a43442be5",
+      "taskId": "catalog.search.v1",
+      "mode": "gui",
+      "pair": 1,
+      "position": 1,
+      "startedAt": "2026-12-07T12:07:41.020Z",
+      "environment": "local-fixture",
+      "status": "pass",
+      "reason": null,
+      "exitCode": 0,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "4e7d6f32a29038de9ad2f7261774b3956d87e0088dbb99f8bde4c5e0bf71f081",
+            ".next/BUILD_ID": "65665e88d6c4e47c669c93bd03bd65025efaabe09cc2db42d0e2b180c596f17c",
+            "lib/catalog.mjs": "b4c9ad18a3be832bf0ed44c6683562fecb2f3d6441f6ef07b672dfc48e9ff49a",
+            "actions/index.mjs": "35116cd7aa3c6022caaa0aeffce5b710e0779fefbdc6bbf357bab7faa535465d",
+            "app/page.jsx": "f6f63542607ce90899d3ce95a86edd11ebd30e4a344fceba842e1c480c78a49f"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "gui",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": "158.0.8127.108",
+          "playwrightVersion": "1.65.2"
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 300000,
+        "adapterCallCap": 8,
+        "elapsedMs": 131017,
+        "modelFixtureToolCalls": 2,
+        "otherModelToolCalls": 0,
+        "reportedUsage": {
+          "input_tokens": 56969,
+          "cached_input_tokens": 28032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 186,
+          "reasoning_output_tokens": 19
+        },
+        "costUsd": null
+      },
+      "approval": {
+        "sandbox": "read-only",
+        "reviewer": "auto_review",
+        "enabledApprovalCategory": "mcp_elicitations"
+      },
+      "timing": {
+        "turnStartedMs": 2564,
+        "turnCompletedMs": 128583,
+        "adapterReadyMs": 791,
+        "modelFixtureCalls": [
+          {
+            "operation": "browser_view",
+            "startMs": 121348,
+            "terminalMs": 121363,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_catalog",
+            "startMs": 124898,
+            "terminalMs": 125058,
+            "status": "completed",
+            "reason": null
+          }
+        ],
+        "adapterDispatches": [
+          {
+            "type": "dispatch",
+            "operation": "browser_view",
+            "index": 1,
+            "receivedOffsetMs": 121349
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_catalog",
+            "index": 2,
+            "receivedOffsetMs": 124898
+          }
+        ],
+        "diagnostics": [
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 47587
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 63023
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 78863
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 95316
+          },
+          {
+            "category": "provider_transport_fallback",
+            "source": "event",
+            "offsetMs": 113378
+          }
+        ]
+      },
+      "callAccounting": {
+        "cliFixtureCalls": 2,
+        "cliFixtureTerminalCalls": 2,
+        "adapterReceivedCalls": 2,
+        "adapterTerminalCalls": 2,
+        "adapterIncompleteCalls": 0,
+        "cliMinusAdapterReceived": 0,
+        "adapterTraceMayBeTruncated": false
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": true
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": true
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": {
+        "products": [
+          {
+            "id": "mug",
+            "priceUsd": 18
+          },
+          {
+            "id": "stickers",
+            "priceUsd": 9
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "type": "action",
+          "operation": "browser_view",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 14,
+          "evidence": {
+            "taskQuery": false,
+            "products": []
+          },
+          "completedOffsetMs": 121363
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_catalog",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 154,
+          "evidence": {
+            "taskQuery": true,
+            "products": [
+              {
+                "id": "mug",
+                "priceUsd": 18
+              },
+              {
+                "id": "stickers",
+                "priceUsd": 9
+              }
+            ]
+          },
+          "completedOffsetMs": 125057
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "1bfb8e2a-c30a-4713-9fd3-3fd43886b765",
+      "taskId": "catalog.search.v1",
+      "mode": "mcp",
+      "pair": 1,
+      "position": 2,
+      "startedAt": "2026-12-07T12:09:52.039Z",
+      "environment": "local-fixture",
+      "status": "pass",
+      "reason": null,
+      "exitCode": 0,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "4e7d6f32a29038de9ad2f7261774b3956d87e0088dbb99f8bde4c5e0bf71f081",
+            ".next/BUILD_ID": "65665e88d6c4e47c669c93bd03bd65025efaabe09cc2db42d0e2b180c596f17c",
+            "lib/catalog.mjs": "b4c9ad18a3be832bf0ed44c6683562fecb2f3d6441f6ef07b672dfc48e9ff49a",
+            "actions/index.mjs": "35116cd7aa3c6022caaa0aeffce5b710e0779fefbdc6bbf357bab7faa535465d",
+            "app/page.jsx": "f6f63542607ce90899d3ce95a86edd11ebd30e4a344fceba842e1c480c78a49f"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "mcp",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": null,
+          "playwrightVersion": null
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 300000,
+        "adapterCallCap": 8,
+        "elapsedMs": 126812,
+        "modelFixtureToolCalls": 1,
+        "otherModelToolCalls": 0,
+        "reportedUsage": {
+          "input_tokens": 42429,
+          "cached_input_tokens": 28032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 169,
+          "reasoning_output_tokens": 13
+        },
+        "costUsd": null
+      },
+      "approval": {
+        "sandbox": "read-only",
+        "reviewer": "auto_review",
+        "enabledApprovalCategory": "mcp_elicitations"
+      },
+      "timing": {
+        "turnStartedMs": 1886,
+        "turnCompletedMs": 124080,
+        "adapterReadyMs": 503,
+        "modelFixtureCalls": [
+          {
+            "operation": "search_products",
+            "startMs": 119849,
+            "terminalMs": 119870,
+            "status": "completed",
+            "reason": null
+          }
+        ],
+        "adapterDispatches": [
+          {
+            "type": "dispatch",
+            "operation": "search_products",
+            "index": 1,
+            "receivedOffsetMs": 119851
+          }
+        ],
+        "diagnostics": [
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 46900
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 62285
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 78170
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 94624
+          },
+          {
+            "category": "provider_transport_fallback",
+            "source": "event",
+            "offsetMs": 112871
+          }
+        ]
+      },
+      "callAccounting": {
+        "cliFixtureCalls": 1,
+        "cliFixtureTerminalCalls": 1,
+        "adapterReceivedCalls": 1,
+        "adapterTerminalCalls": 1,
+        "adapterIncompleteCalls": 0,
+        "cliMinusAdapterReceived": 0,
+        "adapterTraceMayBeTruncated": false
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": true
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": true
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": {
+        "products": [
+          {
+            "id": "mug",
+            "priceUsd": 18
+          },
+          {
+            "id": "stickers",
+            "priceUsd": 9
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "type": "action",
+          "operation": "search_products",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 14,
+          "evidence": {
+            "taskQuery": true,
+            "products": [
+              {
+                "id": "mug",
+                "priceUsd": 18
+              },
+              {
+                "id": "stickers",
+                "priceUsd": 9
+              }
+            ]
+          },
+          "completedOffsetMs": 119871
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "6b4bbd3e-18fa-439a-9a55-d17f4f9bf0e5",
+      "taskId": "docs.auth.v1",
+      "mode": "mcp",
+      "pair": 1,
+      "position": 1,
+      "startedAt": "2026-12-07T12:12:27.160Z",
+      "environment": "local-fixture",
+      "status": "pass",
+      "reason": null,
+      "exitCode": 0,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "ea7fc17d4aaf74102161718280fa1a549f7adda00a1290fa3f82e4b03cd0f88a",
+            ".next/BUILD_ID": "affcca220f4c6b39e0f57145af550fcf9956b630b5ed491ee402e318a523bec4",
+            ".next-ai-ready/graph.json": "bf6d33ddc317e52f8ac7a0861630da0a05119d299386dc9d6aa87b2c267e5707",
+            "content/en/docs/guides/mcp-integration.mdx": "1391cc2d1f123cbea644606fd477cba9f0c521929718bd952fe4aa739812580b"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "mcp",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": null,
+          "playwrightVersion": null
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 300000,
+        "adapterCallCap": 8,
+        "elapsedMs": 147771,
+        "modelFixtureToolCalls": 7,
+        "otherModelToolCalls": 0,
+        "reportedUsage": {
+          "input_tokens": 99840,
+          "cached_input_tokens": 72192,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 673,
+          "reasoning_output_tokens": 41
+        },
+        "costUsd": null
+      },
+      "approval": {
+        "sandbox": "read-only",
+        "reviewer": "auto_review",
+        "enabledApprovalCategory": "mcp_elicitations"
+      },
+      "timing": {
+        "turnStartedMs": 1893,
+        "turnCompletedMs": 143078,
+        "adapterReadyMs": 508,
+        "modelFixtureCalls": [
+          {
+            "operation": "search_pages",
+            "startMs": 121465,
+            "terminalMs": 121503,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "search_pages",
+            "startMs": 121465,
+            "terminalMs": 121532,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "get_page",
+            "startMs": 125599,
+            "terminalMs": 125604,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "search_pages",
+            "startMs": 131739,
+            "terminalMs": 131771,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "search_pages",
+            "startMs": 131739,
+            "terminalMs": 131755,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "get_page",
+            "startMs": 139921,
+            "terminalMs": 139926,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "get_page",
+            "startMs": 139921,
+            "terminalMs": 139926,
+            "status": "completed",
+            "reason": null
+          }
+        ],
+        "adapterDispatches": [
+          {
+            "type": "dispatch",
+            "operation": "search_pages",
+            "index": 1,
+            "receivedOffsetMs": 121466
+          },
+          {
+            "type": "dispatch",
+            "operation": "search_pages",
+            "index": 2,
+            "receivedOffsetMs": 121466
+          },
+          {
+            "type": "dispatch",
+            "operation": "get_page",
+            "index": 3,
+            "receivedOffsetMs": 125600
+          },
+          {
+            "type": "dispatch",
+            "operation": "search_pages",
+            "index": 4,
+            "receivedOffsetMs": 131739
+          },
+          {
+            "type": "dispatch",
+            "operation": "search_pages",
+            "index": 5,
+            "receivedOffsetMs": 131740
+          },
+          {
+            "type": "dispatch",
+            "operation": "get_page",
+            "index": 6,
+            "receivedOffsetMs": 139922
+          },
+          {
+            "type": "dispatch",
+            "operation": "get_page",
+            "index": 7,
+            "receivedOffsetMs": 139922
+          }
+        ],
+        "diagnostics": [
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 46567
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 62011
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 77813
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 94519
+          },
+          {
+            "category": "provider_transport_fallback",
+            "source": "event",
+            "offsetMs": 112631
+          }
+        ]
+      },
+      "callAccounting": {
+        "cliFixtureCalls": 7,
+        "cliFixtureTerminalCalls": 7,
+        "adapterReceivedCalls": 7,
+        "adapterTerminalCalls": 7,
+        "adapterIncompleteCalls": 0,
+        "cliMinusAdapterReceived": 0,
+        "adapterTraceMayBeTruncated": false
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": true
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": true
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": {
+        "variable": "NEXT_AI_READY_MCP_TOKEN",
+        "header": "Authorization",
+        "scheme": "Bearer",
+        "pagePath": "/en/docs/guides/mcp-integration"
+      },
+      "evidence": [
+        {
+          "type": "action",
+          "operation": "search_pages",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 36,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 121502
+        },
+        {
+          "type": "action",
+          "operation": "search_pages",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 66,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 121532
+        },
+        {
+          "type": "action",
+          "operation": "get_page",
+          "index": 3,
+          "status": "ok",
+          "elapsedMs": 3,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": true,
+              "headerAndScheme": true
+            }
+          },
+          "completedOffsetMs": 125603
+        },
+        {
+          "type": "action",
+          "operation": "search_pages",
+          "index": 4,
+          "status": "ok",
+          "elapsedMs": 16,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 131755
+        },
+        {
+          "type": "action",
+          "operation": "search_pages",
+          "index": 5,
+          "status": "ok",
+          "elapsedMs": 31,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 131771
+        },
+        {
+          "type": "action",
+          "operation": "get_page",
+          "index": 6,
+          "status": "ok",
+          "elapsedMs": 3,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": true,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 139925
+        },
+        {
+          "type": "action",
+          "operation": "get_page",
+          "index": 7,
+          "status": "ok",
+          "elapsedMs": 3,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 139925
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "3bcdfb60-6a83-4027-a87a-331bd503ed0b",
+      "taskId": "docs.auth.v1",
+      "mode": "gui",
+      "pair": 1,
+      "position": 2,
+      "startedAt": "2026-12-07T12:14:54.933Z",
+      "environment": "local-fixture",
+      "status": "pass",
+      "reason": null,
+      "exitCode": 0,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "ea7fc17d4aaf74102161718280fa1a549f7adda00a1290fa3f82e4b03cd0f88a",
+            ".next/BUILD_ID": "affcca220f4c6b39e0f57145af550fcf9956b630b5ed491ee402e318a523bec4",
+            ".next-ai-ready/graph.json": "bf6d33ddc317e52f8ac7a0861630da0a05119d299386dc9d6aa87b2c267e5707",
+            "content/en/docs/guides/mcp-integration.mdx": "1391cc2d1f123cbea644606fd477cba9f0c521929718bd952fe4aa739812580b"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "gui",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": "158.0.8127.108",
+          "playwrightVersion": "1.65.2"
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 300000,
+        "adapterCallCap": 8,
+        "elapsedMs": 150230,
+        "modelFixtureToolCalls": 7,
+        "otherModelToolCalls": 0,
+        "reportedUsage": {
+          "input_tokens": 139394,
+          "cached_input_tokens": 106368,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 376,
+          "reasoning_output_tokens": 27
+        },
+        "costUsd": null
+      },
+      "approval": {
+        "sandbox": "read-only",
+        "reviewer": "auto_review",
+        "enabledApprovalCategory": "mcp_elicitations"
+      },
+      "timing": {
+        "turnStartedMs": 4640,
+        "turnCompletedMs": 145937,
+        "adapterReadyMs": 999,
+        "modelFixtureCalls": [
+          {
+            "operation": "browser_view",
+            "startMs": 120012,
+            "terminalMs": 120084,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_docs",
+            "startMs": 123473,
+            "terminalMs": 123553,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_docs",
+            "startMs": 127133,
+            "terminalMs": 127158,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_follow_link",
+            "startMs": 130588,
+            "terminalMs": 130649,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_docs",
+            "startMs": 133686,
+            "terminalMs": 133743,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_docs",
+            "startMs": 137308,
+            "terminalMs": 137323,
+            "status": "completed",
+            "reason": null
+          },
+          {
+            "operation": "browser_search_docs",
+            "startMs": 140556,
+            "terminalMs": 140576,
+            "status": "completed",
+            "reason": null
+          }
+        ],
+        "adapterDispatches": [
+          {
+            "type": "dispatch",
+            "operation": "browser_view",
+            "index": 1,
+            "receivedOffsetMs": 120014
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_docs",
+            "index": 2,
+            "receivedOffsetMs": 123474
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_docs",
+            "index": 3,
+            "receivedOffsetMs": 127135
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_follow_link",
+            "index": 4,
+            "receivedOffsetMs": 130590
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_docs",
+            "index": 5,
+            "receivedOffsetMs": 133687
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_docs",
+            "index": 6,
+            "receivedOffsetMs": 137310
+          },
+          {
+            "type": "dispatch",
+            "operation": "browser_search_docs",
+            "index": 7,
+            "receivedOffsetMs": 140557
+          }
+        ],
+        "diagnostics": [
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 46835
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 62248
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 77979
+          },
+          {
+            "category": "provider_reconnect_timeout",
+            "source": "event",
+            "offsetMs": 94726
+          },
+          {
+            "category": "provider_transport_fallback",
+            "source": "event",
+            "offsetMs": 112732
+          }
+        ]
+      },
+      "callAccounting": {
+        "cliFixtureCalls": 7,
+        "cliFixtureTerminalCalls": 7,
+        "adapterReceivedCalls": 7,
+        "adapterTerminalCalls": 7,
+        "adapterIncompleteCalls": 0,
+        "cliMinusAdapterReceived": 0,
+        "adapterTraceMayBeTruncated": false
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": true
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": true
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": {
+        "variable": "NEXT_AI_READY_MCP_TOKEN",
+        "header": "Authorization",
+        "scheme": "Bearer",
+        "pagePath": "/en/docs/guides/mcp-integration"
+      },
+      "evidence": [
+        {
+          "type": "action",
+          "operation": "browser_view",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 70,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 120084
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_docs",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 80,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 123554
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_docs",
+          "index": 3,
+          "status": "ok",
+          "elapsedMs": 24,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 127159
+        },
+        {
+          "type": "action",
+          "operation": "browser_follow_link",
+          "index": 4,
+          "status": "ok",
+          "elapsedMs": 60,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": true,
+              "headerAndScheme": true
+            }
+          },
+          "completedOffsetMs": 130650
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_docs",
+          "index": 5,
+          "status": "ok",
+          "elapsedMs": 56,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 133744
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_docs",
+          "index": 6,
+          "status": "ok",
+          "elapsedMs": 14,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 137324
+        },
+        {
+          "type": "action",
+          "operation": "browser_search_docs",
+          "index": 7,
+          "status": "ok",
+          "elapsedMs": 19,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 140576
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "scheduled": [
+      {
+        "taskId": "catalog.search.v1",
+        "mode": "gui",
+        "pair": 1
+      },
+      {
+        "taskId": "catalog.search.v1",
+        "mode": "mcp",
+        "pair": 1
+      },
+      {
+        "taskId": "docs.auth.v1",
+        "mode": "mcp",
+        "pair": 1
+      },
+      {
+        "taskId": "docs.auth.v1",
+        "mode": "gui",
+        "pair": 1
+      }
+    ],
+    "attempted": 4,
+    "groups": {
+      "catalog.search.v1/gui": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 1,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "successRate": 1,
+        "medianWallMs": 131017,
+        "wallMs": [
+          131017
+        ],
+        "costUsd": null
+      },
+      "catalog.search.v1/mcp": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 1,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "successRate": 1,
+        "medianWallMs": 126812,
+        "wallMs": [
+          126812
+        ],
+        "costUsd": null
+      },
+      "docs.auth.v1/gui": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 1,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "successRate": 1,
+        "medianWallMs": 150230,
+        "wallMs": [
+          150230
+        ],
+        "costUsd": null
+      },
+      "docs.auth.v1/mcp": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 1,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "successRate": 1,
+        "medianWallMs": 147771,
+        "wallMs": [
+          147771
+        ],
+        "costUsd": null
+      }
+    },
+    "limitations": [
+      "ChatGPT login reports usage when present and provides no incremental dollar amount.",
+      "Adapter calls differ by interface. Preflight performs no model operations.",
+      "Timing starts before CLI spawn and ends after the CLI exits. Fixture startup and deterministic preflight are excluded.",
+      "This fixed local pilot does not measure tenant isolation, hosting, or external adoption."
+    ]
+  }
+}

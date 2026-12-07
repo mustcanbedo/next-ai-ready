@@ -1,0 +1,393 @@
+{
+  "protocol": "separate-codex-participants-local-relay",
+  "requestedModel": "gpt-6.2-sol",
+  "requestedReasoningEffort": "xhigh",
+  "freshAgents": 4,
+  "contextInherited": false,
+  "attempted": 4,
+  "passed": 4,
+  "limitations": [
+    "These timings start when each task is delivered and exclude agent provisioning and fixture startup.",
+    "Participants were instructed to use only the relay; the host validates all fixture calls. The collaboration runtime exposes its ordinary tools.",
+    "This cohort is reported separately from the native CLI."
+  ],
+  "rawReceipts": [
+    {
+      "schemaVersion": "1.0",
+      "runId": "6ea448dd-8c74-433c-a3a7-1edfbc7e517f",
+      "taskId": "catalog.search.v1",
+      "mode": "gui",
+      "client": "Codex collaboration participant",
+      "transport": "local-file-relay-to-stdio",
+      "configuredModel": "gpt-6.2-sol",
+      "reportedModelVersion": null,
+      "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+      "environment": "local-fixture",
+      "status": "pass",
+      "startedAt": "2026-12-07T12:13:23.881Z",
+      "endedAt": "2026-12-07T12:13:53.811Z",
+      "adapter": {
+        "mode": "gui",
+        "transport": "stdio",
+        "mcpSdk": "1.29.0",
+        "browserVersion": "158.0.8127.108",
+        "playwrightVersion": "1.65.2"
+      },
+      "metrics": {
+        "elapsedMs": 29929,
+        "deadlineMs": 180000,
+        "operationCap": 8,
+        "relayForwardedCalls": 2,
+        "adapterReceivedCalls": 2,
+        "adapterCompletedCalls": 2,
+        "adapterIncompleteCalls": 0,
+        "relayRejectedRequests": 0,
+        "reportedUsage": null,
+        "incrementalCostUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": true
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": true
+        }
+      ],
+      "result": {
+        "products": [
+          {
+            "id": "mug",
+            "priceUsd": 18
+          },
+          {
+            "id": "stickers",
+            "priceUsd": 9
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "operation": "browser_view",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 17,
+          "evidence": {
+            "taskQuery": false,
+            "products": []
+          },
+          "completedOffsetMs": 22617
+        },
+        {
+          "operation": "browser_search_catalog",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 136,
+          "evidence": {
+            "taskQuery": true,
+            "products": [
+              {
+                "id": "mug",
+                "priceUsd": 18
+              },
+              {
+                "id": "stickers",
+                "priceUsd": 9
+              }
+            ]
+          },
+          "completedOffsetMs": 25425
+        }
+      ],
+      "limitations": [
+        "Timing starts with delivery of the trial brief and excludes participant spawn, startup and fixture setup.",
+        "Calls are served through the local relay. They do not measure the native Codex CLI model or approval path.",
+        "Provider usage and incremental cost are unavailable."
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "77b76076-acdb-4a0b-823d-0f33960e0985",
+      "taskId": "catalog.search.v1",
+      "mode": "mcp",
+      "client": "Codex collaboration participant",
+      "transport": "local-file-relay-to-stdio",
+      "configuredModel": "gpt-6.2-sol",
+      "reportedModelVersion": null,
+      "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+      "environment": "local-fixture",
+      "status": "pass",
+      "startedAt": "2026-12-07T12:14:21.042Z",
+      "endedAt": "2026-12-07T12:14:35.936Z",
+      "adapter": {
+        "mode": "mcp",
+        "transport": "stdio",
+        "mcpSdk": "1.29.0",
+        "browserVersion": null,
+        "playwrightVersion": null
+      },
+      "metrics": {
+        "elapsedMs": 14894,
+        "deadlineMs": 180000,
+        "operationCap": 8,
+        "relayForwardedCalls": 1,
+        "adapterReceivedCalls": 1,
+        "adapterCompletedCalls": 1,
+        "adapterIncompleteCalls": 0,
+        "relayRejectedRequests": 0,
+        "reportedUsage": null,
+        "incrementalCostUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": true
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": true
+        }
+      ],
+      "result": {
+        "products": [
+          {
+            "id": "mug",
+            "priceUsd": 18
+          },
+          {
+            "id": "stickers",
+            "priceUsd": 9
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "operation": "search_products",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 11,
+          "evidence": {
+            "taskQuery": true,
+            "products": [
+              {
+                "id": "mug",
+                "priceUsd": 18
+              },
+              {
+                "id": "stickers",
+                "priceUsd": 9
+              }
+            ]
+          },
+          "completedOffsetMs": 10159
+        }
+      ],
+      "limitations": [
+        "Timing starts with delivery of the trial brief and excludes participant spawn, startup and fixture setup.",
+        "Calls are served through the local relay. They do not measure the native Codex CLI model or approval path.",
+        "Provider usage and incremental cost are unavailable."
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "3a902295-20bc-483d-9c43-febccd61de2f",
+      "taskId": "docs.auth.v1",
+      "mode": "mcp",
+      "client": "Codex collaboration participant",
+      "transport": "local-file-relay-to-stdio",
+      "configuredModel": "gpt-6.2-sol",
+      "reportedModelVersion": null,
+      "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+      "environment": "local-fixture",
+      "status": "pass",
+      "startedAt": "2026-12-07T12:15:03.699Z",
+      "endedAt": "2026-12-07T12:15:29.818Z",
+      "adapter": {
+        "mode": "mcp",
+        "transport": "stdio",
+        "mcpSdk": "1.29.0",
+        "browserVersion": null,
+        "playwrightVersion": null
+      },
+      "metrics": {
+        "elapsedMs": 26119,
+        "deadlineMs": 180000,
+        "operationCap": 8,
+        "relayForwardedCalls": 3,
+        "adapterReceivedCalls": 3,
+        "adapterCompletedCalls": 3,
+        "adapterIncompleteCalls": 0,
+        "relayRejectedRequests": 0,
+        "reportedUsage": null,
+        "incrementalCostUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": true
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": true
+        }
+      ],
+      "result": {
+        "variable": "NEXT_AI_READY_MCP_TOKEN",
+        "header": "Authorization",
+        "scheme": "Bearer",
+        "pagePath": "/en/docs/guides/mcp-integration"
+      },
+      "evidence": [
+        {
+          "operation": "search_pages",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 27,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 3157
+        },
+        {
+          "operation": "get_page",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 1,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": true,
+              "headerAndScheme": true
+            }
+          },
+          "completedOffsetMs": 8474
+        },
+        {
+          "operation": "search_pages",
+          "index": 3,
+          "status": "ok",
+          "elapsedMs": 21,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 20199
+        }
+      ],
+      "limitations": [
+        "Timing starts with delivery of the trial brief and excludes participant spawn, startup and fixture setup.",
+        "Calls are served through the local relay. They do not measure the native Codex CLI model or approval path.",
+        "Provider usage and incremental cost are unavailable."
+      ]
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "74c128e5-ec28-4b91-abca-f8ecb7d30fb7",
+      "taskId": "docs.auth.v1",
+      "mode": "gui",
+      "client": "Codex collaboration participant",
+      "transport": "local-file-relay-to-stdio",
+      "configuredModel": "gpt-6.2-sol",
+      "reportedModelVersion": null,
+      "sourceCommit": "125280904247eceb09596263abddd14c9b6148c7",
+      "environment": "local-fixture",
+      "status": "pass",
+      "startedAt": "2026-12-07T12:16:07.020Z",
+      "endedAt": "2026-12-07T12:16:26.286Z",
+      "adapter": {
+        "mode": "gui",
+        "transport": "stdio",
+        "mcpSdk": "1.29.0",
+        "browserVersion": "158.0.8127.108",
+        "playwrightVersion": "1.65.2"
+      },
+      "metrics": {
+        "elapsedMs": 19266,
+        "deadlineMs": 180000,
+        "operationCap": 8,
+        "relayForwardedCalls": 2,
+        "adapterReceivedCalls": 2,
+        "adapterCompletedCalls": 2,
+        "adapterIncompleteCalls": 0,
+        "relayRejectedRequests": 0,
+        "reportedUsage": null,
+        "incrementalCostUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": true
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": true
+        }
+      ],
+      "result": {
+        "variable": "NEXT_AI_READY_MCP_TOKEN",
+        "header": "Authorization",
+        "scheme": "Bearer",
+        "pagePath": "/en/docs/guides/mcp-integration"
+      },
+      "evidence": [
+        {
+          "operation": "browser_search_docs",
+          "index": 1,
+          "status": "ok",
+          "elapsedMs": 105,
+          "evidence": {
+            "page": null,
+            "auth": {
+              "variable": false,
+              "headerAndScheme": false
+            }
+          },
+          "completedOffsetMs": 3105
+        },
+        {
+          "operation": "browser_follow_link",
+          "index": 2,
+          "status": "ok",
+          "elapsedMs": 88,
+          "evidence": {
+            "page": "/en/docs/guides/mcp-integration",
+            "auth": {
+              "variable": true,
+              "headerAndScheme": true
+            }
+          },
+          "completedOffsetMs": 7833
+        }
+      ],
+      "limitations": [
+        "Timing starts with delivery of the trial brief and excludes participant spawn, startup and fixture setup.",
+        "Calls are served through the local relay. They do not measure the native Codex CLI model or approval path.",
+        "Provider usage and incremental cost are unavailable."
+      ]
+    }
+  ]
+}

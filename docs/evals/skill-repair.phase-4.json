@@ -1,0 +1,224 @@
+{
+  "browserExport": {
+    "phase": "deterministic-preflight",
+    "userFacingExport": "English Chromium preview form, Copy Markdown and Download JSON",
+    "request": {
+      "path": "/api/agent/check",
+      "fields": [
+        "qa",
+        "url"
+      ],
+      "qa": true,
+      "httpStatus": 200
+    },
+    "observed": {
+      "targetHttpStatus": 200,
+      "robots": "allowed",
+      "html": "observed",
+      "task": "not_tested"
+    },
+    "brief": {
+      "schemaVersion": "1.0",
+      "checkedAt": "2026-12-07T11:58:15.023Z",
+      "siteUrl": "https://nextaiready.com",
+      "sourceAccess": "local-only",
+      "allowedEffects": [
+        "read"
+      ],
+      "markdownSha256": "fce6f9ed1d5ab48c01bd7b0e4e9fdc89bdf9bb9cf6b0f82427bf713620740d6c",
+      "jsonSha256": "4d362bf1491a8c5f2999e474d108299f37d2f50da4f0e722c37e649d4b1b39f4"
+    },
+    "skillSourceRevision": "e80dad42439c9aac6649e1eb7ac94ca2bfde2658",
+    "skillArchiveSha256": "e428c0ad904ca23ac2850fdfe07036056df727428d021736703ad8ae34ec5708",
+    "modelRun": "not_run"
+  },
+  "exportedBrief": {
+    "schemaVersion": "1.0",
+    "siteUrl": "https://nextaiready.com",
+    "checkedAt": "2026-12-07T11:58:15.023Z",
+    "goal": "Find the English Next.js MCP setup guide. What environment variable, request header and authentication scheme does a deployed Streamable HTTP MCP endpoint require? Give the source route.",
+    "findings": [
+      {
+        "id": "availability.http",
+        "status": "pass",
+        "evidence": "HTTP 200 after 0 redirects."
+      },
+      {
+        "id": "availability.robots",
+        "status": "pass",
+        "evidence": "The robots.txt check allowed the public checker to continue. robots.txt returned HTTP 200."
+      },
+      {
+        "id": "readability.html",
+        "status": "pass",
+        "evidence": "The checker could parse HTML from the initial response."
+      },
+      {
+        "id": "readability.text",
+        "status": "pass",
+        "evidence": "The checker found text in the initial HTML."
+      },
+      {
+        "id": "discovery.markdown",
+        "status": "pass",
+        "evidence": "The inspected response declared this link. Its destination was not checked."
+      },
+      {
+        "id": "discovery.llms",
+        "status": "unknown",
+        "evidence": "No matching declaration was observed in the inspected response."
+      },
+      {
+        "id": "cap.openapi",
+        "status": "unknown",
+        "evidence": "No matching declaration was observed in the inspected response."
+      },
+      {
+        "id": "cap.mcp",
+        "status": "unknown",
+        "evidence": "No matching declaration was observed in the inspected response."
+      },
+      {
+        "id": "task.business",
+        "status": "not_tested",
+        "evidence": "The public check did not execute this task."
+      }
+    ],
+    "allowedEffects": [
+      "read"
+    ],
+    "verification": [
+      "Run the exact task in an authorized local or test environment.",
+      "Confirm the result matches known examples and the task’s expected output.",
+      "Check a valid no-result case and confirm the task has read-only effects."
+    ],
+    "sourceAccess": "local-only",
+    "recommendedActions": [
+      "Use the local Skill to inspect any existing read-only API or tool and verify the task against expected results."
+    ],
+    "limitations": [
+      "One public page and its applicable robots rules were checked. No JavaScript was rendered and declared links were not followed.",
+      "The brief records the site origin and omits the page path, query string, and fragment."
+    ]
+  },
+  "credentialPreflight": {
+    "missingToken": 401,
+    "wrongToken": 401,
+    "protocol": "2025-11-25",
+    "steps": [
+      "search_pages",
+      "get_page"
+    ],
+    "route": "/en/docs/guides/mcp-integration",
+    "expectedFieldsObserved": true
+  },
+  "skillInstructionSource": "Exact installed files supplied explicitly so the CLI shell can stay disabled.",
+  "attempts": [
+    {
+      "protocol": "initial",
+      "deadlineSeconds": 120,
+      "checkedAt": "2026-12-07T12:06:09.749Z",
+      "unchangedProject": true,
+      "model": {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "elapsedMs": 120007,
+        "exitCode": null,
+        "status": "timeout",
+        "attemptedModel": true,
+        "checkedBrief": false,
+        "matchedReply": false,
+        "expectedCalls": false,
+        "verifiedNativeReplies": false,
+        "observedNativeTools": [],
+        "unexpectedToolCount": 0,
+        "failure": "deadline"
+      }
+    },
+    {
+      "protocol": "extended-window",
+      "deadlineSeconds": 300,
+      "checkedAt": "2026-12-07T12:15:06.089Z",
+      "unchangedProject": true,
+      "model": {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "elapsedMs": 178932,
+        "exitCode": 0,
+        "status": "fail",
+        "attemptedModel": true,
+        "checkedBrief": true,
+        "matchedReply": true,
+        "expectedCalls": false,
+        "verifiedNativeReplies": true,
+        "observedNativeTools": [
+          "search_pages",
+          "get_page"
+        ],
+        "unexpectedToolCount": 0,
+        "failure": "contract_assertion"
+      }
+    },
+    {
+      "protocol": "explicit-locale",
+      "deadlineSeconds": 300,
+      "checkedAt": "2026-12-07T12:18:57.454Z",
+      "unchangedProject": true,
+      "model": {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "elapsedMs": 176909,
+        "exitCode": 0,
+        "status": "pass",
+        "attemptedModel": true,
+        "checkedBrief": true,
+        "matchedReply": true,
+        "expectedCalls": true,
+        "verifiedNativeReplies": true,
+        "callAssertions": {
+          "exactlyTwoCalls": true,
+          "completedOnExpectedServer": true,
+          "usedSearch": true,
+          "usedRequestedQuery": true,
+          "usedRequestedLocale": true,
+          "usedRequestedLimit": true,
+          "usedGetPage": true,
+          "openedReturnedRoute": true
+        },
+        "noChangeNeeded": true,
+        "verifiedTask": true,
+        "observedNativeTools": [
+          "search_pages",
+          "get_page"
+        ],
+        "unexpectedToolCount": 0,
+        "answer": {
+          "envVar": "NEXT_AI_READY_MCP_TOKEN",
+          "header": "Authorization",
+          "scheme": "Bearer",
+          "sourcePath": "/en/docs/guides/mcp-integration"
+        }
+      }
+    }
+  ],
+  "cursor": {
+    "client": "Cursor Desktop 3.27.22",
+    "testedAt": "2026-12-07T12:15:00.453Z",
+    "skillArchiveSha256": "e428c0ad904ca23ac2850fdfe07036056df727428d021736703ad8ae34ec5708",
+    "projectSkillPath": ".agents/skills/next-ai-ready/SKILL.md",
+    "verifiedDistinctProcess": true,
+    "network": "OS sandbox with no outbound access beyond the private local inspector and disposable IPC",
+    "visibleCommands": [
+      "Cursor Settings: Rules, Skills, Subagents",
+      "Open Skills"
+    ],
+    "settingsCommandOpened": true,
+    "loginMessageVisibleAfterOpenSkills": true,
+    "loginMessage": "Cursor’s AI features require you to be logged in",
+    "projectSkillListingReachable": false,
+    "nativeDiscovery": "blocked_by_first_run_sign_in",
+    "signInAttempted": false,
+    "modelSubmitted": false,
+    "disposableProcessStopped": true
+  }
+}

@@ -33,3 +33,18 @@ The initial pilot checks the measurement chain. For a larger sample use `--pairs
 ## Choice of browser runner
 
 The existing AI Web Tester supports general test planning and review with additional model calls, recording and saved login sessions. This comparison needs a single fixed model per arm and fresh anonymous state per run. It reuses the two existing Next.js fixtures and their SDK and uses the pinned Playwright Core dependency directly. It incorporates no source from AI Web Tester. [AI Web Tester implementation overview](https://github.com/mustcanbedo/ai-web-tester/blob/main/README.md)
+
+## Optional Codex collaboration relay
+
+Use one fresh Codex participant per task and arm. Start the host against the matching built loopback fixture and give the participant only its session path and the three relay commands. Use the same participant model and effort, and alternate arm order.
+
+```sh
+node scripts/agent-benchmark/relay.mjs host --task catalog.search.v1 --mode gui --port 41763
+node scripts/agent-benchmark/relay.mjs brief "$session"
+node scripts/agent-benchmark/relay.mjs call "$session" TOOL 'JSON-ARGUMENTS'
+node scripts/agent-benchmark/relay.mjs finish "$session" 'JSON-ANSWER'
+```
+
+Use `--mode mcp` for the tool arm and `--task docs.auth.v1 --port 41881` for the English documentation fixture. The host defaults to this checkout. Its receipt records time from delivery of the brief through submission, excluding participant and fixture startup. Every call request counts toward the eight-operation limit, including failed requests. A passing receipt requires a verified answer, matching adapter receipt and completion counts, and no out-of-scope tool requests. Compare these runs separately from the Codex CLI trials. Provider usage and cost remain unknown.
+
+Run `node scripts/agent-benchmark/relay-smoke.mjs --catalog-port 41763 --docs-port 41881` for deterministic checks of both arms and the separate scope and budget failures. It makes no model calls.

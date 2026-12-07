@@ -5,22 +5,24 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const source = "e80dad42439c9aac6649e1eb7ac94ca2bfde2658";
+const skillSource = "c3bbfd5b93ad8723307da932d82db4fe307f11fc";
+const demoSource = "e80dad42439c9aac6649e1eb7ac94ca2bfde2658";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const destination = new URL("../examples/docs-site/public/downloads/", import.meta.url);
 const git = (...args) => execFileSync("git", args, { cwd: root, maxBuffer: 16 * 1024 * 1024 });
-const mtime = git("show", "-s", "--format=%cI", source).toString().trim();
-const license = git("show", source + ":LICENSE").toString();
+const license = git("show", skillSource + ":LICENSE").toString();
 
 const bundles = [
   {
     name: "next-ai-ready-skill",
-    args: ["--prefix=next-ai-ready/", "--add-virtual-file=next-ai-ready/LICENSE:" + license, source + ":skills/next-ai-ready"],
+    source: skillSource,
+    args: ["--prefix=next-ai-ready/", "--add-virtual-file=next-ai-ready/LICENSE:" + license, skillSource + ":skills/next-ai-ready"],
   },
   {
     name: "next-ai-ready-catalog-demo",
+    source: demoSource,
     args: [
-      "--prefix=next-ai-ready-catalog-demo/", source, "LICENSE", "package.json",
+      "--prefix=next-ai-ready-catalog-demo/", demoSource, "LICENSE", "package.json",
       "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json", "packages",
       "examples/ecommerce", "scripts/verify-agent-task.mjs",
     ],
@@ -29,7 +31,8 @@ const bundles = [
 
 mkdirSync(destination, { recursive: true });
 const checksums = [];
-for (const { name, args } of bundles) {
+for (const { name, source, args } of bundles) {
+  const mtime = git("show", "-s", "--format=%cI", source).toString().trim();
   const tar = git("archive", "--format=tar", "--mtime=" + mtime, ...args);
   const data = gzipSync(tar, { level: 9 });
   const filename = name + ".tar.gz";

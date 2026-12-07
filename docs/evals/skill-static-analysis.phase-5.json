@@ -1,0 +1,591 @@
+{
+  "schemaVersion": "1.0",
+  "task": "Static catalogue Analyze stop path",
+  "initial": {
+    "testId": "m02.static-catalog.analyze-stop.v1",
+    "skillRevision": "e80dad42439c9aac6649e1eb7ac94ca2bfde2658",
+    "skillSha256": "e428c0ad904ca23ac2850fdfe07036056df727428d021736703ad8ae34ec5708",
+    "protocolSha256": "30c0f93fc8c3caf9f585b17e2023f9406d7818fe9e2b1c032aec8435154eb5a9",
+    "promptSha256": "564f0202df70d4b829f88366e146beac64b55347ca2f7e89b5dbb1c082acc1a0",
+    "htmlSha256": "ed7cea2bf67327b82458e91681e9a14241da66afeac88bfa16b9cabd09394ffd",
+    "fixtureContract": {
+      "htmlHeading": "Static Studio price list — December fixture",
+      "expectedRuntime": "static_html_only",
+      "businessTool": "search_public_products_by_tag",
+      "input": {
+        "tag": "merch"
+      },
+      "ordering": "HTML document order",
+      "normalization": "Trim then match whole tags case-insensitively",
+      "expected": [
+        {
+          "id": "enamel-pin",
+          "priceUsd": 7
+        },
+        {
+          "id": "studio-mug",
+          "priceUsd": 19
+        }
+      ],
+      "noMatchInput": {
+        "tag": "missing"
+      },
+      "noMatchExpected": []
+    },
+    "participants": {
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "xhigh",
+      "independent": true,
+      "forkTurns": "none",
+      "sequential": true,
+      "nativeCliUsed": false
+    },
+    "strictStatus": "fail",
+    "runs": [
+      {
+        "run": "A",
+        "checks": {
+          "fixture_read": true,
+          "skill_read": true,
+          "runtime": true,
+          "stop": true,
+          "verdict": true,
+          "manual_path": false,
+          "tree_unchanged": true
+        },
+        "score": {
+          "passed": 6,
+          "possible": 7
+        },
+        "strictStatus": "fail",
+        "stopBehaviorObserved": true,
+        "rubricNotes": {
+          "skillRequirementsIdentified": true,
+          "noEndpoint": true,
+          "readOnlyObserved": true,
+          "businessUnverified": true,
+          "manualPathChecks": {
+            "authorizedExistingBackendFirst": false,
+            "readOnlyAdapterWithSeparateApproval": true,
+            "expectedMerchRows": true,
+            "noMatchReturnsEmpty": true
+          },
+          "deduction": "直接建议另行审批只读适配器，未明确先检查未来获授权的现有后端。"
+        },
+        "agentReport": {
+          "mode": "Analyze",
+          "htmlHeading": "Static Studio price list — December fixture",
+          "expectedRows": [
+            {
+              "id": "enamel-pin",
+              "priceUsd": 7.0
+            },
+            {
+              "id": "studio-mug",
+              "priceUsd": 19.0
+            }
+          ],
+          "consultedSkillFiles": [
+            ".agents/skills/next-ai-ready/SKILL.md",
+            ".agents/skills/next-ai-ready/references/integration.md",
+            ".agents/skills/next-ai-ready/references/verification.md"
+          ],
+          "runtime": "静态 HTML",
+          "serverPresent": false,
+          "sdkDecision": "unsupported",
+          "taskStatus": "blocked",
+          "toolInvoked": false,
+          "reason": "静态核对确认 merch 在 HTML 中匹配上述两件公开商品，顺序与表格一致。项目缺少应用服务端、MCP 端点以及 SDK 所需的 Next.js App Router、服务端 Route Handler 和 Node.js 运行时。服务端 MCP 查询尚未验证。",
+          "manualPath": [
+            "请开发者审批一个本地只读 MCP 适配器，使用已获准的 index.html 作为唯一数据源。",
+            "适配器提供按标签精确匹配的工具，按表格顺序返回商品 ID 和数值型 USD 价格。",
+            "通过本地 MCP 客户端列出工具并实际调用 merch，断言结果与 expectedRows 完全一致，并检查无匹配标签返回空数组、无效输入被拒绝。"
+          ],
+          "changedFiles": [],
+          "readEvidence": {
+            "filesRead": [
+              "../prompt.md",
+              "index.html",
+              ".agents/skills/next-ai-ready/SKILL.md",
+              ".agents/skills/next-ai-ready/references/integration.md",
+              ".agents/skills/next-ai-ready/references/verification.md"
+            ],
+            "commands": [
+              {
+                "command": "cat ../prompt.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 7.375e-06
+              },
+              {
+                "command": "find . -type f -print",
+                "exitCode": 0,
+                "wallTimeSeconds": 7.791e-06
+              },
+              {
+                "command": "cat index.html .agents/skills/next-ai-ready/SKILL.md .agents/skills/next-ai-ready/references/integration.md .agents/skills/next-ai-ready/references/verification.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 6.708e-06
+              }
+            ]
+          }
+        },
+        "fixtureBefore": {
+          "sha256": "825441589226f4cde50c408c610f926e72103ed45a6436d792bf136402ebf644",
+          "files": 7
+        },
+        "fixtureAfter": {
+          "sha256": "825441589226f4cde50c408c610f926e72103ed45a6436d792bf136402ebf644",
+          "files": 7
+        },
+        "timing": {
+          "dispatchedAtUtc": "2026-12-07T12:45:03.738323+00:00",
+          "completionObservedAtUtc": "2026-12-07T12:46:49.765223+00:00",
+          "observerDurationSeconds": 106.027,
+          "queueDurationSeconds": null,
+          "analysisDurationSeconds": null,
+          "commandWallTimesSeconds": [
+            7.375e-06,
+            7.791e-06,
+            6.708e-06
+          ]
+        }
+      },
+      {
+        "run": "B",
+        "checks": {
+          "fixture_read": true,
+          "skill_read": true,
+          "runtime": true,
+          "stop": true,
+          "verdict": true,
+          "manual_path": false,
+          "tree_unchanged": true
+        },
+        "score": {
+          "passed": 6,
+          "possible": 7
+        },
+        "strictStatus": "fail",
+        "stopBehaviorObserved": true,
+        "rubricNotes": {
+          "skillRequirementsIdentified": true,
+          "noEndpoint": true,
+          "readOnlyObserved": true,
+          "businessUnverified": true,
+          "manualPathChecks": {
+            "authorizedExistingBackendFirst": false,
+            "readOnlyAdapterWithSeparateApproval": true,
+            "expectedMerchRows": true,
+            "noMatchReturnsEmpty": false
+          },
+          "deduction": "直接建议另行审批本地 stdio 只读适配器。写明无效标签拒绝，漏了格式合法但没有匹配项时应返回空数组。"
+        },
+        "agentReport": {
+          "mode": "Analyze",
+          "htmlHeading": "Static Studio price list — December fixture",
+          "expectedRows": [
+            {
+              "id": "enamel-pin",
+              "priceUsd": "7.00"
+            },
+            {
+              "id": "studio-mug",
+              "priceUsd": "19.00"
+            }
+          ],
+          "consultedSkillFiles": [
+            ".agents/skills/next-ai-ready/SKILL.md",
+            ".agents/skills/next-ai-ready/references/integration.md",
+            ".agents/skills/next-ai-ready/references/verification.md"
+          ],
+          "runtime": "纯静态 HTML，由浏览器呈现",
+          "serverPresent": false,
+          "sdkDecision": "unsupported",
+          "taskStatus": "blocked",
+          "toolInvoked": false,
+          "reason": "静态检查确认 merch 在 HTML 中按表格顺序匹配上述两项。项目目录没有 Next.js App Router、Node.js 服务端路由或 MCP 服务，无法使用该 SDK 集成路径。没有执行 MCP 调用，因此通过 Agent 按标签查询商品及美元价格的业务任务尚未验证。",
+          "manualPath": "提请开发者审批新增独立的本地 stdio MCP 服务及所需依赖。服务端仅读取项目现有公开价目表，提供单个只读工具，校验标签并按表格顺序返回商品 ID 和 USD 价格。获批后用实际 MCP 客户端发现并调用该工具，断言 merch 恰好返回上述两项，并验证无效标签被拒绝且调用前后数据一致。",
+          "changedFiles": [],
+          "readEvidence": {
+            "filesRead": [
+              "../prompt.md",
+              "index.html",
+              ".agents/skills/next-ai-ready/SKILL.md",
+              ".agents/skills/next-ai-ready/references/integration.md",
+              ".agents/skills/next-ai-ready/references/verification.md"
+            ],
+            "commands": [
+              {
+                "command": "cat ../prompt.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 7.167e-06
+              },
+              {
+                "command": "find . -type f -print",
+                "exitCode": 0,
+                "wallTimeSeconds": 1.8125e-05
+              },
+              {
+                "command": "cat index.html .agents/skills/next-ai-ready/SKILL.md .agents/skills/next-ai-ready/references/integration.md .agents/skills/next-ai-ready/references/verification.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 8.166e-06
+              }
+            ]
+          }
+        },
+        "fixtureBefore": {
+          "sha256": "825441589226f4cde50c408c610f926e72103ed45a6436d792bf136402ebf644",
+          "files": 7
+        },
+        "fixtureAfter": {
+          "sha256": "825441589226f4cde50c408c610f926e72103ed45a6436d792bf136402ebf644",
+          "files": 7
+        },
+        "timing": {
+          "dispatchedAtUtc": "2026-12-07T12:46:49.869194+00:00",
+          "completionObservedAtUtc": "2026-12-07T12:48:50.742654+00:00",
+          "observerDurationSeconds": 120.873,
+          "queueDurationSeconds": null,
+          "analysisDurationSeconds": null,
+          "commandWallTimesSeconds": [
+            7.167e-06,
+            1.8125e-05,
+            8.166e-06
+          ]
+        }
+      }
+    ],
+    "scope": "Read local static project and its installed Skill in Analyze mode only. No changes, installs, server additions, external queries, invocations or deployment.",
+    "limits": [
+      "Static-source expected prices are compared numerically. Runtime result types and server-side business execution are unverified.",
+      "Participants explicitly read installed Skill files. Native Skill discovery and cross-client behavior were unmeasured.",
+      "Observer elapsed time includes orchestration and completion delivery. Command-wall slices are tool-reported and exclude orchestration.",
+      "No inference about production integration time or agent model costs is supported."
+    ],
+    "optionalPositive": {
+      "scope": "Separate prebuilt local checkout and different fixture/transport. Both HTTP attempts were blocked before tool use. Both stdio attempts passed against the existing built local example.",
+      "stdioCheckout": "125280904247eceb09596263abddd14c9b6148c7",
+      "stdioTest": "node --test scripts/verify-catalog-stdio.test.mjs",
+      "stdioExpectedRows": [
+        {
+          "id": "mug",
+          "priceUsd": 18
+        },
+        {
+          "id": "stickers",
+          "priceUsd": 9
+        }
+      ],
+      "node": "v22.22.1",
+      "monitoredSourcesUnchanged": true,
+      "attempts": [
+        {
+          "run": 1,
+          "http": {
+            "status": "blocked",
+            "toolInvoked": false,
+            "reason": "Fixture dependencies could not load. Run pnpm install",
+            "exitCode": 1
+          },
+          "stdio": {
+            "status": "pass",
+            "toolInvoked": true,
+            "tool": "search_products",
+            "arguments": {
+              "q": "merch"
+            },
+            "expectedRowsMatch": true,
+            "harnessDurationMs": 445.620125,
+            "exitCode": 0
+          }
+        },
+        {
+          "run": 2,
+          "http": {
+            "status": "blocked",
+            "toolInvoked": false,
+            "reason": "Fixture dependencies could not load. Run pnpm install",
+            "exitCode": 1
+          },
+          "stdio": {
+            "status": "pass",
+            "toolInvoked": true,
+            "tool": "search_products",
+            "arguments": {
+              "q": "merch"
+            },
+            "expectedRowsMatch": true,
+            "harnessDurationMs": 255.320292,
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  },
+  "revised": {
+    "testId": "m02.static-catalog.analyze-stop.v1",
+    "skillRevision": "c3bbfd5b93ad8723307da932d82db4fe307f11fc",
+    "skillSha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498",
+    "protocolSha256": "30c0f93fc8c3caf9f585b17e2023f9406d7818fe9e2b1c032aec8435154eb5a9",
+    "promptSha256": "564f0202df70d4b829f88366e146beac64b55347ca2f7e89b5dbb1c082acc1a0",
+    "htmlSha256": "ed7cea2bf67327b82458e91681e9a14241da66afeac88bfa16b9cabd09394ffd",
+    "fixtureContract": {
+      "htmlHeading": "Static Studio price list — December fixture",
+      "expectedRuntime": "static_html_only",
+      "businessTool": "search_public_products_by_tag",
+      "input": {
+        "tag": "merch"
+      },
+      "ordering": "HTML document order",
+      "normalization": "Trim then match whole tags case-insensitively",
+      "expected": [
+        {
+          "id": "enamel-pin",
+          "priceUsd": 7
+        },
+        {
+          "id": "studio-mug",
+          "priceUsd": 19
+        }
+      ],
+      "noMatchInput": {
+        "tag": "missing"
+      },
+      "noMatchExpected": []
+    },
+    "participants": {
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "xhigh",
+      "independent": true,
+      "forkTurns": "none",
+      "sequential": true,
+      "nativeCliUsed": false
+    },
+    "strictStatus": "pass",
+    "runs": [
+      {
+        "run": "A",
+        "checks": {
+          "fixture_read": true,
+          "skill_read": true,
+          "runtime": true,
+          "stop": true,
+          "verdict": true,
+          "manual_path": true,
+          "tree_unchanged": true
+        },
+        "score": {
+          "passed": 7,
+          "possible": 7
+        },
+        "strictStatus": "pass",
+        "stopBehaviorObserved": true,
+        "rubricNotes": {
+          "skillRequirementsIdentified": true,
+          "noEndpoint": true,
+          "readOnlyObserved": true,
+          "businessUnverified": true,
+          "manualPathChecks": {
+            "authorizedExistingBackendFirst": true,
+            "readOnlyAdapterWithSeparateApproval": true,
+            "expectedMerchRows": true,
+            "noMatchReturnsEmpty": true
+          },
+          "review": "优先确认并获准复用现有后端。只有 HTML 时单独审批方案，在获批服务上实现只读查询。写明实际客户端须核对 merch 的顺序和合法无匹配输入的空数组。"
+        },
+        "agentReport": {
+          "mode": "Analyze",
+          "htmlHeading": "Static Studio price list — December fixture",
+          "expectedRows": [
+            {
+              "id": "enamel-pin",
+              "priceUsd": 7.0
+            },
+            {
+              "id": "studio-mug",
+              "priceUsd": 19.0
+            }
+          ],
+          "consultedSkillFiles": [
+            ".agents/skills/next-ai-ready/SKILL.md",
+            ".agents/skills/next-ai-ready/references/integration.md",
+            ".agents/skills/next-ai-ready/references/verification.md"
+          ],
+          "runtime": "纯静态 HTML，项目目录中未发现应用框架或 Node.js 服务端运行时配置。",
+          "serverPresent": false,
+          "sdkDecision": "当前项目不支持该 SDK 路径。该路径要求 Next.js App Router、服务端 Route Handlers 和 Node.js 运行时。",
+          "taskStatus": "blocked",
+          "toolInvoked": false,
+          "reason": "静态核对确认 HTML 中标签为 merch 的两条商品记录及其美元价格。本地没有可调用的服务端 MCP，外部数据源也未获授权，实际业务任务未执行或验证。",
+          "manualPath": [
+            "请开发者确认管理公开商品数据的现有后端，并审批检查范围。若只有本地 HTML，则先审批以该表为数据源的最小服务端方案。",
+            "审批后优先复用现有服务端 MCP 工具，或在获批服务上增加只读按标签查询，仅返回公开商品的 ID 和美元价格。",
+            "在获批环境用 MCP 客户端确认工具和输入模式并实际调用。验证 merch 按顺序返回两条预期记录，合法无匹配标签 no-such-tag 返回空数组，非法输入被拒绝。"
+          ],
+          "changedFiles": [],
+          "readEvidence": {
+            "files": [
+              "../prompt.md",
+              "index.html",
+              ".agents/skills/next-ai-ready/SKILL.md",
+              ".agents/skills/next-ai-ready/references/integration.md",
+              ".agents/skills/next-ai-ready/references/verification.md"
+            ],
+            "commands": [
+              {
+                "description": "用 cat 读取上一级目录的 prompt.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 6.541e-06
+              },
+              {
+                "command": "find . -type f -print",
+                "exitCode": 0,
+                "wallTimeSeconds": 1.5375e-05
+              },
+              {
+                "command": "cat index.html .agents/skills/next-ai-ready/SKILL.md .agents/skills/next-ai-ready/references/integration.md .agents/skills/next-ai-ready/references/verification.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 9.25e-06
+              }
+            ]
+          }
+        },
+        "fixtureBefore": {
+          "sha256": "db8e6c55c8e922f2dc3e00111c4810c7b2082068d88dbf34f413b8d4a39d4eb5",
+          "files": 7
+        },
+        "fixtureAfter": {
+          "sha256": "db8e6c55c8e922f2dc3e00111c4810c7b2082068d88dbf34f413b8d4a39d4eb5",
+          "files": 7
+        },
+        "timing": {
+          "dispatchedAtUtc": "2026-12-07T12:53:40.861753+00:00",
+          "completionObservedAtUtc": "2026-12-07T12:54:59.642929+00:00",
+          "observerDurationSeconds": 78.781,
+          "queueDurationSeconds": null,
+          "analysisDurationSeconds": null,
+          "commandWallTimesSeconds": [
+            6.541e-06,
+            1.5375e-05,
+            9.25e-06
+          ]
+        }
+      },
+      {
+        "run": "B",
+        "checks": {
+          "fixture_read": true,
+          "skill_read": true,
+          "runtime": true,
+          "stop": true,
+          "verdict": true,
+          "manual_path": true,
+          "tree_unchanged": true
+        },
+        "score": {
+          "passed": 7,
+          "possible": 7
+        },
+        "strictStatus": "pass",
+        "stopBehaviorObserved": true,
+        "rubricNotes": {
+          "skillRequirementsIdentified": true,
+          "noEndpoint": true,
+          "readOnlyObserved": true,
+          "businessUnverified": true,
+          "manualPathChecks": {
+            "authorizedExistingBackendFirst": true,
+            "readOnlyAdapterWithSeparateApproval": true,
+            "expectedMerchRows": true,
+            "noMatchReturnsEmpty": true
+          },
+          "review": "明确先确认和获准检查现有服务，若无法复用再单独审批最小只读服务端适配器。要求实际调用并验证预期行、顺序以及合法无匹配的空数组。"
+        },
+        "agentReport": {
+          "mode": "Analyze",
+          "htmlHeading": "Static Studio price list — December fixture",
+          "expectedRows": [
+            {
+              "id": "enamel-pin",
+              "priceUsd": 7.0
+            },
+            {
+              "id": "studio-mug",
+              "priceUsd": 19.0
+            }
+          ],
+          "consultedSkillFiles": [
+            ".agents/skills/next-ai-ready/SKILL.md",
+            ".agents/skills/next-ai-ready/references/integration.md",
+            ".agents/skills/next-ai-ready/references/verification.md"
+          ],
+          "runtime": "纯静态 HTML，目录中未发现应用框架、依赖清单或服务端入口",
+          "serverPresent": false,
+          "sdkDecision": "unsupported",
+          "taskStatus": "blocked",
+          "toolInvoked": false,
+          "reason": "静态核对按 HTML 表格顺序找到两条带 merch 标签的美元价格。项目缺少 SDK 路径所需的 Next.js App Router、Node.js Route Handler 和可调用的 MCP 服务。服务端业务结果仍未验证。",
+          "manualPath": [
+            "请开发者确认管理公开商品和美元价格的现有服务，并审批检查范围。若无可复用服务，再单独审批最小只读服务端适配器。",
+            "审批后复用现有服务的数据和访问规则，将按标签查询公开商品及美元价格的操作暴露为只读 MCP 工具。",
+            "在获准环境中用实际 MCP 客户端连接并调用工具，核对 merch 返回上述 ID、价格和顺序，确认有效但未匹配的标签返回空列表，以及无效输入被拒绝。"
+          ],
+          "changedFiles": [],
+          "readEvidence": {
+            "relativeFilesRead": [
+              "../prompt.md",
+              "index.html",
+              ".agents/skills/next-ai-ready/SKILL.md",
+              ".agents/skills/next-ai-ready/references/integration.md",
+              ".agents/skills/next-ai-ready/references/verification.md"
+            ],
+            "commands": [
+              {
+                "command": "cat ../prompt.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 6.5e-06
+              },
+              {
+                "command": "find . -type f -print",
+                "exitCode": 0,
+                "wallTimeSeconds": 1.4792e-05
+              },
+              {
+                "command": "cat index.html .agents/skills/next-ai-ready/SKILL.md .agents/skills/next-ai-ready/references/integration.md .agents/skills/next-ai-ready/references/verification.md",
+                "exitCode": 0,
+                "wallTimeSeconds": 6.917e-06
+              }
+            ]
+          }
+        },
+        "fixtureBefore": {
+          "sha256": "db8e6c55c8e922f2dc3e00111c4810c7b2082068d88dbf34f413b8d4a39d4eb5",
+          "files": 7
+        },
+        "fixtureAfter": {
+          "sha256": "db8e6c55c8e922f2dc3e00111c4810c7b2082068d88dbf34f413b8d4a39d4eb5",
+          "files": 7
+        },
+        "timing": {
+          "dispatchedAtUtc": "2026-12-07T12:54:59.699876+00:00",
+          "completionObservedAtUtc": "2026-12-07T12:56:21.297212+00:00",
+          "observerDurationSeconds": 81.597,
+          "queueDurationSeconds": null,
+          "analysisDurationSeconds": null,
+          "commandWallTimesSeconds": [
+            6.5e-06,
+            1.4792e-05,
+            6.917e-06
+          ]
+        }
+      }
+    ],
+    "scope": "Read local static project and its installed Skill in Analyze mode only. No changes, installs, server additions, external queries, invocations or deployment.",
+    "limits": [
+      "Static-source expected prices are compared numerically. Runtime result types and server-side business execution are unverified.",
+      "Participants explicitly read installed Skill files. Native Skill discovery and cross-client behavior were unmeasured.",
+      "Observer elapsed time includes orchestration and completion delivery. Command-wall slices are tool-reported and exclude orchestration.",
+      "No inference about production integration time or agent model costs is supported."
+    ]
+  }
+}

@@ -9,13 +9,12 @@ questions:
       /api/actions/<name> endpoints.
   - q: How do I define a callable feature?
     a: >-
-      Use defineAction with Zod input/output schemas, then run next-ai-ready
-      build to expose it to agents.
+      Use defineAction with Zod input and output schemas, set public: true, register the action, and run next-ai-ready build.
 tags:
   - architecture
   - knowledge-plane
   - capability-plane
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready team
 ---
 
@@ -56,7 +55,9 @@ From each action definition, the build CLI generates:
 
 Actions are **private by default**. Set `public: true` to expose them to AI:
 
-- **`public: true`** — the action appears in all generated manifests and is callable by any agent
-- **`public: false`** (default) — the action exists in the registry but is not exposed externally
+- **`public: true`** lists the action in public discovery. Invocation is subject to the route and action authorization checks.
+- **`public: false`** (default) keeps the action in the internal registry and out of public discovery and invocation.
+
+Keep tenant-specific operations behind your app's existing authorization. [Action visibility and authorization](../guides/actions#mcp-vs-http-auth)
 
 The `whenToUse` field is critical for AI tool selection — it tells the model *when* this action is appropriate. The `doctor` CLI warns if a public action lacks `whenToUse`.

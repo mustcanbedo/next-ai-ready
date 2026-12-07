@@ -33,6 +33,22 @@ Next AI Ready Skill 会引导你的编程 Agent 处理一项只读任务。你�
 
 Skill 先分析现有项目，检查已有 API 或 MCP 工具能否完成任务。如果需要新增适配层，先审核拟修改的文件和依赖，再授权实施。在本地测试夹具或已获授权的测试环境中核对业务结果和权限检查。
 
+## 在项目中使用修复简报
+
+打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent)，填写公开页面的网址和一项只读任务。根据报告决定要在本地检查哪些内容。
+
+- **页面可访问性和正文。** 查看 HTTP 状态及重定向，再看 JavaScript 运行前的初始 HTML 是否包含任务需要的正文。robots.txt 阻止检查时，页面状态和正文可能都显示为未知。
+- **内容与能力依据。** 查看 Markdown、llms.txt、OpenAPI、tools.json 或 MCP 的依据来自 HTML 链接、HTTP Link 响应头还是响应元数据。声明本身无法验证目标内容和工具执行结果。遇到 `unknown` 时，再到本地项目核对配置。
+- **业务任务。** 公开报告将 `task.business` 标记为 `not_tested`。在已批准的测试夹具中，用已配置的客户端调用工具，并核对已知结果。
+
+选择**复制 Markdown**，保存为 `repair-brief.md`，或选择**下载 JSON**，取得 `next-ai-ready-repair-brief.json`。JSON 记录 `schemaVersion: "1.0"`、`allowedEffects: ["read"]` 和 `sourceAccess: "local-only"`，网址保留到站点来源。如果验收需要精确的页面或测试环境，在本地会话中另外提供经批准的目标。交给 Agent 前先复核简报，凭据和私有数据继续使用项目现有的测试配置管理。
+
+打开已安装 Skill 的项目，把文件路径交给编程 Agent。使用 Markdown 时，把下方路径换成 `./repair-brief.md`。
+
+> $next-ai-ready 根据 ./next-ai-ready-repair-brief.json 发起 Repair。对照当前项目和已授权的本地测试夹具复核证据。找出已有的只读 API 或工具，并说明怎样验收。如需改动，先提出最小修改方案，等我确认后再编辑。
+
+在 Claude Code 中，使用 `/next-ai-ready` 并附上同样的请求。运行前确认具体查询、预期结果和访问规则。若现有接口已满足要求，将接入结论记为 `no_change_needed`，再单独记录任务的实际运行结果。
+
 ## 运行本地演示
 
 [下载演示商店压缩包](/downloads/next-ai-ready-catalog-demo.tar.gz)。使用 Node.js 20.20.1 或兼容版本，并确保可用 Corepack。压缩包内的工作区固定使用 pnpm 9.12.0。在下载目录打开终端，依次运行以下命令。
@@ -73,12 +89,25 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
 
+### 查看第四阶段的对照结果
+
+对照任务包括演示商店的商品查询，以及查找英文文档中的 MCP 认证配置。首轮使用版本 `d9965e8` 和 120 秒时限，四次运行均超时。随后单独进行的原生 Codex CLI 诊断使用版本 `1252809`，时限为 300 秒，并对测试工具请求开启自动审核，四次运行全部通过。每批对每项任务与交互方式各运行一次。打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 后，选择**查看 GUI 与 MCP 任务对比**，即可查阅两批回执和复现命令。仓库中的回执文件为 `docs/evals/benchmark-pilot.phase-4.json` 和 `docs/evals/benchmark-diagnostic.phase-4.json`。
+
 ## Best of JS 试点
 
-我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[原始需求 #559](https://github.com/bestofjs/bestofjs/issues/559) · [草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
 
 ## 接入自己的网站
 
-- [用 Agent Readiness 检查公开网址](https://triage.nextaiready.com/zh/agent)。
-- [为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
-- [连接 MCP 客户端](/zh/docs/guides/mcp-integration)。
+### 复用已有只读服务
+
+1. 选一项网站已支持的公开查询，例如按标签查商品 ID 和价格。从网页或 API 找到背后的服务端函数。如果已有配置好的 API 或工具能完成任务，先验收这个接口。
+2. 如果 Next.js App Router 应用需要新增工具，用 `defineAction()` 包装同一个服务。限制输入范围，仅返回任务需要的字段。演示商店的 `examples/ecommerce/app/page.jsx` 和 `examples/ecommerce/actions/index.mjs` 都调用 `examples/ecommerce/lib/catalog.mjs` 中的 `searchProducts`。[为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
+3. 在已授权的测试环境中通过所选接口实际调用，核对返回记录、字段值和空结果，并验证非法输入会被拒绝。私有工具不参与公开发现，私有记录继续受现有登录、角色与租户规则保护。服务端从已验证的身份上下文确定用户和租户。涉及受保护的接口时，验证未登录、角色错误和跨租户请求。所选传输无法提供所需身份上下文时，将验收记为 `blocked`。
+
+### 选择需要的接口
+
+- **通过 HTTP 读取公开知识**。用 `GET` 获取可读的页面与发现文件，例如 Markdown 和 `llms.txt`。
+- **HTTP Action**。向配置好的端点发送符合类型约束的 JSON 来调用服务，例如 `POST /api/actions/search_products`。
+- **服务端 MCP**。配置客户端，通过 Streamable HTTP 或本地 stdio 发现并调用工具。服务端 bearer token 控制 MCP 端点访问。受保护的 Action 还需要核实是否收到正确的用户和租户上下文。[连接 MCP 客户端](/zh/docs/guides/mcp-integration)。
+- **浏览器 WebMCP**。由网页向浏览器提供工具的实验性接入。这个可选项超出本工具包的支持范围。[Chrome 的 WebMCP 指南](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp)。

@@ -448,7 +448,7 @@ Yes. ai-ready.config.ts is supported via the bundled jiti runtime dependency; no
 <!-- BEGIN /en/docs/api-reference/define-action -->
 # defineAction
 URL: https://nextaiready.com/en/docs/api-reference/define-action
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # defineAction
 
@@ -480,30 +480,30 @@ const search = defineAction({
 
 ### Parameters
 
-| Field          | Type                                            | Required    | Description                                                       |
-| -------------- | ----------------------------------------------- | ----------- | ----------------------------------------------------------------- |
-| `name`         | `string`                                        | yes         | Unique identifier. Must match `^[a-z][a-z0-9_]*$` (snake\_case).  |
-| `description`  | `string`                                        | yes         | Human-readable description. Shown in OpenAPI and MCP tool lists.  |
-| `whenToUse`    | `string`                                        | recommended | Guidance for AI agents on when to call this action.               |
-| `whenNotToUse` | `string`                                        | no          | Negative guidance — when NOT to call this action.                 |
-| `input`        | `ZodSchema`                                     | yes         | Zod schema for the input. Converted to JSON Schema at build time. |
-| `output`       | `ZodSchema`                                     | no          | Zod schema for the output. Included in OpenAPI spec.              |
-| `tags`         | `string[]`                                      | no          | Categorization tags. Appear in OpenAPI `tags` field.              |
-| `examples`     | `{ input, output? }[]`                          | no          | Example invocations. Used by AI agents for context.               |
-| `public`       | `boolean`                                       | no          | Default `false`. Must be `true` for HTTP/MCP exposure.            |
-| `auth`         | `(req: Request) => boolean \| Promise<boolean>` | no          | Per-action auth gate. Runs before handler.                        |
-| `handler`      | `(input, ctx) => Promise<O> \| O`               | yes         | The action implementation.                                        |
+| Field          | Type                                            | Required    | Description                                                                                                                     |
+| -------------- | ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | `string`                                        | yes         | Unique identifier. Must match `^[a-z][a-z0-9_]*$` (snake\_case).                                                                |
+| `description`  | `string`                                        | yes         | Human-readable description. Shown in OpenAPI and MCP tool lists.                                                                |
+| `whenToUse`    | `string`                                        | recommended | Guidance for AI agents on when to call this action.                                                                             |
+| `whenNotToUse` | `string`                                        | no          | Negative guidance — when NOT to call this action.                                                                               |
+| `input`        | `ZodSchema`                                     | yes         | Zod schema for the input. Converted to JSON Schema at build time.                                                               |
+| `output`       | `ZodSchema`                                     | no          | Describes the output in OpenAPI. The runtime returns the handler's data without filtering or validating it against this schema. |
+| `tags`         | `string[]`                                      | no          | Categorization tags. Appear in OpenAPI `tags` field.                                                                            |
+| `examples`     | `{ input, output? }[]`                          | no          | Example invocations. Used by AI agents for context.                                                                             |
+| `public`       | `boolean`                                       | no          | Default `false`. Must be `true` for HTTP/MCP exposure.                                                                          |
+| `auth`         | `(req: Request) => boolean \| Promise<boolean>` | no          | Per-action auth gate. Runs before the handler with the applicable request context.                                              |
+| `handler`      | `(input, ctx) => Promise<O> \| O`               | yes         | The action implementation.                                                                                                      |
 
 ### ActionContext
 
-The second argument to `handler`:
+The second argument to `handler` describes the invocation. The same request is passed to the action's `auth` hook. Built-in MCP HTTP and stdio both use a synthetic request and cannot forward the original headers, cookies, or per-user identity.
 
-| Field     | Type      | Description                                             |
-| --------- | --------- | ------------------------------------------------------- |
-| `request` | `Request` | Original HTTP request.                                  |
-| `headers` | `Headers` | Request headers.                                        |
-| `cookies` | `object`  | `cookies.get(name)` returns `{ value }` or `undefined`. |
-| `caller`  | `string?` | `"http"` or `"mcp"`.                                    |
+| Field     | Type      | Description                                                                         |
+| --------- | --------- | ----------------------------------------------------------------------------------- |
+| `request` | `Request` | Incoming request on the direct HTTP route, synthetic request on built-in MCP.       |
+| `headers` | `Headers` | Headers from that request.                                                          |
+| `cookies` | `object`  | `cookies.get(name)` returns `{ value }` or `undefined`.                             |
+| `caller`  | `string?` | Optional hint supplied by a custom context. App authorization establishes identity. |
 
 ## `defineActions(actions)`
 
@@ -521,7 +521,7 @@ Calling `defineActions()` has a side effect: it populates the global action regi
 
 ## `invokeAction(name, input, ctx)`
 
-Programmatically invoke an action. Returns a discriminated union:
+Programmatically invoke a public action and run its `auth` hook if present. An action with `public` omitted or set to `false` returns `not_public`. Keep tenant-specific logic in your app's protected server layer. The result is a discriminated union.
 
 ```ts
 const result = await invokeAction("search_products", { query: "shoes" }, ctx)
@@ -552,7 +552,7 @@ A helper to declare type-safe, Zod-validated actions that become OpenAPI operati
 
 ### When should an action be public?
 
-Only when it is safe for unauthenticated agents. Otherwise use auth or keep it private.
+Use public: true for actions whose metadata may be public and whose MCP results are safe for every admitted caller. Keep user- or tenant-specific actions unexposed.
 
 
 <!-- END /en/docs/api-reference/define-action -->
@@ -762,7 +762,7 @@ Yes. Pass { rewrites: false } to mount AI routes manually under app/%5Fai-ready/
 <!-- BEGIN /en/docs/concepts/capability-plane -->
 # Capability Plane
 URL: https://nextaiready.com/en/docs/concepts/capability-plane
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # Capability Plane
 
@@ -801,8 +801,10 @@ From each action definition, the build CLI generates:
 
 Actions are **private by default**. Set `public: true` to expose them to AI:
 
-- **`public: true`** — the action appears in all generated manifests and is callable by any agent
-- **`public: false`** (default) — the action exists in the registry but is not exposed externally
+- **`public: true`** lists the action in public discovery. Invocation is subject to the route and action authorization checks.
+- **`public: false`** (default) keeps the action in the internal registry and out of public discovery and invocation.
+
+Keep tenant-specific operations behind your app's existing authorization. [Action visibility and authorization](../guides/actions#mcp-vs-http-auth)
 
 The `whenToUse` field is critical for AI tool selection — it tells the model *when* this action is appropriate. The `doctor` CLI warns if a public action lacks `whenToUse`.
 
@@ -814,7 +816,7 @@ OpenAPI 3.1, tools.json, ai-plugin.json, MCP tools, and POST /api/actions/<name>
 
 ### How do I define a callable feature?
 
-Use defineAction with Zod input/output schemas, then run next-ai-ready build to expose it to agents.
+Use defineAction with Zod input and output schemas, set public: true, register the action, and run next-ai-ready build.
 
 
 <!-- END /en/docs/concepts/capability-plane -->
@@ -1145,7 +1147,7 @@ By default, ai-ready.config and Knowledge Plane routes under app/%5Fai-ready/. C
 <!-- BEGIN /en/docs/guides/actions -->
 # Actions
 URL: https://nextaiready.com/en/docs/guides/actions
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # Actions
 
@@ -1202,8 +1204,8 @@ actions: "./actions/index.mjs"
 
 Actions are **private by default**. Set `public: true` to expose an action via HTTP and MCP:
 
-- **Private** (`public: false`, default) — callable only from your own server code via `invokeAction()`.
-- **Public** (`public: true`) — appears in `/openapi.json`, `/tools.json`, and `/api/mcp`. Callable via `POST /api/actions/<name>`.
+- **Private** (`public: false` or omitted) keeps the action out of public discovery and invocation. For internal calls, call the underlying server function directly. `invokeAction()` also rejects unpublished actions.
+- **Public** (`public: true`) exposes the action's name and schema via `/openapi.json`, `/tools.json`, and the MCP tool list. A direct `POST /api/actions/<name>` call can still require app authorization.
 
 The build CLI warns if a public action is missing `whenToUse` — this field is critical for AI tool selection.
 
@@ -1222,18 +1224,16 @@ The `input` field accepts any Zod schema. The runtime validates incoming request
 
 ## Auth hooks
 
-Add an `auth` function to gate access per-action:
+Supply an app-owned `auth` function to check the session on a direct HTTP Action request. This example limits a public catalog search to callers with a valid site session.
 
 ```js
 defineAction({
-  name: "delete_user",
+  name: "search_public_catalog",
+  description: "Search the public catalog.",
   public: true,
-  auth: (req) => {
-    const token = req.headers.get("authorization")
-    return token === `Bearer ${process.env.ADMIN_TOKEN}`
-  },
-  input: z.object({ id: z.string() }),
-  handler: async ({ id }) => { /* ... */ },
+  auth: async (req) => Boolean(await verifySiteSession(req)),
+  input: z.object({ query: z.string().min(1) }),
+  handler: async ({ query }) => ({ items: await searchPublicCatalog(query) }),
 })
 ```
 
@@ -1241,10 +1241,14 @@ The `auth` function runs before the handler. Return `false` (or a Promise that r
 
 ### MCP vs HTTP auth
 
-| Surface                    | Production guard                                               |
-| -------------------------- | -------------------------------------------------------------- |
-| `POST /api/actions/<name>` | Per-action `auth` or your Next.js middleware                   |
-| `/api/mcp`                 | `NEXT_AI_READY_MCP_TOKEN` (Bearer), checked by the MCP handler |
+| Surface                    | Production guard                                              |
+| -------------------------- | ------------------------------------------------------------- |
+| `POST /api/actions/<name>` | Per-action `auth` or your Next.js middleware                  |
+| `/api/mcp`                 | Shared `NEXT_AI_READY_MCP_TOKEN` (Bearer) for endpoint access |
+
+Both built-in MCP transports give action hooks and handlers a synthetic `Request` without the original headers or cookies. The MCP bearer provides no per-user identity. Use the built-in tools for public or shared read-only data that every admitted caller may see.
+
+Keep user- or tenant-specific actions unexposed by omitting `public` or setting it to `false`. Keep that logic behind your application's existing authenticated server routes or services. Resolve the tenant from a verified server-side session, and enforce membership and record access there.
 
 See the [action-auth recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/action-auth) for API keys and session patterns. Rate limiting: [upstash-ratelimit recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/upstash-ratelimit).
 
@@ -1252,12 +1256,12 @@ See the [action-auth recipe](https://github.com/mustcanbedo/next-ai-ready/tree/m
 
 The second argument to `handler` is an `ActionContext` object:
 
-| Field     | Type      | Description                                             |
-| --------- | --------- | ------------------------------------------------------- |
-| `request` | `Request` | The original HTTP request.                              |
-| `headers` | `Headers` | Request headers.                                        |
-| `cookies` | object    | `cookies.get(name)` returns `{ value }` or `undefined`. |
-| `caller`  | `string?` | Identifier for the caller (e.g. `"mcp"`, `"http"`).     |
+| Field     | Type      | Description                                                                                     |
+| --------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `request` | `Request` | Incoming request on the direct HTTP route, synthetic request on built-in MCP.                   |
+| `headers` | `Headers` | Headers from that request.                                                                      |
+| `cookies` | `object`  | `cookies.get(name)` returns `{ value }` or `undefined`.                                         |
+| `caller`  | `string?` | Optional caller hint supplied by a custom context. Use app authorization to establish identity. |
 
 ## What gets generated
 
@@ -1272,7 +1276,7 @@ For each public action, the build produces:
 
 ### How do I expose an action to AI agents?
 
-Define it with defineAction, mark public or add auth, register in actions/index, and run build.
+Set public: true in defineAction, register the action, and run build. An auth hook controls invocation without changing visibility.
 
 ### What is whenToUse for?
 
@@ -1308,6 +1312,22 @@ Both downloads use source revision `e80dad4`. [SHA-256 checksums](/downloads/SHA
 > Analyze my public product catalog in this project. Support needs to look up product IDs and prices by tag. Find the existing query and permission checks, then propose a way to verify the task with an expected result.
 
 The Skill starts with analysis. It checks whether an existing API or MCP tool already serves the task. If the project needs an adapter, review the proposed files and dependencies before authorizing the change. Use a local fixture or an authorized test environment and verify the business result and permission checks.
+
+## Use a Repair Brief in your project
+
+Open [Agent Readiness](https://triage.nextaiready.com/agent), enter a public page URL, and describe one read-only task. Use the report to decide what to inspect locally.
+
+- **Page availability and text.** Check the HTTP status and redirects, then see whether the initial HTML contains the text your task needs before JavaScript runs. A robots.txt block can leave the page status and text unknown.
+- **Capability and content evidence.** For Markdown, llms.txt, OpenAPI, tools.json or MCP, the report identifies whether the evidence came from an HTML link, an HTTP Link header or the response metadata. A declaration alone cannot confirm the destination’s contents or a working tool. Use your local project to investigate an unknown result.
+- **Business task.** The public report records `task.business` as `not_tested`. Verify the task through a configured client against a known result and an approved fixture.
+
+Choose **Copy Markdown** and save the brief as `repair-brief.md`, or choose **Download JSON** to get `next-ai-ready-repair-brief.json`. The JSON has `schemaVersion: "1.0"`, `allowedEffects: ["read"]`, and `sourceAccess: "local-only"`. It records the site origin. If the exact page or test environment matters, provide the permitted target separately in your local session. Review the brief before passing it on and keep credentials and private data in the project's existing test setup.
+
+Open the project with the Skill installed and give your agent the file path. For Markdown, substitute `./repair-brief.md` in the same request.
+
+> $next-ai-ready Repair from ./next-ai-ready-repair-brief.json. Check the findings against this checkout and the approved local fixture. Identify an existing read-only API or tool and tell me what you would verify. Propose the smallest change if needed and wait for my approval before editing.
+
+In Claude Code, invoke `/next-ai-ready` with the same request. Agree on the exact query, expected result, and access rules before running the test. If the existing interface already meets them, the integration decision is `no_change_needed`. Record the result of the actual task run separately.
 
 ## Run the local demo
 
@@ -1349,15 +1369,28 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
 
+### Review the Phase 4 comparison
+
+The comparison used the Demo Shop search and a lookup in the English MCP authentication guide. The 120-second pilot at revision `d9965e8` timed out on all four runs. A separate native Codex CLI diagnostic at `1252809` used a 300-second cap and automatic review for fixture tool requests. All four diagnostic runs passed. Each cohort contains one run per task and interface. In [Agent Readiness](https://triage.nextaiready.com/agent), choose **Compare GUI and MCP on the same tasks** for the two sets of receipts and exact reproduction commands. The repository copies are `docs/evals/benchmark-pilot.phase-4.json` and `docs/evals/benchmark-diagnostic.phase-4.json`.
+
 ## Best of JS pilot
 
-We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Draft PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Original request #559](https://github.com/bestofjs/bestofjs/issues/559) · [Draft PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
 
 ## Connect your own site
 
-- [Check a public URL with Agent Readiness](https://triage.nextaiready.com/agent).
-- [Add a typed action to a Next.js app](/en/docs/guides/actions).
-- [Connect an MCP client](/en/docs/guides/mcp-integration).
+### Build on an existing read-only service
+
+1. Pick a public query your site already supports, such as finding product IDs and prices by tag. Trace it from the page or API to the server-side service. If a configured API or tool already serves the task, verify that interface first.
+2. If the task needs a tool in a Next.js App Router app, wrap the same service with `defineAction()`. Keep the input bounded and return only the fields the task needs. In Demo Shop, `examples/ecommerce/app/page.jsx` and `examples/ecommerce/actions/index.mjs` both call `searchProducts` in `examples/ecommerce/lib/catalog.mjs`. [Add a typed action to a Next.js app](/en/docs/guides/actions).
+3. Invoke the chosen interface in an approved test environment. Assert the exact records and values, an empty result, and rejection of invalid input. Keep private tools out of public discovery and preserve the existing authentication, role, and tenant checks on private records. Derive identity and tenant from verified server context. For protected paths, test unauthenticated, wrong-role, and wrong-tenant callers where applicable. Mark verification `blocked` if the chosen transport cannot supply the required caller context.
+
+### Choose the interface you need
+
+- **Public knowledge over HTTP** provides readable pages and discovery files such as Markdown and `llms.txt` through `GET`.
+- **An HTTP Action** accepts typed JSON input and runs a service call at a configured endpoint such as `POST /api/actions/search_products`.
+- **Server MCP** lets a configured client discover and call tools through Streamable HTTP or local stdio. A server bearer token controls access to the MCP endpoint. Verify that any protected action also receives the authenticated user and tenant context it needs. [Connect an MCP client](/en/docs/guides/mcp-integration).
+- **Browser WebMCP** is an experimental way for a webpage to expose tools to a browser. It is optional and outside this kit’s supported scope. [Chrome’s WebMCP guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp).
 
 <!-- END /en/docs/guides/agent-task -->
 
@@ -1725,13 +1758,11 @@ No. Exclude paths with dots, /api, and _ai-ready from locale middleware so crawl
 <!-- BEGIN /en/docs/guides/mcp-integration -->
 # How to add an MCP server to Next.js App Router
 URL: https://nextaiready.com/en/docs/guides/mcp-integration
-Updated: 2026-08-24
+Updated: 2026-12-07
 
 # How to add an MCP server to Next.js App Router
 
-The shortest path is to initialize `next-ai-ready`, install the optional MCP peers, and deploy the
-generated `/api/mcp` route. Local clients can use stdio; hosted clients use authenticated Streamable
-HTTP. Both transports expose the same explicitly public actions and build-time documentation graph.
+The generated route lives under `/api/mcp/[transport]`. Streamable HTTP clients connect to `/api/mcp/mcp`. The source demo also supports local stdio.
 
 ```bash
 pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
@@ -1740,7 +1771,7 @@ pnpm exec next-ai-ready build
 ```
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
-your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
+your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## What MCP gives you
 
@@ -1751,36 +1782,20 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
 
 ## HTTP endpoint (production)
 
-After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
+After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
 
-Connect any MCP-compatible client to `https://your-site.com/api/mcp`.
+Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
 
 ## Stdio (local clients)
 
-For desktop clients like Claude Desktop, run the stdio server:
+The published npm package `next-ai-ready@0.1.0-alpha.22` exited before the official MCP client could initialize stdio. For a local run, follow the [Agent task guide](/en/docs/guides/agent-task) to download and build the pinned catalog demo. From the unpacked workspace root, run:
 
 ```bash
-npx next-ai-ready mcp
+cd examples/ecommerce
+node ../../packages/meta/dist/cli.js mcp --no-resources
 ```
 
-This starts an MCP server over stdin/stdout. Add it to your Claude Desktop config:
-
-```json
-{
-  "mcpServers": {
-    "my-site": {
-      "command": "npx",
-      "args": ["next-ai-ready", "mcp"]
-    }
-  }
-}
-```
-
-Use `--no-resources` to skip graph-backed page resources and discovery tools (faster startup):
-
-```bash
-npx next-ai-ready mcp --no-resources
-```
+Set the client's working directory to that `examples/ecommerce` directory and use the same executable and arguments. The guide includes a complete Codex invocation. The demo registers the catalog action without graph-backed resources.
 
 ## How it works
 
@@ -1790,7 +1805,7 @@ The MCP package (`@next-ai-ready/mcp`) is a thin adapter:
 2. Each public action becomes an MCP tool with its name, description, and input schema.
 3. Each page in the SemanticGraph becomes an MCP resource with `airead://page/<route>` URI.
 4. Supplying the graph also registers `list_pages`, `get_page`, and `search_pages` automatically.
-5. Action tool invocations go through `invokeAction()` — same validation, auth, and error handling as the HTTP endpoint.
+5. Action tool invocations reuse `invokeAction()` for input validation and authorization. Built-in MCP supplies a synthetic request to that function.
 
 ## Page discovery tools
 
@@ -1822,20 +1837,20 @@ These are declared as optional in `@next-ai-ready/next`. If they are not install
 
 - Only `public: true` actions are exposed as MCP tools.
 - The `auth` hook on each action runs before the handler.
-- **Token auth (production):** When `NODE_ENV === "production"`, the HTTP endpoint requires a `NEXT_AI_READY_MCP_TOKEN` environment variable. Clients must send `Authorization: Bearer <token>`. Requests without a valid token receive a 401. In development, all requests are allowed.
-- The stdio server runs locally and does not require token auth.
-- **Stdio + auth-gated actions:** MCP stdio uses a synthetic `Request` without browser cookies or session headers. Actions with `auth: (ctx) => ...` that expect real HTTP context may return 401 over stdio — use HTTP MCP or mark demo actions `public: true` for local testing (C-70).
+- **Token auth (production):** When `NODE_ENV === "production"`, set `NEXT_AI_READY_MCP_TOKEN` and send `Authorization: Bearer <token>`. The default HTTP gate returns 503 when the server token is unset and 401 when the caller provides no valid token. The default gate skips the token check in development. The local stdio server has no endpoint token.
+- **Action identity:** Both built-in transports use a synthetic `Request` without the original headers or cookies when invoking actions. The shared HTTP bearer admits a caller to the MCP endpoint and provides no user or tenant identity. Session-based action hooks cannot use the original session on either transport.
+- **Data scope:** Expose only public or shared read-only data that every admitted caller may see, and keep graph content within the same scope. Leave user- or tenant-specific actions unpublished and keep authorization in your app's existing server routes or services. [Action visibility and authorization](./actions#mcp-vs-http-auth)
 - You can disable auth entirely by passing `auth: false` to `createAiReadyMcpHandler()`, but this is not recommended in production.
 
 ## FAQ
 
 ### How do MCP clients connect to my site?
 
-HTTP transport at /api/mcp when running Next.js, or stdio via npx next-ai-ready mcp for Claude Desktop and Cursor.
+Connect a Streamable HTTP client to /api/mcp/mcp. To try local stdio, use the pinned catalog demo described in the Agent task guide.
 
 ### How do I secure MCP in production?
 
-Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests.
+Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This allows access to the MCP endpoint and provides no per-user identity.
 
 ### Can an MCP server search my Next.js documentation?
 
@@ -3812,7 +3827,7 @@ robots: {
 <!-- BEGIN /zh/docs/api-reference/define-action -->
 # defineAction
 URL: https://nextaiready.com/zh/docs/api-reference/define-action
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # defineAction
 
@@ -3844,30 +3859,30 @@ const search = defineAction({
 
 ### 参数
 
-| 字段             | 类型                                              | 必填 | 说明                                           |
-| -------------- | ----------------------------------------------- | -- | -------------------------------------------- |
-| `name`         | `string`                                        | 是  | 唯一标识符。必须匹配 `^[a-z][a-z0-9_]*$`（snake\_case）。 |
-| `description`  | `string`                                        | 是  | 人类可读的描述。显示在 OpenAPI 和 MCP 工具列表中。             |
-| `whenToUse`    | `string`                                        | 推荐 | 指导 AI agent 何时调用此 action。                    |
-| `whenNotToUse` | `string`                                        | 否  | 反面指导——何时不应调用此 action。                        |
-| `input`        | `ZodSchema`                                     | 是  | 输入的 Zod schema。构建时转换为 JSON Schema。           |
-| `output`       | `ZodSchema`                                     | 否  | 输出的 Zod schema。包含在 OpenAPI 规范中。              |
-| `tags`         | `string[]`                                      | 否  | 分类标签。出现在 OpenAPI `tags` 字段中。                 |
-| `examples`     | `{ input, output? }[]`                          | 否  | 示例调用。供 AI agent 参考。                          |
-| `public`       | `boolean`                                       | 否  | 默认 `false`。必须为 `true` 才能通过 HTTP/MCP 暴露。      |
-| `auth`         | `(req: Request) => boolean \| Promise<boolean>` | 否  | 每个 action 的认证门控。在 handler 之前运行。              |
-| `handler`      | `(input, ctx) => Promise<O> \| O`               | 是  | Action 的实现。                                  |
+| 字段             | 类型                                              | 必填 | 说明                                                    |
+| -------------- | ----------------------------------------------- | -- | ----------------------------------------------------- |
+| `name`         | `string`                                        | 是  | 唯一标识符。必须匹配 `^[a-z][a-z0-9_]*$`（snake\_case）。          |
+| `description`  | `string`                                        | 是  | 人类可读的描述。显示在 OpenAPI 和 MCP 工具列表中。                      |
+| `whenToUse`    | `string`                                        | 推荐 | 指导 AI agent 何时调用此 action。                             |
+| `whenNotToUse` | `string`                                        | 否  | 反面指导——何时不应调用此 action。                                 |
+| `input`        | `ZodSchema`                                     | 是  | 输入的 Zod schema。构建时转换为 JSON Schema。                    |
+| `output`       | `ZodSchema`                                     | 否  | 描述 OpenAPI 中的输出。运行时直接返回 handler 数据，不会按此 schema 过滤或校验。 |
+| `tags`         | `string[]`                                      | 否  | 分类标签。出现在 OpenAPI `tags` 字段中。                          |
+| `examples`     | `{ input, output? }[]`                          | 否  | 示例调用。供 AI agent 参考。                                   |
+| `public`       | `boolean`                                       | 否  | 默认 `false`。必须为 `true` 才能通过 HTTP/MCP 暴露。               |
+| `auth`         | `(req: Request) => boolean \| Promise<boolean>` | 否  | 每个 Action 的鉴权钩子。在 handler 之前运行，接收该次调用的请求上下文。          |
+| `handler`      | `(input, ctx) => Promise<O> \| O`               | 是  | Action 的实现。                                           |
 
 ### ActionContext
 
-`handler` 的第二个参数：
+`handler` 的第二个参数描述本次调用。该请求也会传给 Action 的 `auth` 钩子。内置 MCP 的 HTTP 和 stdio 都使用合成请求，无法转发原始请求头、Cookie 或用户身份。
 
 | 字段        | 类型        | 说明                                                |
 | --------- | --------- | ------------------------------------------------- |
-| `request` | `Request` | 原始 HTTP 请求。                                       |
-| `headers` | `Headers` | 请求头。                                              |
+| `request` | `Request` | 直接调用 HTTP Action 时是原始请求，内置 MCP 使用合成请求。            |
+| `headers` | `Headers` | 该请求的请求头。                                          |
 | `cookies` | `object`  | `cookies.get(name)` 返回 `{ value }` 或 `undefined`。 |
-| `caller`  | `string?` | `"http"` 或 `"mcp"`。                               |
+| `caller`  | `string?` | 由自定义上下文提供的可选提示。用户身份由应用鉴权确定。                       |
 
 ## `defineActions(actions)`
 
@@ -3885,7 +3900,7 @@ export default defineActions([search, getOrder])
 
 ## `invokeAction(name, input, ctx)`
 
-编程式调用 action。返回判别联合类型：
+从代码调用公开 Action，有 `auth` 时仍会运行该钩子。省略 `public` 或设置为 `false` 时返回 `not_public`。依赖租户权限的逻辑应保留在应用受保护的服务端。结果为判别联合类型。
 
 ```ts
 const result = await invokeAction("search_products", { query: "shoes" }, ctx)
@@ -3916,7 +3931,7 @@ if (result.ok) {
 
 ### 何时应设为 public action？
 
-仅当对未认证 Agent 也安全时。否则使用 auth 或保持私有。
+只有 Action 的元数据可以公开、MCP 结果可供所有获准调用者读取时，才设置 public: true。依赖用户或租户权限的 Action 应保持未公开。
 
 
 <!-- END /zh/docs/api-reference/define-action -->
@@ -4126,7 +4141,7 @@ export default withAiReady({ rewrites: false })({
 <!-- BEGIN /zh/docs/concepts/capability-plane -->
 # 能力平面
 URL: https://nextaiready.com/zh/docs/concepts/capability-plane
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # 能力平面
 
@@ -4167,8 +4182,10 @@ defineAction({
 
 Action **默认私有**。设置 `public: true` 将其暴露给 AI：
 
-- **`public: true`** — Action 出现在所有生成的清单中，任何 Agent 可调用
-- **`public: false`**（默认） — Action 存在于注册表中但不对外暴露
+- **`public: true`** 会将 Action 列入公开清单，能否调用由路由和 Action 的鉴权决定。
+- **`public: false`**（默认）将 Action 保留在内部注册表中，排除在公开清单与调用入口之外。
+
+依赖租户权限的操作继续使用应用现有的鉴权。[Action 可见性与鉴权](../guides/actions#mcp-与-http-鉴权)
 
 `whenToUse` 字段对 AI 工具选择至关重要 —— 它告诉模型*何时*该 Action 是合适的。`doctor` CLI 会在公开 Action 缺少 `whenToUse` 时发出警告。
 
@@ -4180,7 +4197,7 @@ OpenAPI 3.1、tools.json、ai-plugin.json、MCP 工具，以及 POST /api/action
 
 ### 如何定义可被调用的功能？
 
-用 defineAction 声明 Zod schema，再运行 next-ai-ready build 暴露给 Agent。
+用 defineAction 声明输入和输出的 Zod schema，设置 public: true，注册 Action 后运行 next-ai-ready build。
 
 
 <!-- END /zh/docs/concepts/capability-plane -->
@@ -4502,7 +4519,7 @@ next-ai-ready build 写入 .next-ai-ready/graph.json，运行时由 handler 与 
 <!-- BEGIN /zh/docs/guides/actions -->
 # Actions
 URL: https://nextaiready.com/zh/docs/guides/actions
-Updated: 2026-06-02
+Updated: 2026-12-07
 
 # Actions
 
@@ -4559,8 +4576,8 @@ actions: "./actions/index.mjs"
 
 action **默认私有**。设置 `public: true` 以通过 HTTP 和 MCP 暴露：
 
-- **私有**（`public: false`，默认）— 仅可通过 `invokeAction()` 从服务端代码调用。
-- **公开**（`public: true`）— 出现在 `/openapi.json`、`/tools.json` 和 `/api/mcp` 中。可通过 `POST /api/actions/<name>` 调用。
+- **私有**（`public: false` 或省略）不会进入公开清单，也不能经公开入口调用。内部代码应直接调用底层服务端函数。`invokeAction()` 同样会拒绝未公开的 Action。
+- **公开**（`public: true`）会在 `/openapi.json`、`/tools.json` 和 MCP 工具清单中公开名称与 schema。应用仍可要求直接发往 `POST /api/actions/<name>` 的请求通过鉴权。
 
 构建 CLI 会在公开 action 缺少 `whenToUse` 时发出警告——此字段对 AI 工具选择至关重要。
 
@@ -4579,18 +4596,16 @@ action **默认私有**。设置 `public: true` 以通过 HTTP 和 MCP 暴露：
 
 ## Auth hook
 
-添加 `auth` 函数来控制每个 action 的访问：
+在应用提供的 `auth` 函数中校验直接发往 HTTP Action 的会话。下面的示例只允许会话有效的调用者搜索公开目录。
 
 ```js
 defineAction({
-  name: "delete_user",
+  name: "search_public_catalog",
+  description: "搜索公开商品目录。",
   public: true,
-  auth: (req) => {
-    const token = req.headers.get("authorization")
-    return token === `Bearer ${process.env.ADMIN_TOKEN}`
-  },
-  input: z.object({ id: z.string() }),
-  handler: async ({ id }) => { /* ... */ },
+  auth: async (req) => Boolean(await verifySiteSession(req)),
+  input: z.object({ query: z.string().min(1) }),
+  handler: async ({ query }) => ({ items: await searchPublicCatalog(query) }),
 })
 ```
 
@@ -4598,10 +4613,14 @@ defineAction({
 
 ### MCP 与 HTTP 鉴权
 
-| 入口                         | 生产环境建议                                  |
-| -------------------------- | --------------------------------------- |
-| `POST /api/actions/<name>` | 每个 action 的 `auth` 或 Next.js middleware |
-| `/api/mcp`                 | 环境变量 `NEXT_AI_READY_MCP_TOKEN`（Bearer）  |
+| 入口                         | 生产环境建议                                        |
+| -------------------------- | --------------------------------------------- |
+| `POST /api/actions/<name>` | 每个 action 的 `auth` 或 Next.js middleware       |
+| `/api/mcp`                 | 使用共享的 `NEXT_AI_READY_MCP_TOKEN`（Bearer）控制端点访问 |
+
+内置 MCP 的 HTTP 和 stdio 传输都会向 Action 钩子和 handler 提供合成的 `Request`，其中没有原始请求头或 Cookie。MCP Bearer 令牌不提供用户身份。内置工具适用于公开数据，或可供所有获准调用者读取的共享数据。
+
+依赖用户或租户权限的 Action 应省略 `public` 或设置为 `false`。将逻辑保留在应用现有的受保护路由或服务中，由服务端从已验证的会话确定租户，并检查成员身份与记录访问权限。
 
 示例见仓库 [action-auth recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/action-auth)；限流见 [upstash-ratelimit](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/upstash-ratelimit)。
 
@@ -4611,10 +4630,10 @@ defineAction({
 
 | 字段        | 类型        | 说明                                                |
 | --------- | --------- | ------------------------------------------------- |
-| `request` | `Request` | 原始 HTTP 请求。                                       |
-| `headers` | `Headers` | 请求头。                                              |
+| `request` | `Request` | 直接调用 HTTP Action 时是原始请求，内置 MCP 使用合成请求。            |
+| `headers` | `Headers` | 该请求的请求头。                                          |
 | `cookies` | `object`  | `cookies.get(name)` 返回 `{ value }` 或 `undefined`。 |
-| `caller`  | `string?` | 调用者标识（如 `"mcp"`、`"http"`）。                        |
+| `caller`  | `string?` | 由自定义上下文提供的可选提示。用户身份由应用鉴权确定。                       |
 
 ## 生成的产物
 
@@ -4629,7 +4648,7 @@ defineAction({
 
 ### 如何把 action 暴露给 AI Agent？
 
-用 defineAction 定义，设置 public 或 auth，在 actions/index 注册，然后 build。
+在 defineAction 中设置 public: true，注册后运行 build。auth 钩子控制调用权限，公开状态由 public 决定。
 
 ### whenToUse 有什么用？
 
@@ -4665,6 +4684,22 @@ Next AI Ready Skill 会引导你的编程 Agent 处理一项只读任务。你�
 > 分析这个项目里的公开商品目录。客服需要按标签查询商品 ID 和价格。找出已有查询和权限检查，再提出验收办法，写明预期结果。
 
 Skill 先分析现有项目，检查已有 API 或 MCP 工具能否完成任务。如果需要新增适配层，先审核拟修改的文件和依赖，再授权实施。在本地测试夹具或已获授权的测试环境中核对业务结果和权限检查。
+
+## 在项目中使用修复简报
+
+打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent)，填写公开页面的网址和一项只读任务。根据报告决定要在本地检查哪些内容。
+
+- **页面可访问性和正文。** 查看 HTTP 状态及重定向，再看 JavaScript 运行前的初始 HTML 是否包含任务需要的正文。robots.txt 阻止检查时，页面状态和正文可能都显示为未知。
+- **内容与能力依据。** 查看 Markdown、llms.txt、OpenAPI、tools.json 或 MCP 的依据来自 HTML 链接、HTTP Link 响应头还是响应元数据。声明本身无法验证目标内容和工具执行结果。遇到 `unknown` 时，再到本地项目核对配置。
+- **业务任务。** 公开报告将 `task.business` 标记为 `not_tested`。在已批准的测试夹具中，用已配置的客户端调用工具，并核对已知结果。
+
+选择**复制 Markdown**，保存为 `repair-brief.md`，或选择**下载 JSON**，取得 `next-ai-ready-repair-brief.json`。JSON 记录 `schemaVersion: "1.0"`、`allowedEffects: ["read"]` 和 `sourceAccess: "local-only"`，网址保留到站点来源。如果验收需要精确的页面或测试环境，在本地会话中另外提供经批准的目标。交给 Agent 前先复核简报，凭据和私有数据继续使用项目现有的测试配置管理。
+
+打开已安装 Skill 的项目，把文件路径交给编程 Agent。使用 Markdown 时，把下方路径换成 `./repair-brief.md`。
+
+> $next-ai-ready 根据 ./next-ai-ready-repair-brief.json 发起 Repair。对照当前项目和已授权的本地测试夹具复核证据。找出已有的只读 API 或工具，并说明怎样验收。如需改动，先提出最小修改方案，等我确认后再编辑。
+
+在 Claude Code 中，使用 `/next-ai-ready` 并附上同样的请求。运行前确认具体查询、预期结果和访问规则。若现有接口已满足要求，将接入结论记为 `no_change_needed`，再单独记录任务的实际运行结果。
 
 ## 运行本地演示
 
@@ -4706,15 +4741,28 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
 
+### 查看第四阶段的对照结果
+
+对照任务包括演示商店的商品查询，以及查找英文文档中的 MCP 认证配置。首轮使用版本 `d9965e8` 和 120 秒时限，四次运行均超时。随后单独进行的原生 Codex CLI 诊断使用版本 `1252809`，时限为 300 秒，并对测试工具请求开启自动审核，四次运行全部通过。每批对每项任务与交互方式各运行一次。打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 后，选择**查看 GUI 与 MCP 任务对比**，即可查阅两批回执和复现命令。仓库中的回执文件为 `docs/evals/benchmark-pilot.phase-4.json` 和 `docs/evals/benchmark-diagnostic.phase-4.json`。
+
 ## Best of JS 试点
 
-我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[原始需求 #559](https://github.com/bestofjs/bestofjs/issues/559) · [草稿 PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
 
 ## 接入自己的网站
 
-- [用 Agent Readiness 检查公开网址](https://triage.nextaiready.com/zh/agent)。
-- [为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
-- [连接 MCP 客户端](/zh/docs/guides/mcp-integration)。
+### 复用已有只读服务
+
+1. 选一项网站已支持的公开查询，例如按标签查商品 ID 和价格。从网页或 API 找到背后的服务端函数。如果已有配置好的 API 或工具能完成任务，先验收这个接口。
+2. 如果 Next.js App Router 应用需要新增工具，用 `defineAction()` 包装同一个服务。限制输入范围，仅返回任务需要的字段。演示商店的 `examples/ecommerce/app/page.jsx` 和 `examples/ecommerce/actions/index.mjs` 都调用 `examples/ecommerce/lib/catalog.mjs` 中的 `searchProducts`。[为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
+3. 在已授权的测试环境中通过所选接口实际调用，核对返回记录、字段值和空结果，并验证非法输入会被拒绝。私有工具不参与公开发现，私有记录继续受现有登录、角色与租户规则保护。服务端从已验证的身份上下文确定用户和租户。涉及受保护的接口时，验证未登录、角色错误和跨租户请求。所选传输无法提供所需身份上下文时，将验收记为 `blocked`。
+
+### 选择需要的接口
+
+- **通过 HTTP 读取公开知识**。用 `GET` 获取可读的页面与发现文件，例如 Markdown 和 `llms.txt`。
+- **HTTP Action**。向配置好的端点发送符合类型约束的 JSON 来调用服务，例如 `POST /api/actions/search_products`。
+- **服务端 MCP**。配置客户端，通过 Streamable HTTP 或本地 stdio 发现并调用工具。服务端 bearer token 控制 MCP 端点访问。受保护的 Action 还需要核实是否收到正确的用户和租户上下文。[连接 MCP 客户端](/zh/docs/guides/mcp-integration)。
+- **浏览器 WebMCP**。由网页向浏览器提供工具的实验性接入。这个可选项超出本工具包的支持范围。[Chrome 的 WebMCP 指南](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp)。
 
 <!-- END /zh/docs/guides/agent-task -->
 
@@ -5073,13 +5121,11 @@ export const config = {
 <!-- BEGIN /zh/docs/guides/mcp-integration -->
 # 如何为 Next.js App Router 添加 MCP Server
 URL: https://nextaiready.com/zh/docs/guides/mcp-integration
-Updated: 2026-08-24
+Updated: 2026-12-07
 
 # 如何为 Next.js App Router 添加 MCP Server
 
-最短路径是初始化 `next-ai-ready`、安装可选 MCP peer 依赖，并部署生成的 `/api/mcp`
-路由。本地客户端使用 stdio，托管客户端使用经过鉴权的 Streamable HTTP；两种传输方式
-暴露同一组显式公开的 Action 与构建期文档图谱。
+生成的路由位于 `/api/mcp/[transport]`。使用 Streamable HTTP 的客户端连接 `/api/mcp/mcp`，固定源码演示也支持本地 stdio。
 
 ```bash
 pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
@@ -5088,7 +5134,7 @@ pnpm exec next-ai-ready build
 ```
 
 模型上下文协议（MCP）让 Claude Desktop 和 Cursor 等 AI 客户端将你的 Action 作为工具发现和
-调用。`next-ai-ready` 在 `/api/mcp` 提供 MCP Server。
+调用。`next-ai-ready` 在 `/api/mcp/mcp` 提供 MCP Server。
 
 ## MCP 能做什么
 
@@ -5099,36 +5145,20 @@ pnpm exec next-ai-ready build
 
 ## HTTP 端点（生产环境）
 
-运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
+运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
 
-将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp`。
+将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp/mcp`。
 
 ## Stdio（本地客户端）
 
-对于 Claude Desktop 等桌面客户端，运行 stdio 服务器：
+公开 npm 包 `next-ai-ready@0.1.0-alpha.22` 会在官方 MCP 客户端完成 stdio 握手前退出。要复现本地调用，请按[Agent 任务指南](/zh/docs/guides/agent-task)下载并构建固定版本的商品演示。从解压后的工作区根目录运行以下命令。
 
 ```bash
-npx next-ai-ready mcp
+cd examples/ecommerce
+node ../../packages/meta/dist/cli.js mcp --no-resources
 ```
 
-这会启动通过 stdin/stdout 的 MCP 服务器。添加到 Claude Desktop 配置：
-
-```json
-{
-  "mcpServers": {
-    "my-site": {
-      "command": "npx",
-      "args": ["next-ai-ready", "mcp"]
-    }
-  }
-}
-```
-
-使用 `--no-resources` 跳过基于 graph 的页面资源和发现工具（启动更快）：
-
-```bash
-npx next-ai-ready mcp --no-resources
-```
+在客户端中将工作目录设为这个 `examples/ecommerce` 目录，使用相同的可执行文件和参数。指南提供了可直接使用的 Codex 配置。该演示只注册商品 Action。
 
 ## 工作原理
 
@@ -5138,7 +5168,7 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 2. 每个公开 action 成为一个 MCP 工具，包含名称、描述和输入 schema。
 3. SemanticGraph 中的每个页面成为 MCP 资源，URI 为 `airead://page/<route>`。
 4. 传入 graph 时还会自动注册 `list_pages`、`get_page` 和 `search_pages`。
-5. action 工具调用通过 `invokeAction()` —— 与 HTTP 端点相同的验证、认证和错误处理。
+5. Action 工具调用复用 `invokeAction()` 的输入校验和鉴权。内置 MCP 向该函数提供合成请求。
 
 ## 页面发现工具
 
@@ -5170,20 +5200,20 @@ pnpm add @modelcontextprotocol/sdk mcp-handler
 
 - 仅 `public: true` 的 action 作为 MCP 工具暴露。
 - 每个 action 的 `auth` hook 在 handler 之前运行。
-- **Token 认证（生产环境）：** 当 `NODE_ENV === "production"` 时，HTTP 端点需要 `NEXT_AI_READY_MCP_TOKEN` 环境变量。客户端必须发送 `Authorization: Bearer <token>`。缺少有效 token 的请求将收到 401。开发环境中，所有请求均被允许。
-- stdio 服务器在本地运行，不需要 token 认证。
-- **Stdio 与 auth action：** stdio 使用合成 `Request`，无浏览器 cookie/会话。依赖 HTTP 上下文的 `auth` 钩子在 stdio 下可能返回 401 — 本地测试请用 HTTP MCP 或将 demo action 设为 `public: true`（C-70）。
+- **Token 认证（生产环境）：** 当 `NODE_ENV === "production"` 时，配置 `NEXT_AI_READY_MCP_TOKEN` 并发送 `Authorization: Bearer <token>`。服务端未配置令牌时，默认 HTTP 鉴权返回 503。请求未提供有效令牌时返回 401。开发环境中默认跳过令牌检查。本地 stdio 服务器没有端点令牌。
+- **Action 身份：** 内置 MCP 的 HTTP 和 stdio 都使用合成的 `Request` 调用 Action，其中没有原始请求头或 Cookie。共享的 HTTP Bearer 令牌只授予 MCP 端点访问权，不提供用户或租户身份。两种传输中的 Action 鉴权钩子都无法获取原始会话。
+- **数据范围：** 只开放所有获准调用者都可读取的公开或共享只读数据，语义图谱也应遵循同一范围。依赖用户或租户权限的 Action 应保持未公开，并在应用现有的服务端路由或服务中执行鉴权。[Action 可见性与鉴权](./actions#mcp-与-http-鉴权)
 - 可通过 `createAiReadyMcpHandler({ auth: false })` 关闭 HTTP 鉴权，生产环境不推荐。
 
 ## FAQ
 
 ### MCP 客户端如何连接我的站点？
 
-Next.js 运行时走 /api/mcp HTTP 传输；Claude Desktop/Cursor 可用 npx next-ai-ready mcp stdio。
+Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 可使用 Agent 任务指南中的固定版本商品演示。
 
 ### 生产环境如何保护 MCP？
 
-设置 NEXT_AI_READY_MCP_TOKEN，HTTP 请求需带 Authorization: Bearer <token>。
+设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。该令牌只用于访问 MCP 端点，不提供用户身份。
 
 ### MCP Server 可以搜索 Next.js 文档吗？
 

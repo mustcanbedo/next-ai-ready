@@ -73,9 +73,8 @@ export function toMcpToolDefinitions(): McpToolDefinition[] {
       inputSchema: schemaToJsonSchema(action.input),
       inputShape: extractShape(action.input),
       async execute(args: unknown, request?: Request): Promise<McpToolResult> {
-        // stdio transport has no HTTP request; synthesize a local one so
-        // `auth` hooks still receive a Request (they'll typically deny, which
-        // is the safe default for unauthenticated local clients).
+        // Built-in MCP registrations omit the transport request. Supply a
+        // synthetic request so auth hooks still run without a user session.
         const req = request ?? new Request("http://mcp.local/");
         const result = await invokeAction(action.name, args, req);
         if (result.ok) {

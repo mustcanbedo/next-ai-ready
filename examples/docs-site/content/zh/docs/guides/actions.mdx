@@ -4,13 +4,14 @@ summary: 如何定义、暴露和保护 AI 可调用的 action。
 order: 3
 questions:
   - q: 如何把 action 暴露给 AI Agent？
-    a: 用 defineAction 定义，设置 public 或 auth，在 actions/index 注册，然后 build。
+    a: >-
+      在 defineAction 中设置 public: true，注册后运行 build。auth 钩子控制调用权限，公开状态由 public 决定。
   - q: whenToUse 有什么用？
     a: 告诉 Agent 何时应调用该 action，提升工具选择质量。
 tags:
   - how-to
   - best-practices
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready 团队
 ---
 
@@ -69,8 +70,8 @@ actions: "./actions/index.mjs"
 
 action **默认私有**。设置 `public: true` 以通过 HTTP 和 MCP 暴露：
 
-- **私有**（`public: false`，默认）— 仅可通过 `invokeAction()` 从服务端代码调用。
-- **公开**（`public: true`）— 出现在 `/openapi.json`、`/tools.json` 和 `/api/mcp` 中。可通过 `POST /api/actions/<name>` 调用。
+- **私有**（`public: false` 或省略）不会进入公开清单，也不能经公开入口调用。内部代码应直接调用底层服务端函数。`invokeAction()` 同样会拒绝未公开的 Action。
+- **公开**（`public: true`）会在 `/openapi.json`、`/tools.json` 和 MCP 工具清单中公开名称与 schema。应用仍可要求直接发往 `POST /api/actions/<name>` 的请求通过鉴权。
 
 构建 CLI 会在公开 action 缺少 `whenToUse` 时发出警告——此字段对 AI 工具选择至关重要。
 
@@ -89,18 +90,16 @@ action **默认私有**。设置 `public: true` 以通过 HTTP 和 MCP 暴露：
 
 ## Auth hook
 
-添加 `auth` 函数来控制每个 action 的访问：
+在应用提供的 `auth` 函数中校验直接发往 HTTP Action 的会话。下面的示例只允许会话有效的调用者搜索公开目录。
 
 ```js
 defineAction({
-  name: "delete_user",
+  name: "search_public_catalog",
+  description: "搜索公开商品目录。",
   public: true,
-  auth: (req) => {
-    const token = req.headers.get("authorization")
-    return token === `Bearer ${process.env.ADMIN_TOKEN}`
-  },
-  input: z.object({ id: z.string() }),
-  handler: async ({ id }) => { /* ... */ },
+  auth: async (req) => Boolean(await verifySiteSession(req)),
+  input: z.object({ query: z.string().min(1) }),
+  handler: async ({ query }) => ({ items: await searchPublicCatalog(query) }),
 })
 ```
 
@@ -111,7 +110,11 @@ defineAction({
 | 入口 | 生产环境建议 |
 |------|----------------|
 | `POST /api/actions/<name>` | 每个 action 的 `auth` 或 Next.js middleware |
-| `/api/mcp` | 环境变量 `NEXT_AI_READY_MCP_TOKEN`（Bearer） |
+| `/api/mcp` | 使用共享的 `NEXT_AI_READY_MCP_TOKEN`（Bearer）控制端点访问 |
+
+内置 MCP 的 HTTP 和 stdio 传输都会向 Action 钩子和 handler 提供合成的 `Request`，其中没有原始请求头或 Cookie。MCP Bearer 令牌不提供用户身份。内置工具适用于公开数据，或可供所有获准调用者读取的共享数据。
+
+依赖用户或租户权限的 Action 应省略 `public` 或设置为 `false`。将逻辑保留在应用现有的受保护路由或服务中，由服务端从已验证的会话确定租户，并检查成员身份与记录访问权限。
 
 示例见仓库 [action-auth recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/action-auth)；限流见 [upstash-ratelimit](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/upstash-ratelimit)。
 
@@ -121,10 +124,10 @@ defineAction({
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `request` | `Request` | 原始 HTTP 请求。 |
-| `headers` | `Headers` | 请求头。 |
+| `request` | `Request` | 直接调用 HTTP Action 时是原始请求，内置 MCP 使用合成请求。 |
+| `headers` | `Headers` | 该请求的请求头。 |
 | `cookies` | `object` | `cookies.get(name)` 返回 `{ value }` 或 `undefined`。 |
-| `caller` | `string?` | 调用者标识（如 `"mcp"`、`"http"`）。 |
+| `caller` | `string?` | 由自定义上下文提供的可选提示。用户身份由应用鉴权确定。 |
 
 ## 生成的产物
 

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-07",
+  "scope": "local production builds of the documentation and Agent Readiness app",
+  "ownerBrowser": {
+    "documentation": [
+      {
+        "locale": "en",
+        "width": 1280,
+        "guide": "/en/docs/guides/agent-task",
+        "appPath": "/agent",
+        "roundTrip": true,
+        "includesSourceAndRepairGuidance": true,
+        "mcpGuide": "/en/docs/guides/mcp-integration",
+        "endpoint": "/api/mcp/mcp",
+        "publishedStdioLimitationVisible": true,
+        "pageErrors": []
+      },
+      {
+        "locale": "zh",
+        "width": 390,
+        "guide": "/zh/docs/guides/agent-task",
+        "appPath": "/zh/agent",
+        "roundTrip": true,
+        "includesSourceAndRepairGuidance": true,
+        "mcpGuide": "/zh/docs/guides/mcp-integration",
+        "endpoint": "/api/mcp/mcp",
+        "publishedStdioLimitationVisible": true,
+        "pageErrors": []
+      }
+    ],
+    "application": [
+      {
+        "locale": "en",
+        "width": 1280,
+        "checkedAt": "2026-12-07T12:40:06.577Z",
+        "httpStatus": 200,
+        "robots": "allowed",
+        "declarationSources": {
+          "llms": [
+            "html"
+          ],
+          "openapi": [
+            "html"
+          ],
+          "tools": [
+            "html"
+          ]
+        },
+        "finding": "discovery.llms",
+        "evidence": "Observed in HTML link. The check did not validate a manifest or run a tool.",
+        "task": "not_tested",
+        "goalExcludedFromCheck": true,
+        "download": true,
+        "markdown": true,
+        "pilotContact": {
+          "parameters": [
+            "subject"
+          ],
+          "draftOpenPrevented": true,
+          "qaEventCount": 0,
+          "regularEventInterceptedLocally": true
+        },
+        "pageErrors": []
+      },
+      {
+        "locale": "zh",
+        "width": 390,
+        "checkedAt": "2026-12-07T12:40:08.447Z",
+        "httpStatus": 200,
+        "robots": "allowed",
+        "declarationSources": {
+          "tools": [
+            "response"
+          ]
+        },
+        "finding": "cap.tools",
+        "evidence": "依据来自响应元数据。清单内容和工具执行结果仍待验证。",
+        "task": "not_tested",
+        "goalExcludedFromCheck": true,
+        "download": true,
+        "markdown": true,
+        "pilotContact": {
+          "parameters": [
+            "subject"
+          ],
+          "draftOpenPrevented": true,
+          "qaEventCount": 0,
+          "regularEventInterceptedLocally": true
+        },
+        "pageErrors": []
+      }
+    ]
+  },
+  "sdk": {
+    "sessionFixture": "The direct HTTP Action accepted the fixture session, and refused the transport-only token. An initialized built-in MCP client with both fixture headers received an unauthorized tool result. The protected data handler was not invoked.",
+    "publishedStdio": "npm alpha.22 failed initialization; see sdk-packed-consumer.phase-5.json for the independent local consumer of the source tarballs."
+  },
+  "regression": {
+    "appCanonicalSourceTests": 18,
+    "docsContentAndSeoChecks": 27,
+    "retrievalTop1": 30,
+    "retrievalCases": 30,
+    "docsRoutesSmoke": "passed, including both languages, Markdown and real authenticated read-only MCP calls",
+    "appStaticAssets": 176,
+    "appPublicPathsChecked": 18
+  },
+  "limits": [
+    "All browser visits were QA or used local event interception. An integration link click records intent to open a draft; a genuine enquiry requires a matching message from the user.",
+    "Public inspection labels a declaration or response and does not read the linked manifest or execute a business task.",
+    "External adoption, npm release, deployment, and retention are separate milestones."
+  ]
+}

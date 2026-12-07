@@ -15,6 +15,8 @@ English | [中文文档](./README.zh-CN.md)
 
 从 [Skill 安装与验证指南](./examples/docs-site/content/zh/docs/guides/agent-task.mdx)或[本地商品查询示例](./examples/ecommerce/README.md)开始。示例在 HTTP 和 MCP 上核对同一组商品及价格。Next.js App Router 站点也可以单独使用 SDK 的 Markdown 与内容发现能力。
 
+试用本地 stdio 请使用指南中的固定版本演示。公开 npm 包 `0.1.0-alpha.22` 在 MCP 握手时退出。从源码打包后，握手和实际商品查询均已通过。[SDK 打包实测回执](./docs/evals/sdk-packed-consumer.phase-5.json)
+
 ## 10 分钟开始
 
 如果要让 Agent 调用现有业务，可以先运行[商品查询示例](./examples/ecommerce/README.md)，核对返回的商品和价格，再用 [Next AI Ready Skill](./skills/next-ai-ready/SKILL.md) 验证自己应用里的一个只读任务。[2.0 第一阶段验收说明](./docs/agent-toolkit-phase-1.zh-CN.md)
@@ -88,7 +90,7 @@ SEO 为浏览器和搜索引擎优化你的网站。
 | `/<route>.md`、`/<route>.ai.json` | 检索、RAG、AI 数据摄取   |
 | JSON-LD（`Article`、`FAQPage`、`WebPage`、`BreadcrumbList`） | 搜索引擎、AI 搜索 |
 | `/openapi.json`、`/tools.json`、`/.well-known/ai-plugin.json` | Agent、OpenAPI 消费者 |
-| `/api/mcp`（MCP 服务器）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
+| `/api/mcp/mcp`（MCP 服务器）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
 | `/robots.txt`（显式 AI 爬虫策略）| AI 爬虫 |
 
 ### 允许 AI 搜索，但不开放模型训练
@@ -175,7 +177,6 @@ npx next-ai-ready doctor   # 验证配置、action 暴露规则、路由接线�
 npx next-ai-ready audit https://example.com/about  # 验证 Agent 实际收到的线上页面
 npx next-ai-ready audit https://example.com/about --version 2 --json  # 五维审计报告
 npx next-ai-ready audit https://example.com/about --version 3 --json  # 三平面严格预检
-npx next-ai-ready mcp      # 通过 stdio 运行 MCP 服务器（Claude Desktop / Cursor）
 ```
 
 需要 Actions 与 MCP 时，再安装运行时 peer dependencies 并显式启用：

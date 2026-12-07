@@ -8,12 +8,13 @@ questions:
       OpenAPI 3.1、tools.json、ai-plugin.json、MCP 工具，以及 POST /api/actions/<name>
       端点。
   - q: 如何定义可被调用的功能？
-    a: 用 defineAction 声明 Zod schema，再运行 next-ai-ready build 暴露给 Agent。
+    a: >-
+      用 defineAction 声明输入和输出的 Zod schema，设置 public: true，注册 Action 后运行 next-ai-ready build。
 tags:
   - architecture
   - knowledge-plane
   - capability-plane
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready 团队
 ---
 
@@ -56,7 +57,9 @@ defineAction({
 
 Action **默认私有**。设置 `public: true` 将其暴露给 AI：
 
-- **`public: true`** — Action 出现在所有生成的清单中，任何 Agent 可调用
-- **`public: false`**（默认） — Action 存在于注册表中但不对外暴露
+- **`public: true`** 会将 Action 列入公开清单，能否调用由路由和 Action 的鉴权决定。
+- **`public: false`**（默认）将 Action 保留在内部注册表中，排除在公开清单与调用入口之外。
+
+依赖租户权限的操作继续使用应用现有的鉴权。[Action 可见性与鉴权](../guides/actions#mcp-与-http-鉴权)
 
 `whenToUse` 字段对 AI 工具选择至关重要 —— 它告诉模型*何时*该 Action 是合适的。`doctor` CLI 会在公开 Action 缺少 `whenToUse` 时发出警告。

@@ -9,12 +9,11 @@ questions:
       operations and MCP tools.
   - q: When should an action be public?
     a: >-
-      Only when it is safe for unauthenticated agents. Otherwise use auth or
-      keep it private.
+      Use public: true for actions whose metadata may be public and whose MCP results are safe for every admitted caller. Keep user- or tenant-specific actions unexposed.
 tags:
   - api
   - reference
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready team
 ---
 
@@ -55,23 +54,23 @@ const search = defineAction({
 | `whenToUse` | `string` | recommended | Guidance for AI agents on when to call this action. |
 | `whenNotToUse` | `string` | no | Negative guidance — when NOT to call this action. |
 | `input` | `ZodSchema` | yes | Zod schema for the input. Converted to JSON Schema at build time. |
-| `output` | `ZodSchema` | no | Zod schema for the output. Included in OpenAPI spec. |
+| `output` | `ZodSchema` | no | Describes the output in OpenAPI. The runtime returns the handler's data without filtering or validating it against this schema. |
 | `tags` | `string[]` | no | Categorization tags. Appear in OpenAPI `tags` field. |
 | `examples` | `{ input, output? }[]` | no | Example invocations. Used by AI agents for context. |
 | `public` | `boolean` | no | Default `false`. Must be `true` for HTTP/MCP exposure. |
-| `auth` | `(req: Request) => boolean \| Promise<boolean>` | no | Per-action auth gate. Runs before handler. |
+| `auth` | `(req: Request) => boolean \| Promise<boolean>` | no | Per-action auth gate. Runs before the handler with the applicable request context. |
 | `handler` | `(input, ctx) => Promise<O> \| O` | yes | The action implementation. |
 
 ### ActionContext
 
-The second argument to `handler`:
+The second argument to `handler` describes the invocation. The same request is passed to the action's `auth` hook. Built-in MCP HTTP and stdio both use a synthetic request and cannot forward the original headers, cookies, or per-user identity.
 
 | Field | Type | Description |
 |---|---|---|
-| `request` | `Request` | Original HTTP request. |
-| `headers` | `Headers` | Request headers. |
+| `request` | `Request` | Incoming request on the direct HTTP route, synthetic request on built-in MCP. |
+| `headers` | `Headers` | Headers from that request. |
 | `cookies` | `object` | `cookies.get(name)` returns `{ value }` or `undefined`. |
-| `caller` | `string?` | `"http"` or `"mcp"`. |
+| `caller` | `string?` | Optional hint supplied by a custom context. App authorization establishes identity. |
 
 ## `defineActions(actions)`
 
@@ -89,7 +88,7 @@ Calling `defineActions()` has a side effect: it populates the global action regi
 
 ## `invokeAction(name, input, ctx)`
 
-Programmatically invoke an action. Returns a discriminated union:
+Programmatically invoke a public action and run its `auth` hook if present. An action with `public` omitted or set to `false` returns `not_public`. Keep tenant-specific logic in your app's protected server layer. The result is a discriminated union.
 
 ```ts
 const result = await invokeAction("search_products", { query: "shoes" }, ctx)

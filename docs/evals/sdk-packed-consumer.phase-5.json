@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1.0",
+  "checkedAt": "2026-12-07T12:31:23.763Z",
+  "status": "pass",
+  "sourceCommit": "6a37e2900588e3d7036119cd6d0fc53a718698b5",
+  "install": {
+    "provenance": "unreleased local source tarballs with explicit pnpm file overrides",
+    "packedMetaManifestVersion": "0.1.0-alpha.22",
+    "pnpm": "9.12.0",
+    "node": "v22.22.1",
+    "mcpSdk": "1.29.0",
+    "offline": true,
+    "frozenLockfile": true,
+    "lockfileSha256": "98c1a986afb1b6e758666feea7ba742a610144fefa23bdf0a0fa45529f90ae04",
+    "thirdPartyResolverPins": 307
+  },
+  "packageIntegrity": [
+    {
+      "name": "@next-ai-ready/core",
+      "version": "0.1.0-alpha.16",
+      "tarball": "next-ai-ready-core-0.1.0-alpha.16.tgz",
+      "sha256": "4c049e0cc3905f50643e965673ab6837f16ee5533127518013a0ca5212fb75d0",
+      "integrity": "sha512-0Ltx63Hn9sBU/Z5vN6+XPv2xBuijQsjX1Yu2TAu8pWC45hAwdcSXKCcZoEl7YLR3xuU+LTTigFub6OC+6qmDYQ=="
+    },
+    {
+      "name": "@next-ai-ready/semantic",
+      "version": "0.1.0-alpha.16",
+      "tarball": "next-ai-ready-semantic-0.1.0-alpha.16.tgz",
+      "sha256": "4d7d89952cb82ad3ded39c95ab1ccd08a32d78b2354d253cbe7052506abe0671",
+      "integrity": "sha512-mQ5+XdJN2PHyiL2/bwLbu94ihN6vnQVgGMBPzwi93BZ8gaanZ8ZmSCVsUDjZszPMzw5RqCxowCy0diO9EC9U3Q=="
+    },
+    {
+      "name": "@next-ai-ready/actions",
+      "version": "0.1.0-alpha.16",
+      "tarball": "next-ai-ready-actions-0.1.0-alpha.16.tgz",
+      "sha256": "d4b00060bd2c3a3867d671604cb19403449c4ef3280aa6085646be79156f9053",
+      "integrity": "sha512-cpumNXnE8tFmbVLZPOirbgh2tpmVz5k/Wvglc+coUltybLk1mJV3ylQ3RFZd/sTKZvdXFAAkft/xhIf6QAOEOQ=="
+    },
+    {
+      "name": "@next-ai-ready/mdx",
+      "version": "0.1.0-alpha.16",
+      "tarball": "next-ai-ready-mdx-0.1.0-alpha.16.tgz",
+      "sha256": "b9f955974ca8856d3a387ac58beeb90382f519c91fa3e6f18be58b43e53d2b9e",
+      "integrity": "sha512-m21c6c92rr61rl8xgcAPlsvRIjgO6keL61gkhs7VDMNCHXAQ+ce9e+NvTCVzoRCacHp+m9DD2YddtSuatSZAsg=="
+    },
+    {
+      "name": "@next-ai-ready/llms",
+      "version": "0.1.0-alpha.18",
+      "tarball": "next-ai-ready-llms-0.1.0-alpha.18.tgz",
+      "sha256": "910ca1b0c1774b4ca8b3e6542d469c7f44f250d73738fb3b4311a8f54769ce34",
+      "integrity": "sha512-v8eCyrpwg/0siIB8PWhaKUdmX84v0xO6Qm1+90AKqxBK58o7GLnsKefklfIw3KgYgnskAWT0e/x78aQHARrWYA=="
+    },
+    {
+      "name": "@next-ai-ready/mcp",
+      "version": "0.1.0-alpha.18",
+      "tarball": "next-ai-ready-mcp-0.1.0-alpha.18.tgz",
+      "sha256": "fe701894014081170b8f26b0f9bb8e196336b91bfe4d039e34e1919a47a9389e",
+      "integrity": "sha512-e4lxGVq9S6VVSPAF0OggitKj4KhYuGOIEQHsFFhFiO60bGpX32WQ9EgSwDo5c2LQExVCuxX9v5E2pLsbuvo+dw=="
+    },
+    {
+      "name": "@next-ai-ready/openapi",
+      "version": "0.1.0-alpha.16",
+      "tarball": "next-ai-ready-openapi-0.1.0-alpha.16.tgz",
+      "sha256": "cd40a43f361a82b7878a066b6d52bce6c55b8be099c124e30604c6db4f86ab15",
+      "integrity": "sha512-dFQpkWe34qbNTQJBLr1X9EFtxUDn8hmFhYjpMP4PBTfQaEHaUCb/vbWdcZtbke8yQWmlCLUez8KqFLANK5xI0g=="
+    },
+    {
+      "name": "@next-ai-ready/next",
+      "version": "0.1.0-alpha.22",
+      "tarball": "next-ai-ready-next-0.1.0-alpha.22.tgz",
+      "sha256": "b6e646cbdccab75828035dc32a39a117387ef75909f18724613932a993ba3897",
+      "integrity": "sha512-R06ftEG50uzmrIkPT9ecuiBzkS3QcxtSRGHeJOx5DrUNiKRt1SvT6++lEdvTzWDUNPKPf0nnmgQmNogRvG/M2g=="
+    },
+    {
+      "name": "next-ai-ready",
+      "version": "0.1.0-alpha.22",
+      "tarball": "next-ai-ready-0.1.0-alpha.22.tgz",
+      "sha256": "45beda4c82a5d7cbd2cda09cbb7d9486689f788d6882e764ae5ac7c52e168f31",
+      "integrity": "sha512-HZcWM1vRO2TqFzkm4NTUwMA2Gux0IfToR9701C5WD7riQdzRuiZNQznn/KH6+eLDKrDVt1cBz+ujc0FJBofDbQ=="
+    }
+  ],
+  "plannedChangesets": [
+    "default-locale-for-unprefixed-pages",
+    "keep-mcp-stdio-connected"
+  ],
+  "checks": [
+    {
+      "name": "Nine packed SDK packages resolve inside the external consumer and match recorded tarball hashes and locked integrity",
+      "packages": 9
+    },
+    {
+      "name": "Installed CLI initializes over official MCP SDK stdio",
+      "serverName": "Demo Shop"
+    },
+    {
+      "name": "MCP tools/list discovers search_products with its required string query"
+    },
+    {
+      "name": "MCP returned fixture catalog results",
+      "query": "merch",
+      "results": [
+        {
+          "id": "mug",
+          "name": "LLM Mug",
+          "price": 18
+        },
+        {
+          "id": "stickers",
+          "name": "Sticker Pack",
+          "price": 9
+        }
+      ]
+    },
+    {
+      "name": "MCP returned fixture catalog results",
+      "query": "hoodie",
+      "results": [
+        {
+          "id": "hoodie",
+          "name": "AI Hoodie",
+          "price": 49
+        }
+      ]
+    },
+    {
+      "name": "MCP returned fixture catalog results",
+      "query": "no_such_product",
+      "results": []
+    },
+    {
+      "name": "The same installed CLI rejects an empty query after successive successful calls"
+    }
+  ],
+  "publishedBaseline": {
+    "publishedStdio": "FAIL",
+    "package": "0.1.0-alpha.22",
+    "node": "v22.22.1",
+    "officialClientError": "MCP error -32000: Connection closed",
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "readyOnStderr": true
+  },
+  "liveRegistryVerification": "pending authorized prerelease publication"
+}

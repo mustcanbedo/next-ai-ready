@@ -1,6 +1,6 @@
 # Action auth recipe (GA readiness)
 
-Public actions are callable by any client that can reach `/api/actions/<name>`. Unlike MCP (whole-endpoint gate), each action can enforce its own auth via `defineAction({ auth })`.
+A direct HTTP action marked `public: true` is discoverable and callable anonymously unless the application protects it. Use `defineAction({ auth })` to authorize the original request before the handler runs.
 
 ## API key (simple)
 
@@ -51,7 +51,9 @@ See [upstash-ratelimit](../upstash-ratelimit/README.md) for `/api/actions/*` mid
 | `/api/mcp` | `NEXT_AI_READY_MCP_TOKEN` (Bearer) |
 | `/api/actions/<name>` | Per-action `auth` or your middleware |
 
-Doctor warns when MCP token is unset; it does not enforce action auth — that is intentional.
+The shared MCP bearer grants endpoint access and provides no per-user identity. Built-in HTTP and stdio MCP give the action a synthetic request without the original headers or cookies. Expose public or shared read-only data that every admitted caller may see.
+
+Keep user- or tenant-specific operations outside the generated surfaces by leaving `public` unset or setting it to `false`. Retain the app's existing authenticated server routes or services for those operations and derive tenant access from the verified session.
 
 ## Related
 

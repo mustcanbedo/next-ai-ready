@@ -122,16 +122,13 @@ export interface SchemaLike<T = unknown> {
 }
 
 export interface ActionContext {
-  /** The incoming Fetch API request. */
+  /** The direct HTTP request or the synthetic request used by the built-in MCP adapters. */
   request: Request;
   /** Convenience alias for `request.headers`. */
   headers: Headers;
   /** Read-only cookie accessor. */
   cookies: { get(name: string): { value: string } | undefined };
-  /**
-   * Identifier of the caller, when inferable (e.g. MCP client name,
-   * AI bot UA, or a custom auth principal).
-   */
+  /** Optional caller hint from a custom context. Use application authorization to establish identity. */
   caller?: string;
 }
 
@@ -154,16 +151,18 @@ export interface ActionDefinition<I = unknown, O = unknown> {
   /** Negative guidance — when an agent should NOT use this tool. */
   whenNotToUse?: string;
   input: SchemaLike<I>;
+  /** Schema for discovery metadata. Invocation returns the handler output directly. */
   output?: SchemaLike<O>;
   tags?: string[];
   examples?: ActionExample<I, O>[];
   /**
-   * Exposure flag. Defaults to `false`. An action is **not** reachable via
-   * HTTP/MCP unless this is explicitly `true`. (See ADR-010.)
+   * Exposure flag. Defaults to `false`. Public actions appear in discovery and
+   * can be invoked subject to authorization. `invokeAction` rejects unpublished actions.
    */
   public?: boolean;
   /**
-   * Per-action auth gate. Runs before the handler; return falsy to reject.
+   * Per-action authorization gate. Runs before the handler with the applicable
+   * request context. The built-in MCP adapters supply a synthetic request.
    */
   auth?: (req: Request) => boolean | Promise<boolean>;
   handler: (input: I, ctx: ActionContext) => Promise<O> | O;

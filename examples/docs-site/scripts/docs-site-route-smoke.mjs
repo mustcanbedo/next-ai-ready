@@ -294,7 +294,7 @@ async function main() {
   await expectResponse("/sitemap.xml", {
     contentType: "application/xml",
     includes: [
-      "<lastmod>2026-08-24T00:00:00.000Z</lastmod>",
+      "<lastmod>2026-12-07T00:00:00.000Z</lastmod>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/guides/mcp-integration"',
       "<loc>https://nextaiready.com/en/docs/guides/agent-task</loc>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/guides/agent-task"',
@@ -478,10 +478,19 @@ async function main() {
     includes:
       "[Next.js App Router llms.txt 实战教程](../guides/nextjs-llms-txt)",
   });
-  await expectResponse("/en/docs/guides/mcp-integration", {
-    contentType: "text/html",
-    includes: "How to add an MCP server to Next.js App Router",
-  });
+  for (const [locale, title, identityBoundary] of [
+    ["en", "How to add an MCP server to Next.js App Router", "provides no user or tenant identity"],
+    ["zh", "如何为 Next.js App Router 添加 MCP Server", "不提供用户或租户身份"],
+  ]) {
+    await expectResponse(`/${locale}/docs/guides/mcp-integration`, {
+      contentType: "text/html",
+      includes: [title, identityBoundary, "/api/mcp/mcp", "next-ai-ready@0.1.0-alpha.22"],
+    });
+    await expectResponse(`/${locale}/docs/guides/mcp-integration.md`, {
+      contentType: "text/markdown",
+      includes: [identityBoundary, "/api/mcp/mcp", "node ../../packages/meta/dist/cli.js mcp --no-resources"],
+    });
+  }
   await expectResponse("/zh/docs/guides/robots-txt", {
     contentType: "text/html",
     includes: "在 Next.js 中分别配置 AI 搜索与训练爬虫",

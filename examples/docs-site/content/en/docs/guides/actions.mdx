@@ -5,8 +5,7 @@ order: 3
 questions:
   - q: How do I expose an action to AI agents?
     a: >-
-      Define it with defineAction, mark public or add auth, register in
-      actions/index, and run build.
+      Set public: true in defineAction, register the action, and run build. An auth hook controls invocation without changing visibility.
   - q: What is whenToUse for?
     a: >-
       It tells agents when to invoke the action versus alternatives, improving
@@ -14,7 +13,7 @@ questions:
 tags:
   - how-to
   - best-practices
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready team
 ---
 
@@ -73,8 +72,8 @@ actions: "./actions/index.mjs"
 
 Actions are **private by default**. Set `public: true` to expose an action via HTTP and MCP:
 
-- **Private** (`public: false`, default) — callable only from your own server code via `invokeAction()`.
-- **Public** (`public: true`) — appears in `/openapi.json`, `/tools.json`, and `/api/mcp`. Callable via `POST /api/actions/<name>`.
+- **Private** (`public: false` or omitted) keeps the action out of public discovery and invocation. For internal calls, call the underlying server function directly. `invokeAction()` also rejects unpublished actions.
+- **Public** (`public: true`) exposes the action's name and schema via `/openapi.json`, `/tools.json`, and the MCP tool list. A direct `POST /api/actions/<name>` call can still require app authorization.
 
 The build CLI warns if a public action is missing `whenToUse` — this field is critical for AI tool selection.
 
@@ -93,18 +92,16 @@ The `input` field accepts any Zod schema. The runtime validates incoming request
 
 ## Auth hooks
 
-Add an `auth` function to gate access per-action:
+Supply an app-owned `auth` function to check the session on a direct HTTP Action request. This example limits a public catalog search to callers with a valid site session.
 
 ```js
 defineAction({
-  name: "delete_user",
+  name: "search_public_catalog",
+  description: "Search the public catalog.",
   public: true,
-  auth: (req) => {
-    const token = req.headers.get("authorization")
-    return token === `Bearer ${process.env.ADMIN_TOKEN}`
-  },
-  input: z.object({ id: z.string() }),
-  handler: async ({ id }) => { /* ... */ },
+  auth: async (req) => Boolean(await verifySiteSession(req)),
+  input: z.object({ query: z.string().min(1) }),
+  handler: async ({ query }) => ({ items: await searchPublicCatalog(query) }),
 })
 ```
 
@@ -115,7 +112,11 @@ The `auth` function runs before the handler. Return `false` (or a Promise that r
 | Surface | Production guard |
 |---------|------------------|
 | `POST /api/actions/<name>` | Per-action `auth` or your Next.js middleware |
-| `/api/mcp` | `NEXT_AI_READY_MCP_TOKEN` (Bearer), checked by the MCP handler |
+| `/api/mcp` | Shared `NEXT_AI_READY_MCP_TOKEN` (Bearer) for endpoint access |
+
+Both built-in MCP transports give action hooks and handlers a synthetic `Request` without the original headers or cookies. The MCP bearer provides no per-user identity. Use the built-in tools for public or shared read-only data that every admitted caller may see.
+
+Keep user- or tenant-specific actions unexposed by omitting `public` or setting it to `false`. Keep that logic behind your application's existing authenticated server routes or services. Resolve the tenant from a verified server-side session, and enforce membership and record access there.
 
 See the [action-auth recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/action-auth) for API keys and session patterns. Rate limiting: [upstash-ratelimit recipe](https://github.com/mustcanbedo/next-ai-ready/tree/main/examples/recipes/upstash-ratelimit).
 
@@ -125,10 +126,10 @@ The second argument to `handler` is an `ActionContext` object:
 
 | Field | Type | Description |
 |---|---|---|
-| `request` | `Request` | The original HTTP request. |
-| `headers` | `Headers` | Request headers. |
-| `cookies` | object | `cookies.get(name)` returns `{ value }` or `undefined`. |
-| `caller` | `string?` | Identifier for the caller (e.g. `"mcp"`, `"http"`). |
+| `request` | `Request` | Incoming request on the direct HTTP route, synthetic request on built-in MCP. |
+| `headers` | `Headers` | Headers from that request. |
+| `cookies` | `object` | `cookies.get(name)` returns `{ value }` or `undefined`. |
+| `caller` | `string?` | Optional caller hint supplied by a custom context. Use app authorization to establish identity. |
 
 ## What gets generated
 

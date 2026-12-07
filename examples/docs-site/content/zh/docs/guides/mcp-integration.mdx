@@ -5,10 +5,10 @@ order: 4
 questions:
   - q: MCP 客户端如何连接我的站点？
     a: >-
-      Next.js 运行时走 /api/mcp HTTP 传输；Claude Desktop/Cursor 可用 npx next-ai-ready
-      mcp stdio。
+      Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 可使用 Agent 任务指南中的固定版本商品演示。
   - q: 生产环境如何保护 MCP？
-    a: '设置 NEXT_AI_READY_MCP_TOKEN，HTTP 请求需带 Authorization: Bearer <token>。'
+    a: >-
+      设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。该令牌只用于访问 MCP 端点，不提供用户身份。
   - q: MCP Server 可以搜索 Next.js 文档吗？
     a: 可以。next-ai-ready 通过同一个预构建 SemanticGraph 提供 list_pages、search_pages 和 get_page。
   - q: MCP 页面搜索需要向量数据库吗？
@@ -21,15 +21,13 @@ tags:
   - claude-desktop
   - cursor
   - tutorial
-updatedAt: '2026-08-24'
+updatedAt: '2026-12-07'
 author: next-ai-ready 团队
 ---
 
 # 如何为 Next.js App Router 添加 MCP Server
 
-最短路径是初始化 `next-ai-ready`、安装可选 MCP peer 依赖，并部署生成的 `/api/mcp`
-路由。本地客户端使用 stdio，托管客户端使用经过鉴权的 Streamable HTTP；两种传输方式
-暴露同一组显式公开的 Action 与构建期文档图谱。
+生成的路由位于 `/api/mcp/[transport]`。使用 Streamable HTTP 的客户端连接 `/api/mcp/mcp`，固定源码演示也支持本地 stdio。
 
 ```bash
 pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
@@ -38,7 +36,7 @@ pnpm exec next-ai-ready build
 ```
 
 模型上下文协议（MCP）让 Claude Desktop 和 Cursor 等 AI 客户端将你的 Action 作为工具发现和
-调用。`next-ai-ready` 在 `/api/mcp` 提供 MCP Server。
+调用。`next-ai-ready` 在 `/api/mcp/mcp` 提供 MCP Server。
 
 ## MCP 能做什么
 
@@ -49,36 +47,20 @@ pnpm exec next-ai-ready build
 
 ## HTTP 端点（生产环境）
 
-运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
+运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
 
-将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp`。
+将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp/mcp`。
 
 ## Stdio（本地客户端）
 
-对于 Claude Desktop 等桌面客户端，运行 stdio 服务器：
+公开 npm 包 `next-ai-ready@0.1.0-alpha.22` 会在官方 MCP 客户端完成 stdio 握手前退出。要复现本地调用，请按[Agent 任务指南](/zh/docs/guides/agent-task)下载并构建固定版本的商品演示。从解压后的工作区根目录运行以下命令。
 
 ```bash
-npx next-ai-ready mcp
+cd examples/ecommerce
+node ../../packages/meta/dist/cli.js mcp --no-resources
 ```
 
-这会启动通过 stdin/stdout 的 MCP 服务器。添加到 Claude Desktop 配置：
-
-```json
-{
-  "mcpServers": {
-    "my-site": {
-      "command": "npx",
-      "args": ["next-ai-ready", "mcp"]
-    }
-  }
-}
-```
-
-使用 `--no-resources` 跳过基于 graph 的页面资源和发现工具（启动更快）：
-
-```bash
-npx next-ai-ready mcp --no-resources
-```
+在客户端中将工作目录设为这个 `examples/ecommerce` 目录，使用相同的可执行文件和参数。指南提供了可直接使用的 Codex 配置。该演示只注册商品 Action。
 
 ## 工作原理
 
@@ -88,7 +70,7 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 2. 每个公开 action 成为一个 MCP 工具，包含名称、描述和输入 schema。
 3. SemanticGraph 中的每个页面成为 MCP 资源，URI 为 `airead://page/<route>`。
 4. 传入 graph 时还会自动注册 `list_pages`、`get_page` 和 `search_pages`。
-5. action 工具调用通过 `invokeAction()` —— 与 HTTP 端点相同的验证、认证和错误处理。
+5. Action 工具调用复用 `invokeAction()` 的输入校验和鉴权。内置 MCP 向该函数提供合成请求。
 
 ## 页面发现工具
 
@@ -120,7 +102,7 @@ pnpm add @modelcontextprotocol/sdk mcp-handler
 
 - 仅 `public: true` 的 action 作为 MCP 工具暴露。
 - 每个 action 的 `auth` hook 在 handler 之前运行。
-- **Token 认证（生产环境）：** 当 `NODE_ENV === "production"` 时，HTTP 端点需要 `NEXT_AI_READY_MCP_TOKEN` 环境变量。客户端必须发送 `Authorization: Bearer <token>`。缺少有效 token 的请求将收到 401。开发环境中，所有请求均被允许。
-- stdio 服务器在本地运行，不需要 token 认证。
-- **Stdio 与 auth action：** stdio 使用合成 `Request`，无浏览器 cookie/会话。依赖 HTTP 上下文的 `auth` 钩子在 stdio 下可能返回 401 — 本地测试请用 HTTP MCP 或将 demo action 设为 `public: true`（C-70）。
+- **Token 认证（生产环境）：** 当 `NODE_ENV === "production"` 时，配置 `NEXT_AI_READY_MCP_TOKEN` 并发送 `Authorization: Bearer <token>`。服务端未配置令牌时，默认 HTTP 鉴权返回 503。请求未提供有效令牌时返回 401。开发环境中默认跳过令牌检查。本地 stdio 服务器没有端点令牌。
+- **Action 身份：** 内置 MCP 的 HTTP 和 stdio 都使用合成的 `Request` 调用 Action，其中没有原始请求头或 Cookie。共享的 HTTP Bearer 令牌只授予 MCP 端点访问权，不提供用户或租户身份。两种传输中的 Action 鉴权钩子都无法获取原始会话。
+- **数据范围：** 只开放所有获准调用者都可读取的公开或共享只读数据，语义图谱也应遵循同一范围。依赖用户或租户权限的 Action 应保持未公开，并在应用现有的服务端路由或服务中执行鉴权。[Action 可见性与鉴权](./actions#mcp-与-http-鉴权)
 - 可通过 `createAiReadyMcpHandler({ auth: false })` 关闭 HTTP 鉴权，生产环境不推荐。

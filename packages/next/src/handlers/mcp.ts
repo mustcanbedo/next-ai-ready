@@ -19,7 +19,8 @@ export interface AiReadyMcpOptions {
   searchProvider?: PageSearchProvider;
   /**
    * Custom auth gate. Called before the MCP handler; return a `Response` to
-   * reject (e.g. 401), or `undefined`/`null` to proceed.
+   * reject (e.g. 401), or `undefined`/`null` to proceed. This controls access
+   * to the endpoint. Action hooks receive a synthetic request without caller identity.
    *
    * When omitted, the default gate checks `NEXT_AI_READY_MCP_TOKEN` in
    * production (`NODE_ENV === "production"`). In development, all requests

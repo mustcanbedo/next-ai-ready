@@ -5,12 +5,10 @@ order: 4
 questions:
   - q: How do MCP clients connect to my site?
     a: >-
-      HTTP transport at /api/mcp when running Next.js, or stdio via npx
-      next-ai-ready mcp for Claude Desktop and Cursor.
+      Connect a Streamable HTTP client to /api/mcp/mcp. To try local stdio, use the pinned catalog demo described in the Agent task guide.
   - q: How do I secure MCP in production?
     a: >-
-      Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP
-      requests.
+      Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This allows access to the MCP endpoint and provides no per-user identity.
   - q: Can an MCP server search my Next.js documentation?
     a: Yes. next-ai-ready exposes list_pages, search_pages, and get_page over the same pre-built SemanticGraph used for Markdown and llms.txt.
   - q: Do I need a vector database for MCP page search?
@@ -23,15 +21,13 @@ tags:
   - claude-desktop
   - cursor
   - tutorial
-updatedAt: '2026-08-24'
+updatedAt: '2026-12-07'
 author: next-ai-ready team
 ---
 
 # How to add an MCP server to Next.js App Router
 
-The shortest path is to initialize `next-ai-ready`, install the optional MCP peers, and deploy the
-generated `/api/mcp` route. Local clients can use stdio; hosted clients use authenticated Streamable
-HTTP. Both transports expose the same explicitly public actions and build-time documentation graph.
+The generated route lives under `/api/mcp/[transport]`. Streamable HTTP clients connect to `/api/mcp/mcp`. The source demo also supports local stdio.
 
 ```bash
 pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
@@ -40,7 +36,7 @@ pnpm exec next-ai-ready build
 ```
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
-your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
+your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## What MCP gives you
 
@@ -51,36 +47,20 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
 
 ## HTTP endpoint (production)
 
-After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
+After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
 
-Connect any MCP-compatible client to `https://your-site.com/api/mcp`.
+Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
 
 ## Stdio (local clients)
 
-For desktop clients like Claude Desktop, run the stdio server:
+The published npm package `next-ai-ready@0.1.0-alpha.22` exited before the official MCP client could initialize stdio. For a local run, follow the [Agent task guide](/en/docs/guides/agent-task) to download and build the pinned catalog demo. From the unpacked workspace root, run:
 
 ```bash
-npx next-ai-ready mcp
+cd examples/ecommerce
+node ../../packages/meta/dist/cli.js mcp --no-resources
 ```
 
-This starts an MCP server over stdin/stdout. Add it to your Claude Desktop config:
-
-```json
-{
-  "mcpServers": {
-    "my-site": {
-      "command": "npx",
-      "args": ["next-ai-ready", "mcp"]
-    }
-  }
-}
-```
-
-Use `--no-resources` to skip graph-backed page resources and discovery tools (faster startup):
-
-```bash
-npx next-ai-ready mcp --no-resources
-```
+Set the client's working directory to that `examples/ecommerce` directory and use the same executable and arguments. The guide includes a complete Codex invocation. The demo registers the catalog action without graph-backed resources.
 
 ## How it works
 
@@ -90,7 +70,7 @@ The MCP package (`@next-ai-ready/mcp`) is a thin adapter:
 2. Each public action becomes an MCP tool with its name, description, and input schema.
 3. Each page in the SemanticGraph becomes an MCP resource with `airead://page/<route>` URI.
 4. Supplying the graph also registers `list_pages`, `get_page`, and `search_pages` automatically.
-5. Action tool invocations go through `invokeAction()` — same validation, auth, and error handling as the HTTP endpoint.
+5. Action tool invocations reuse `invokeAction()` for input validation and authorization. Built-in MCP supplies a synthetic request to that function.
 
 ## Page discovery tools
 
@@ -122,7 +102,7 @@ These are declared as optional in `@next-ai-ready/next`. If they are not install
 
 - Only `public: true` actions are exposed as MCP tools.
 - The `auth` hook on each action runs before the handler.
-- **Token auth (production):** When `NODE_ENV === "production"`, the HTTP endpoint requires a `NEXT_AI_READY_MCP_TOKEN` environment variable. Clients must send `Authorization: Bearer <token>`. Requests without a valid token receive a 401. In development, all requests are allowed.
-- The stdio server runs locally and does not require token auth.
-- **Stdio + auth-gated actions:** MCP stdio uses a synthetic `Request` without browser cookies or session headers. Actions with `auth: (ctx) => ...` that expect real HTTP context may return 401 over stdio — use HTTP MCP or mark demo actions `public: true` for local testing (C-70).
+- **Token auth (production):** When `NODE_ENV === "production"`, set `NEXT_AI_READY_MCP_TOKEN` and send `Authorization: Bearer <token>`. The default HTTP gate returns 503 when the server token is unset and 401 when the caller provides no valid token. The default gate skips the token check in development. The local stdio server has no endpoint token.
+- **Action identity:** Both built-in transports use a synthetic `Request` without the original headers or cookies when invoking actions. The shared HTTP bearer admits a caller to the MCP endpoint and provides no user or tenant identity. Session-based action hooks cannot use the original session on either transport.
+- **Data scope:** Expose only public or shared read-only data that every admitted caller may see, and keep graph content within the same scope. Leave user- or tenant-specific actions unpublished and keep authorization in your app's existing server routes or services. [Action visibility and authorization](./actions#mcp-vs-http-auth)
 - You can disable auth entirely by passing `auth: false` to `createAiReadyMcpHandler()`, but this is not recommended in production.

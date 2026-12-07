@@ -6,11 +6,12 @@ questions:
   - q: defineAction 是什么？
     a: 声明带 Zod 校验的类型安全 action，并生成 OpenAPI 操作与 MCP 工具。
   - q: 何时应设为 public action？
-    a: 仅当对未认证 Agent 也安全时。否则使用 auth 或保持私有。
+    a: >-
+      只有 Action 的元数据可以公开、MCP 结果可供所有获准调用者读取时，才设置 public: true。依赖用户或租户权限的 Action 应保持未公开。
 tags:
   - api
   - reference
-updatedAt: '2026-06-02'
+updatedAt: '2026-12-07'
 author: next-ai-ready 团队
 ---
 
@@ -51,23 +52,23 @@ const search = defineAction({
 | `whenToUse` | `string` | 推荐 | 指导 AI agent 何时调用此 action。 |
 | `whenNotToUse` | `string` | 否 | 反面指导——何时不应调用此 action。 |
 | `input` | `ZodSchema` | 是 | 输入的 Zod schema。构建时转换为 JSON Schema。 |
-| `output` | `ZodSchema` | 否 | 输出的 Zod schema。包含在 OpenAPI 规范中。 |
+| `output` | `ZodSchema` | 否 | 描述 OpenAPI 中的输出。运行时直接返回 handler 数据，不会按此 schema 过滤或校验。 |
 | `tags` | `string[]` | 否 | 分类标签。出现在 OpenAPI `tags` 字段中。 |
 | `examples` | `{ input, output? }[]` | 否 | 示例调用。供 AI agent 参考。 |
 | `public` | `boolean` | 否 | 默认 `false`。必须为 `true` 才能通过 HTTP/MCP 暴露。 |
-| `auth` | `(req: Request) => boolean \| Promise<boolean>` | 否 | 每个 action 的认证门控。在 handler 之前运行。 |
+| `auth` | `(req: Request) => boolean \| Promise<boolean>` | 否 | 每个 Action 的鉴权钩子。在 handler 之前运行，接收该次调用的请求上下文。 |
 | `handler` | `(input, ctx) => Promise<O> \| O` | 是 | Action 的实现。 |
 
 ### ActionContext
 
-`handler` 的第二个参数：
+`handler` 的第二个参数描述本次调用。该请求也会传给 Action 的 `auth` 钩子。内置 MCP 的 HTTP 和 stdio 都使用合成请求，无法转发原始请求头、Cookie 或用户身份。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `request` | `Request` | 原始 HTTP 请求。 |
-| `headers` | `Headers` | 请求头。 |
+| `request` | `Request` | 直接调用 HTTP Action 时是原始请求，内置 MCP 使用合成请求。 |
+| `headers` | `Headers` | 该请求的请求头。 |
 | `cookies` | `object` | `cookies.get(name)` 返回 `{ value }` 或 `undefined`。 |
-| `caller` | `string?` | `"http"` 或 `"mcp"`。 |
+| `caller` | `string?` | 由自定义上下文提供的可选提示。用户身份由应用鉴权确定。 |
 
 ## `defineActions(actions)`
 
@@ -85,7 +86,7 @@ export default defineActions([search, getOrder])
 
 ## `invokeAction(name, input, ctx)`
 
-编程式调用 action。返回判别联合类型：
+从代码调用公开 Action，有 `auth` 时仍会运行该钩子。省略 `public` 或设置为 `false` 时返回 `not_public`。依赖租户权限的逻辑应保留在应用受保护的服务端。结果为判别联合类型。
 
 ```ts
 const result = await invokeAction("search_products", { query: "shoes" }, ctx)

@@ -33,6 +33,22 @@ Both downloads use source revision `e80dad4`. [SHA-256 checksums](/downloads/SHA
 
 The Skill starts with analysis. It checks whether an existing API or MCP tool already serves the task. If the project needs an adapter, review the proposed files and dependencies before authorizing the change. Use a local fixture or an authorized test environment and verify the business result and permission checks.
 
+## Use a Repair Brief in your project
+
+Open [Agent Readiness](https://triage.nextaiready.com/agent), enter a public page URL, and describe one read-only task. Use the report to decide what to inspect locally.
+
+- **Page availability and text.** Check the HTTP status and redirects, then see whether the initial HTML contains the text your task needs before JavaScript runs. A robots.txt block can leave the page status and text unknown.
+- **Capability and content evidence.** For Markdown, llms.txt, OpenAPI, tools.json or MCP, the report identifies whether the evidence came from an HTML link, an HTTP Link header or the response metadata. A declaration alone cannot confirm the destination’s contents or a working tool. Use your local project to investigate an unknown result.
+- **Business task.** The public report records `task.business` as `not_tested`. Verify the task through a configured client against a known result and an approved fixture.
+
+Choose **Copy Markdown** and save the brief as `repair-brief.md`, or choose **Download JSON** to get `next-ai-ready-repair-brief.json`. The JSON has `schemaVersion: "1.0"`, `allowedEffects: ["read"]`, and `sourceAccess: "local-only"`. It records the site origin. If the exact page or test environment matters, provide the permitted target separately in your local session. Review the brief before passing it on and keep credentials and private data in the project's existing test setup.
+
+Open the project with the Skill installed and give your agent the file path. For Markdown, substitute `./repair-brief.md` in the same request.
+
+> $next-ai-ready Repair from ./next-ai-ready-repair-brief.json. Check the findings against this checkout and the approved local fixture. Identify an existing read-only API or tool and tell me what you would verify. Propose the smallest change if needed and wait for my approval before editing.
+
+In Claude Code, invoke `/next-ai-ready` with the same request. Agree on the exact query, expected result, and access rules before running the test. If the existing interface already meets them, the integration decision is `no_change_needed`. Record the result of the actual task run separately.
+
 ## Run the local demo
 
 [Download the Demo Shop archive](/downloads/next-ai-ready-catalog-demo.tar.gz). Use Node.js 20.20.1 or a compatible version with Corepack available. The bundled workspace pins pnpm 9.12.0. Open a terminal in the download folder and run these commands.
@@ -73,12 +89,25 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
 
+### Review the Phase 4 comparison
+
+The comparison used the Demo Shop search and a lookup in the English MCP authentication guide. The 120-second pilot at revision `d9965e8` timed out on all four runs. A separate native Codex CLI diagnostic at `1252809` used a 300-second cap and automatic review for fixture tool requests. All four diagnostic runs passed. Each cohort contains one run per task and interface. In [Agent Readiness](https://triage.nextaiready.com/agent), choose **Compare GUI and MCP on the same tasks** for the two sets of receipts and exact reproduction commands. The repository copies are `docs/evals/benchmark-pilot.phase-4.json` and `docs/evals/benchmark-diagnostic.phase-4.json`.
+
 ## Best of JS pilot
 
-We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Draft PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Original request #559](https://github.com/bestofjs/bestofjs/issues/559) · [Draft PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
 
 ## Connect your own site
 
-- [Check a public URL with Agent Readiness](https://triage.nextaiready.com/agent).
-- [Add a typed action to a Next.js app](/en/docs/guides/actions).
-- [Connect an MCP client](/en/docs/guides/mcp-integration).
+### Build on an existing read-only service
+
+1. Pick a public query your site already supports, such as finding product IDs and prices by tag. Trace it from the page or API to the server-side service. If a configured API or tool already serves the task, verify that interface first.
+2. If the task needs a tool in a Next.js App Router app, wrap the same service with `defineAction()`. Keep the input bounded and return only the fields the task needs. In Demo Shop, `examples/ecommerce/app/page.jsx` and `examples/ecommerce/actions/index.mjs` both call `searchProducts` in `examples/ecommerce/lib/catalog.mjs`. [Add a typed action to a Next.js app](/en/docs/guides/actions).
+3. Invoke the chosen interface in an approved test environment. Assert the exact records and values, an empty result, and rejection of invalid input. Keep private tools out of public discovery and preserve the existing authentication, role, and tenant checks on private records. Derive identity and tenant from verified server context. For protected paths, test unauthenticated, wrong-role, and wrong-tenant callers where applicable. Mark verification `blocked` if the chosen transport cannot supply the required caller context.
+
+### Choose the interface you need
+
+- **Public knowledge over HTTP** provides readable pages and discovery files such as Markdown and `llms.txt` through `GET`.
+- **An HTTP Action** accepts typed JSON input and runs a service call at a configured endpoint such as `POST /api/actions/search_products`.
+- **Server MCP** lets a configured client discover and call tools through Streamable HTTP or local stdio. A server bearer token controls access to the MCP endpoint. Verify that any protected action also receives the authenticated user and tenant context it needs. [Connect an MCP client](/en/docs/guides/mcp-integration).
+- **Browser WebMCP** is an experimental way for a webpage to expose tools to a browser. It is optional and outside this kit’s supported scope. [Chrome’s WebMCP guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp).

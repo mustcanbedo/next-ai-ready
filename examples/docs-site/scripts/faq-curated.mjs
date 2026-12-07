@@ -83,7 +83,7 @@ export const CURATED_FAQ = {
       },
       {
         q: "How do I define a callable feature?",
-        a: "Use defineAction with Zod input/output schemas, then run next-ai-ready build to expose it to agents.",
+        a: "Use defineAction with Zod input and output schemas, set public: true, register the action, and run next-ai-ready build.",
       },
     ],
     "concepts/how-it-works": [
@@ -99,7 +99,7 @@ export const CURATED_FAQ = {
     "guides/actions": [
       {
         q: "How do I expose an action to AI agents?",
-        a: "Define it with defineAction, mark public or add auth, register in actions/index, and run build.",
+        a: "Set public: true in defineAction, register the action, and run build. An auth hook controls invocation without changing visibility.",
       },
       {
         q: "What is whenToUse for?",
@@ -129,11 +129,11 @@ export const CURATED_FAQ = {
     "guides/mcp-integration": [
       {
         q: "How do MCP clients connect to my site?",
-        a: "HTTP transport at /api/mcp when running Next.js, or stdio via npx next-ai-ready mcp for Claude Desktop and Cursor.",
+        a: "Connect a Streamable HTTP client to /api/mcp/mcp. To try local stdio, use the pinned catalog demo described in the Agent task guide.",
       },
       {
         q: "How do I secure MCP in production?",
-        a: "Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests.",
+        a: "Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This allows access to the MCP endpoint and provides no per-user identity.",
       },
     ],
     "guides/i18n-ai-urls": [
@@ -183,7 +183,7 @@ export const CURATED_FAQ = {
       },
       {
         q: "When should an action be public?",
-        a: "Only when it is safe for unauthenticated agents. Otherwise use auth or keep it private.",
+        a: "Use public: true for actions whose metadata may be public and whose MCP results are safe for every admitted caller. Keep user- or tenant-specific actions unexposed.",
       },
     ],
     "api-reference/define-semantic": [
@@ -297,7 +297,7 @@ export const CURATED_FAQ = {
       },
       {
         q: "如何定义可被调用的功能？",
-        a: "用 defineAction 声明 Zod schema，再运行 next-ai-ready build 暴露给 Agent。",
+        a: "用 defineAction 声明输入和输出的 Zod schema，设置 public: true，注册 Action 后运行 next-ai-ready build。",
       },
     ],
     "concepts/how-it-works": [
@@ -313,7 +313,7 @@ export const CURATED_FAQ = {
     "guides/actions": [
       {
         q: "如何把 action 暴露给 AI Agent？",
-        a: "用 defineAction 定义，设置 public 或 auth，在 actions/index 注册，然后 build。",
+        a: "在 defineAction 中设置 public: true，注册后运行 build。auth 钩子控制调用权限，公开状态由 public 决定。",
       },
       {
         q: "whenToUse 有什么用？",
@@ -343,11 +343,11 @@ export const CURATED_FAQ = {
     "guides/mcp-integration": [
       {
         q: "MCP 客户端如何连接我的站点？",
-        a: "Next.js 运行时走 /api/mcp HTTP 传输；Claude Desktop/Cursor 可用 npx next-ai-ready mcp stdio。",
+        a: "Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 可使用 Agent 任务指南中的固定版本商品演示。",
       },
       {
         q: "生产环境如何保护 MCP？",
-        a: "设置 NEXT_AI_READY_MCP_TOKEN，HTTP 请求需带 Authorization: Bearer <token>。",
+        a: "设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。该令牌只用于访问 MCP 端点，不提供用户身份。",
       },
     ],
     "guides/i18n-ai-urls": [
@@ -397,7 +397,7 @@ export const CURATED_FAQ = {
       },
       {
         q: "何时应设为 public action？",
-        a: "仅当对未认证 Agent 也安全时。否则使用 auth 或保持私有。",
+        a: "只有 Action 的元数据可以公开、MCP 结果可供所有获准调用者读取时，才设置 public: true。依赖用户或租户权限的 Action 应保持未公开。",
       },
     ],
     "api-reference/define-semantic": [

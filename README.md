@@ -15,6 +15,8 @@
 
 Start with the [Skill installation and verification guide](./examples/docs-site/content/en/docs/guides/agent-task.mdx) or [run the catalog example](./examples/ecommerce/README.md). The example checks the same products and prices through HTTP and MCP. The SDK also serves Markdown and discovery files for Next.js App Router sites.
 
+For local stdio, use the pinned demo in the guide. The published npm `0.1.0-alpha.22` exited during the MCP handshake. The source build passed the same handshake and returned the expected catalog results. [Packed SDK run](./docs/evals/sdk-packed-consumer.phase-5.json)
+
 ## Start in 10 minutes
 
 ```bash
@@ -88,7 +90,7 @@ From the same Next.js app, with zero changes to your UI, you get:
 | `/<route>.md`, `/<route>.ai.json` | Retrieval, RAG, AI ingestion |
 | JSON-LD (`Article`, `FAQPage`, `WebPage`, `BreadcrumbList`) | Search engines, AI search |
 | `/openapi.json`, `/tools.json`, `/.well-known/ai-plugin.json` | Agents, OpenAPI consumers |
-| `/api/mcp` (MCP server)         | MCP clients (Claude Desktop, Cursor, agents) |
+| `/api/mcp/mcp` (MCP server)         | MCP clients (Claude Desktop, Cursor, agents) |
 | `/robots.txt` (explicit AI-bot policy) | AI crawlers |
 
 ### Keep AI search visible without opting into training
@@ -177,7 +179,6 @@ npx next-ai-ready doctor   # validate config, action exposure, route wiring (CI-
 npx next-ai-ready audit https://example.com/about  # verify the deployed page agents receive
 npx next-ai-ready audit https://example.com/about --version 2 --json  # five-dimensional report
 npx next-ai-ready audit https://example.com/about --version 3 --json  # three-plane strict preflight
-npx next-ai-ready mcp      # run an MCP server over stdio (Claude Desktop / Cursor)
 ```
 
 When you need Actions and MCP, install their runtime peers and opt in:

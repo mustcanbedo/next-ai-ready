@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { compile } from "@next-ai-ready/mdx";
+import { compile, parseMdx } from "@next-ai-ready/mdx";
 import { buildGraph } from "@next-ai-ready/semantic";
 import { fileToRoute } from "@next-ai-ready/core";
 import { renderLlmsTxt } from "../src/llms-txt.js";
@@ -126,9 +126,26 @@ describe("renderPageMarkdown()", () => {
     expect(text).toContain("description: Install Acme in under 60 seconds.");
     expect(text).toContain("canonical_url: https://acme.com/docs/install");
     expect(text).toContain("url: https://acme.com/docs/install");
-    expect(text).toContain("last_updated: 2026-05-01");
-    expect(text).toContain("updated: 2026-05-01");
+    expect(parseMdx(text).frontmatter).toMatchObject({
+      last_updated: "2026-05-01", updated: "2026-05-01",
+    });
     expect(text).toContain("# Install Acme");
+  });
+
+  it("round-trips punctuation, multiline metadata and topics in public Markdown", async () => {
+    const graph = await makeGraph();
+    const page = graph.nodes[graph.routes["/docs/install"]];
+    page.title = "Sample $79 indexing investigation: next-ai-ready";
+    page.summary = "Public #1\n---\nSecond line";
+    page.author = { name: "Team: Docs" };
+    page.topics = ["yes", "plans, fees", "Update: now"];
+    const rendered = renderPageMarkdown(graph, "/docs/install")!;
+    const { frontmatter, body } = parseMdx(rendered);
+    expect(frontmatter).toMatchObject({
+      title: page.title, description: page.summary, summary: page.summary,
+      author: page.author.name, topics: page.topics,
+    });
+    expect(body.trim()).toBe(page.body?.trim());
   });
 
   it("returns null for unknown routes", async () => {

@@ -52,11 +52,11 @@
         "./url": ["absoluteUrl"]
       },
       "declarationHashes": {
-        ".": "b04166e6db49e046e44c677678bb32960a14ad9ee533c49e4ebeeabcf8338402",
+        ".": "8d65c20bd4846b4ee9e84dbd9ef9311b6568ad9a6aefaff5c89bb0c1be26534e",
         "./scanner": "a17d5dde25331586ea25d47d3bef0ef75954d6c58bfadf49e41a9091a648a990",
         "./bots": "9f5a41580a5868ec4332cc6a01c7413fb734a4e342bfd79b93b71c3c1dbb70bb",
         "./json": "37009d235b2f2f25b9b3ec8524bc76eeedd7495dd67822beda23962995931548",
-        "./robots": "58c26de27dd2e1d123a0974ba622ce99cb431bb7b5f056edb56883db4f382ffd",
+        "./robots": "f97a8a9d90a236d59adc8db4efe2de09655470e8c369ea7299e4176e3bed34c9",
         "./url": "15fa7e59521aca1442e24ec78a557b7e6f70f5c572b44260da92b482da2a583b"
       }
     },
@@ -80,7 +80,7 @@
         ]
       },
       "declarationHashes": {
-        ".": "a8d6df9c42ff34044b7667dee6e2bcf84aa477548b91cc9d6df3b996a09fd621"
+        ".": "f53e7a1702cf745e115e468f9e8fef28d842d44754a9272b826002fab7c321ce"
       }
     },
     "@next-ai-ready/mcp": {
@@ -287,7 +287,7 @@
         "./handlers/openapi": "44e1c66e536e6dbe116a505043237d9cda9716fd75160e6b3458e97f801592b8",
         "./handlers/tools": "ae579d4293ffef7ed2c3f666625776164d56f3df774c780bd5aa99b7cb7b65d5",
         "./handlers/action": "6ec5b9a918b385e734fcbec876ab8d1fa66b16e4ab91ee42a25a32142a50058f",
-        "./handlers/mcp": "092ea9cad5bb4c1a8fa02d188f8100a86fbefa0e8c86f0278c00863b4e876fbe",
+        "./handlers/mcp": "b085f8a2a496f9fa0289266c16c678f944c9bbccc5d06ebf159e2e88c6e6719a",
         "./handlers/ai-plugin": "776adab9f0c18770da87dc30e6a69f31e13633abbc20fb5097cf9302bd75309d",
         "./hooks": "83a62872585b56c662d4c07882dd7546af0f5433e141d8a95360ad64cd75b251"
       }

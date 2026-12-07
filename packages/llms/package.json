@@ -43,7 +43,8 @@
   },
   "dependencies": {
     "@next-ai-ready/core": "workspace:*",
-    "@next-ai-ready/semantic": "workspace:*"
+    "@next-ai-ready/semantic": "workspace:*",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@next-ai-ready/mdx": "workspace:*",

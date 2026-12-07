@@ -1,0 +1,113 @@
+{
+  "status": "pass",
+  "source": {
+    "repoHead": "c3bbfd5b93ad8723307da932d82db4fe307f11fc",
+    "snapshotPageMarkdownSha256": "5716e8cc8d6ce850ca39aa0475110ad67717ab76812309da2659c8d9a9f803a0",
+    "appGraphSha256": "1f94f20e7476395ebc42062353ef6a32eca7915835a1692935199e6790838292",
+    "docsGraphSha256": "32f5d19e6bbbfc9257ac53961b5b6d71650fff08f6e368cec0652d360d5ffefc",
+    "packageContainsWorkingTreeChanges": true
+  },
+  "package": {
+    "name": "@next-ai-ready/llms",
+    "version": "0.1.0-alpha.18",
+    "tarball": "next-ai-ready-llms-0.1.0-alpha.18.tgz",
+    "sha256": "0643a9eb6117d848b0513156deb291b8bfa4dae2866471f9e3a8fd131b54e092",
+    "dependencies": {
+      "yaml": "2.9.1",
+      "@next-ai-ready/core": "0.1.0-alpha.16",
+      "@next-ai-ready/semantic": "0.1.0-alpha.16"
+    },
+    "publishedMetaPin": "0.1.0-alpha.22",
+    "localDistSha256": "1b7b0984658b842b6804a0b58320d23bfa13e5ad1c23d8dbb7af923e057f768b",
+    "originalInstalledLlmsDistSha256": "cc3dc33792aedc05a52f67cc10628d101e7a8e92baef08bd7fc9383a767c875f"
+  },
+  "productionSiteUrl": "https://triage.nextaiready.com",
+  "comparedFrontmatterFields": [
+    "title",
+    "description",
+    "canonical_url",
+    "url",
+    "last_updated",
+    "updated",
+    "author",
+    "summary",
+    "topics"
+  ],
+  "parsers": [
+    "yaml 2.9.1 with schema yaml-1.1",
+    "gray-matter 4.0.3"
+  ],
+  "counts": {
+    "applicationGraph": {
+      "routes": 18,
+      "withTopicsArrays": 14,
+      "withDateStrings": 12
+    },
+    "documentationGraph": {
+      "routes": 52,
+      "withTopicsArrays": 52,
+      "withDateStrings": 52
+    },
+    "netlifyStatic": {
+      "routes": 18,
+      "withTopicsArrays": 14,
+      "withDateStrings": 12
+    },
+    "nextProductionNegotiated": {
+      "routes": 17,
+      "withTopicsArrays": 13,
+      "withDateStrings": 11
+    },
+    "nextProductionDirect": {
+      "routes": 17,
+      "withTopicsArrays": 13,
+      "withDateStrings": 11
+    }
+  },
+  "nextRootMarkdownNegotiation": {
+    "packed": 404,
+    "publishedBaseline": 404,
+    "graphAndStaticFrontmatterPass": true
+  },
+  "legacyCase": {
+    "route": "/cases/sample-indexing-report",
+    "title": "Sample $79 indexing investigation: next-ai-ready",
+    "baselineYamlFails": true,
+    "directMarkdownStatus": 200,
+    "fixedYamlMatchesGraph": true
+  },
+  "publicTypeComparison": {
+    "semanticComparison": "pass",
+    "declarationsVisited": 9,
+    "updated": [
+      {
+        "package": "@next-ai-ready/core",
+        "entry": ".",
+        "previous": "b04166e6db49e046e44c677678bb32960a14ad9ee533c49e4ebeeabcf8338402",
+        "updated": "8d65c20bd4846b4ee9e84dbd9ef9311b6568ad9a6aefaff5c89bb0c1be26534e"
+      },
+      {
+        "package": "@next-ai-ready/core",
+        "entry": "./robots",
+        "previous": "58c26de27dd2e1d123a0974ba622ce99cb431bb7b5f056edb56883db4f382ffd",
+        "updated": "f97a8a9d90a236d59adc8db4efe2de09655470e8c369ea7299e4176e3bed34c9"
+      },
+      {
+        "package": "@next-ai-ready/llms",
+        "entry": ".",
+        "previous": "a8d6df9c42ff34044b7667dee6e2bcf84aa477548b91cc9d6df3b996a09fd621",
+        "updated": "f53e7a1702cf745e115e468f9e8fef28d842d44754a9272b826002fab7c321ce"
+      },
+      {
+        "package": "@next-ai-ready/next",
+        "entry": "./handlers/mcp",
+        "previous": "092ea9cad5bb4c1a8fa02d188f8100a86fbefa0e8c86f0278c00863b4e876fbe",
+        "updated": "b085f8a2a496f9fa0289266c16c678f944c9bbccc5d06ebf159e2e88c6e6719a"
+      }
+    ]
+  },
+  "counterexample": {
+    "baseline": "2/16 regression checks failed, including the published English title with a colon and an ISO date parsed as an object.",
+    "repaired": "16/16 passed, including date strings, author, multiline summary, and topic array."
+  }
+}

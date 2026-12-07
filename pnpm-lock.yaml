@@ -200,6 +200,9 @@ importers:
       '@next-ai-ready/semantic':
         specifier: workspace:*
         version: link:../semantic
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@next-ai-ready/mdx':
         specifier: workspace:*

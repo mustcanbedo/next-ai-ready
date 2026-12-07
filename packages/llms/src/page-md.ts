@@ -1,4 +1,5 @@
 import type { SemanticGraph, SemanticNode } from "@next-ai-ready/core";
+import { stringify } from "yaml";
 
 export interface PageMarkdownRecoveryOptions {
   /** Route resolved by the page Markdown handler, without the `.md` suffix. */
@@ -24,7 +25,7 @@ const MAX_URL_CODE_POINTS = 2_048;
 
 /**
  * Render the AI-ingestion form of one page: a Markdown document prefixed
- * with a small metadata header (YAML-like, but human-readable) so an LLM
+ * with a small YAML metadata header so an LLM
  * reading the raw file has everything it needs to cite it.
  *
  * Served at `/<route>.md` for any page in the graph.
@@ -137,24 +138,20 @@ function findPageMarkdownSuggestions(
 }
 
 function formatPage(page: SemanticNode): string {
-  const meta: string[] = ["---"];
-  meta.push(`title: ${page.title ?? page.route}`);
-  if (page.summary) meta.push(`description: ${page.summary}`);
-  if (page.citeUrl) {
-    meta.push(`canonical_url: ${page.citeUrl}`);
-    meta.push(`url: ${page.citeUrl}`);
-  }
-  if (page.updatedAt) {
-    meta.push(`last_updated: ${page.updatedAt}`);
-    meta.push(`updated: ${page.updatedAt}`);
-  }
-  if (page.author?.name) meta.push(`author: ${page.author.name}`);
-  if (page.summary) meta.push(`summary: ${page.summary}`);
-  if (page.topics?.length) meta.push(`topics: [${page.topics.join(", ")}]`);
-  meta.push("---");
-  meta.push("");
-  if (page.body) meta.push(page.body);
-  return meta.join("\n") + "\n";
+  const metadata = {
+    title: page.title ?? page.route,
+    description: page.summary || undefined,
+    canonical_url: page.citeUrl || undefined,
+    url: page.citeUrl || undefined,
+    last_updated: page.updatedAt || undefined,
+    updated: page.updatedAt || undefined,
+    author: page.author?.name || undefined,
+    summary: page.summary || undefined,
+    topics: page.topics?.length ? page.topics : undefined,
+  };
+  // Frontmatter readers such as gray-matter use YAML 1.1 scalar types.
+  const header = stringify(metadata, { schema: "yaml-1.1", lineWidth: 0, blockQuote: false });
+  return `---\n${header}---\n\n` + (page.body ? page.body + "\n" : "");
 }
 
 function similarityScore(requestedRoute: string, candidateRoute: string): number {

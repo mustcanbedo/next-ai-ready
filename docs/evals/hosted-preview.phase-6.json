@@ -1,0 +1,156 @@
+{
+  "asOf": "2026-12-07T15:54:54.448Z",
+  "scope": "Authorized previews. Hosted documentation passed with its scoped review link. Netlify rejected the final QA deployment.",
+  "docs": {
+    "deployment": {
+      "id": "dpl_3GNSptHBNymicoCwnvC1LCLH7ju9",
+      "origin": "https://next-ai-ready-pn3h5519v-mustcanbedos-projects.vercel.app",
+      "inspector": "https://vercel.com/mustcanbedos-projects/next-ai-ready/3GNSptHBNymicoCwnvC1LCLH7ju9",
+      "target": "preview",
+      "readyState": "READY",
+      "buildDurationSeconds": 42,
+      "createdAtUtc": "2026-12-07T15:48:39Z",
+      "productionUrl": null,
+      "officialCli": "68.0.0 Linux/amd64",
+      "deploymentProtection": [
+        "vercel_authentication"
+      ]
+    },
+    "access": {
+      "noCookieAnonymousHttp": 302,
+      "noCookieAnonymousRedirectHostname": "vercel.com",
+      "shareAuth": "Official deployment-scoped Shareable Link",
+      "shareRequestedTtlSeconds": 259200,
+      "shareLinkValueStoredInReceipt": false,
+      "shareBootstrapHttp": 307,
+      "shareBootstrapCookieIssued": true,
+      "testedInNewClientWithoutVercelLogin": true,
+      "teamOrProjectProtectionChanged": false,
+      "previousSharesRevoked": false
+    },
+    "remoteRouteVerification": {
+      "okStatus": {
+        "/en": 200,
+        "/zh": 200,
+        "/en/docs/guides/agent-task": 200,
+        "/zh/docs/guides/agent-task": 200,
+        "/en/docs/guides/agent-task.md": 200,
+        "/zh/docs/guides/agent-task.md": 200,
+        "/llms-full.txt": 200
+      },
+      "checksumManifestHttp": 200,
+      "downloads": {
+        "next-ai-ready-skill.tar.gz": {
+          "http": 200,
+          "bytes": 6983,
+          "sha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498"
+        },
+        "next-ai-ready-catalog-demo.tar.gz": {
+          "http": 200,
+          "bytes": 250063,
+          "sha256": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91"
+        }
+      },
+      "verifiedAppQaDestinations": [
+        "https://triage-netlify.nextaiready.com/agent?qa=1",
+        "https://triage-netlify.nextaiready.com/zh/agent?qa=1"
+      ],
+      "followedApplicationWorkflow": false
+    }
+  },
+  "app": {
+    "qaPublish": {
+      "status": "blocked",
+      "api": {
+        "operation": "createSiteDeploy",
+        "method": "post",
+        "status": 403,
+        "reason": "Account credit usage exceeded - new deploys are blocked until credits are added"
+      },
+      "newDeploymentCreated": false
+    },
+    "independentQa": {
+      "project": "nextaiready-triage-netlify-qa",
+      "url": "https://triage-netlify.nextaiready.com",
+      "unchangedPublishedDeployId": "6b0d564d91e88cb452c83e13",
+      "agentStatus": 404,
+      "rollback": "https://app.netlify.com/projects/nextaiready-triage-netlify-qa/deploys/6b0d564d91e88cb452c83e13",
+      "earlierDraft": {
+        "id": "6b16d2100a72e33fc8175f51",
+        "anonymousStatus": 401,
+        "finalArtifact": false
+      }
+    },
+    "businessProduction": {
+      "project": "nextaiready-index-triage",
+      "url": "https://triage.nextaiready.com",
+      "unchangedPublishedDeployId": "6b14186a4121b361529daea1",
+      "agentStatus": 404,
+      "earlierDraft": {
+        "id": "6b16d095655235caaef429a6",
+        "anonymousStatus": 401,
+        "finalArtifact": false
+      }
+    },
+    "finalLocalArtifact": {
+      "docsOrigin": "https://next-ai-ready-pn3h5519v-mustcanbedos-projects.vercel.app",
+      "resources": 178,
+      "downloadSha256": {
+        "downloads/benchmark-diagnostic.phase-4.json": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906",
+        "downloads/benchmark-pilot.phase-4.json": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d",
+        "downloads/benchmark-ten-pairs.phase-5.json": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+      },
+      "sdk": "0.1.0-alpha.22",
+      "llms": "0.1.0-alpha.18"
+    }
+  },
+  "quotaResetReportedByNetlify": "2026-12-14T00:00:00.000-08:00",
+  "browser": {
+    "freshProfiles": [
+      "desktop English",
+      "mobile Chinese"
+    ],
+    "officialShareLinkDocumentAccess": "200 in both profiles",
+    "skillAndExampleArchiveHashes": "match in both profiles",
+    "appLinkDestination": "https://triage-netlify.nextaiready.com",
+    "appLinkedRouteStatus": [
+      404,
+      404
+    ],
+    "fullAppWorkflowValidatedOnThisPublicQADeployment": false
+  },
+  "productionGuard": {
+    "before": "2026-12-07T15:19:03.924Z",
+    "after": "2026-12-07T15:54:54.448Z",
+    "responses": [
+      {
+        "url": "https://nextaiready.com/zh",
+        "status": 200
+      },
+      {
+        "url": "https://nextaiready.com/zh/docs/guides/agent-task",
+        "status": 404
+      },
+      {
+        "url": "https://nextaiready.com/downloads/SHA256SUMS.txt",
+        "status": 404
+      },
+      {
+        "url": "https://triage.nextaiready.com/zh",
+        "status": 200
+      },
+      {
+        "url": "https://triage.nextaiready.com/zh/agent",
+        "status": 404
+      },
+      {
+        "url": "https://registry.npmjs.org/-/package/next-ai-ready/dist-tags",
+        "status": 200,
+        "tags": {
+          "latest": "0.1.0-alpha.22",
+          "alpha": "0.1.0-alpha.22"
+        }
+      }
+    ]
+  }
+}

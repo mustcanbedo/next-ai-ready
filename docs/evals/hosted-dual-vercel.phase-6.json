@@ -1,0 +1,714 @@
+{
+  "asOf": "2026-12-07T16:23:52.346462+00:00",
+  "scope": "Two hosted previews. Owner and separate Codex browser acceptance; upstream maintainer adoption is tracked independently.",
+  "docs": {
+    "project": "next-ai-ready",
+    "source": "343b3b343f1ea1ca73b7a12b1c609b7134d6c912",
+    "previewOnlyMarkdownLinksProjected": {
+      "count": 6,
+      "paths": {
+        "examples/docs-site/content/en/index.mdx": 1,
+        "examples/docs-site/content/en/docs/guides/agent-task.mdx": 2,
+        "examples/docs-site/content/zh/index.mdx": 1,
+        "examples/docs-site/content/zh/docs/guides/agent-task.mdx": 2
+      }
+    },
+    "deployment": {
+      "id": "dpl_894oA7RBKdbwxw7rSkHZ1cDGmaJp",
+      "origin": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app",
+      "inspector": "https://vercel.com/mustcanbedos-projects/next-ai-ready/894oA7RBKdbwxw7rSkHZ1cDGmaJp",
+      "createdAtUtc": "2026-12-07T16:05:34Z",
+      "target": "preview",
+      "readyState": "READY",
+      "buildDurationSeconds": 46,
+      "productionUrl": null,
+      "officialCli": "68.0.0 Linux/amd64, local isolated Docker"
+    },
+    "access": {
+      "protection": "Vercel Authentication",
+      "bareAnonymousHttp": 302,
+      "bareAnonymousRedirectHostname": "vercel.com",
+      "deploymentScopedShareCreated": true,
+      "shareRequestedTtlSeconds": 259200,
+      "shareValueInReceipt": false,
+      "previousShareRevoked": false,
+      "teamOrProjectProtectionChanged": false,
+      "shareBootstrapHttp": 307,
+      "shareBootstrapCookieIssued": true,
+      "testedWithoutVercelAccountLogin": true
+    },
+    "shareExpiresUtc": "2026-12-10T16:07:14Z",
+    "directGuideCheck": [
+      {
+        "locale": "zh",
+        "entryHttp": 307,
+        "cookieSet": true,
+        "guideHttp": 200,
+        "pointsToAppQa": true
+      },
+      {
+        "locale": "en",
+        "entryHttp": 307,
+        "cookieSet": true,
+        "guideHttp": 200,
+        "pointsToAppQa": true
+      }
+    ],
+    "checks": {
+      "okStatus": {
+        "/en": 200,
+        "/zh": 200,
+        "/en/docs/guides/agent-task": 200,
+        "/zh/docs/guides/agent-task": 200,
+        "/en/docs/guides/agent-task.md": 200,
+        "/zh/docs/guides/agent-task.md": 200,
+        "/llms-full.txt": 200
+      },
+      "checksumManifestHttp": 200,
+      "downloads": {
+        "next-ai-ready-skill.tar.gz": {
+          "status": 200,
+          "bytes": 6983,
+          "sha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498"
+        },
+        "next-ai-ready-catalog-demo.tar.gz": {
+          "status": 200,
+          "bytes": 250063,
+          "sha256": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91"
+        }
+      },
+      "verifiedQaLinks": [
+        "https://triage-preview.nextaiready.com/agent?qa=1",
+        "https://triage-preview.nextaiready.com/zh/agent?qa=1"
+      ],
+      "verifiedQaLinkCount": 6,
+      "followedApplicationWorkflow": false
+    }
+  },
+  "app": {
+    "deployment": {
+      "id": "dpl_5j14cVe8nqnSLieduDMwfRqAL4Be",
+      "projectId": "prj_ApqCj86NFAVwFhpwlizkgC7QCJud",
+      "url": "https://index-triage-vercel-pzjus8zf1-mustcanbedos-projects.vercel.app",
+      "state": "READY",
+      "target": "preview",
+      "createdUtc": "2026-12-07T16:17:30.245Z",
+      "qaAlias": "https://triage-preview.nextaiready.com",
+      "replacedDeploymentId": "dpl_4kHiy1LqtycucXiDUUjXxuySvxYW"
+    },
+    "buildInput": {
+      "sourcePreparedUtc": "2026-12-07T16:14:50.763Z",
+      "preview": {
+        "id": "dpl_5j14cVe8nqnSLieduDMwfRqAL4Be",
+        "projectId": "prj_ApqCj86NFAVwFhpwlizkgC7QCJud",
+        "url": "https://index-triage-vercel-pzjus8zf1-mustcanbedos-projects.vercel.app",
+        "state": "READY",
+        "target": "preview",
+        "createdUtc": "2026-12-07T16:17:30.245Z"
+      },
+      "filesIncluded": 86,
+      "roots": [
+        ".vercelignore",
+        "ai-ready.config.mjs",
+        "app",
+        "content",
+        "lib",
+        "next.config.mjs",
+        "package.json",
+        "package-lock.json",
+        "vercel.json"
+      ],
+      "sourceManifestSha256": "982d11dbd33490e2617d8472b314a78a1ba7c391c4223c5d31667a915438794e",
+      "manifestDigestAlgorithm": "SHA256 of UTF-8 JSON.stringify of entries sorted by path",
+      "packageLockSha256": "ff8b58f7d94118cce664582fc4c4067b79691b0decbcc5d225f54d174faf238f",
+      "changedSinceLastPreview": [
+        ".vercelignore",
+        "app/agent-link.js",
+        "app/agent-qa-anchor.js",
+        "app/language-controls.js",
+        "app/site-layout.js",
+        "lib/agent-routes.js"
+      ],
+      "temporaryQaOnlyChanges": {
+        ".vercelignore": "Exclude project bindings, env, dependencies, output, logs and tests.",
+        "lib/vercel-preview.js": "Block all applications before storage and omit the Blob writer.",
+        "vercel.json": "Exact preview.json copy, noindex"
+      },
+      "canonicalSync": [
+        "app/agent-link.js",
+        "app/agent-qa-anchor.js",
+        "app/language-controls.js",
+        "app/site-layout.js",
+        "lib/agent-routes.js",
+        "tests/agent-navigation.test.mjs"
+      ],
+      "build": {
+        "next": "16.4.6",
+        "react": "19.3.1",
+        "sdk": "0.1.0-alpha.22",
+        "llms": "0.1.0-alpha.18",
+        "command": "npm run build -- --webpack",
+        "bundler": "Webpack",
+        "vercelCli": "68.0.0",
+        "qaFlagInBuildAndRuntime": true,
+        "docsOrigin": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app"
+      }
+    },
+    "ownerHttpVerification": {
+      "checkedAt": "2026-12-07T16:22:48.101Z",
+      "site": "https://triage-preview.nextaiready.com",
+      "docs": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app",
+      "rows": [
+        {
+          "path": "/agent?qa=1",
+          "status": 200,
+          "correctGuide": true,
+          "noindex": true
+        },
+        {
+          "path": "/zh/agent?qa=1",
+          "status": 200,
+          "correctGuide": true,
+          "noindex": true
+        },
+        {
+          "path": "/downloads/benchmark-pilot.phase-4.json",
+          "status": 200,
+          "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d"
+        },
+        {
+          "path": "/downloads/benchmark-diagnostic.phase-4.json",
+          "status": 200,
+          "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906"
+        },
+        {
+          "path": "/downloads/benchmark-ten-pairs.phase-5.json",
+          "status": 200,
+          "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+        },
+        {
+          "eventStatus": 200,
+          "qaRecorded": false,
+          "withoutQa": 403
+        },
+        {
+          "target": "https://nextaiready.com/en/docs/introduction",
+          "status": 200,
+          "observedPageStatus": 200
+        }
+      ]
+    },
+    "providerChecks": {
+      "/agent?qa=1": {
+        "status": 200,
+        "robots": "noindex",
+        "guide": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app/en/docs/guides/agent-task"
+      },
+      "/zh/agent?qa=1": {
+        "status": 200,
+        "robots": "noindex",
+        "guide": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app/zh/docs/guides/agent-task"
+      },
+      "applications": {
+        "status": 403,
+        "data": {
+          "error": "Applications are disabled in this QA preview."
+        }
+      },
+      "qaEvent": {
+        "status": 200,
+        "data": {
+          "recorded": false
+        }
+      },
+      "nonQaCheck": {
+        "status": 403,
+        "data": {
+          "code": "preview",
+          "error": "Open the preview link with ?qa=1."
+        }
+      },
+      "nonQaEvent": {
+        "status": 403,
+        "data": {
+          "code": "preview",
+          "error": "Open the preview link with ?qa=1."
+        }
+      },
+      "/agent/benchmark?qa=1": {
+        "status": 200,
+        "robots": "noindex"
+      },
+      "/zh/agent/benchmark?qa=1": {
+        "status": 200,
+        "robots": "noindex"
+      },
+      "qa-check-en": {
+        "status": 200,
+        "finalUrl": "https://nextaiready.com",
+        "signals": {
+          "httpStatus": 200,
+          "redirectCount": 0,
+          "robots": "allowed",
+          "robotsStatus": 200,
+          "html": "observed",
+          "visibleText": "observed",
+          "title": "observed",
+          "heading": "observed",
+          "truncated": false,
+          "declarations": [
+            "llms",
+            "openapi",
+            "tools"
+          ],
+          "declarationSources": {
+            "llms": [
+              "html"
+            ],
+            "openapi": [
+              "html"
+            ],
+            "tools": [
+              "html"
+            ]
+          }
+        }
+      },
+      "qa-check-zh": {
+        "status": 200,
+        "finalUrl": "https://nextaiready.com",
+        "signals": {
+          "httpStatus": 200,
+          "redirectCount": 0,
+          "robots": "allowed",
+          "robotsStatus": 200,
+          "html": "observed",
+          "visibleText": "observed",
+          "title": "observed",
+          "heading": "observed",
+          "truncated": false,
+          "declarations": [
+            "llms",
+            "openapi",
+            "tools"
+          ],
+          "declarationSources": {
+            "llms": [
+              "html"
+            ],
+            "openapi": [
+              "html"
+            ],
+            "tools": [
+              "html"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "regression": {
+    "supersededAppDeployment": "dpl_4kHiy1LqtycucXiDUUjXxuySvxYW",
+    "firstRealBrowserAttempt": "The form, export and return to the guide passed in both languages. The benchmark click lost ?qa=1 in both languages.",
+    "serverRenderedLinksBefore": {
+      "asOf": "2026-12-07T16:13:55.954251+00:00",
+      "passed": false,
+      "rows": [
+        {
+          "path": "/",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent": false
+          }
+        },
+        {
+          "path": "/zh",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent": false
+          }
+        },
+        {
+          "path": "/agent",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent/benchmark": false,
+            "/zh/agent": false
+          }
+        },
+        {
+          "path": "/zh/agent",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent/benchmark": false,
+            "/agent": false
+          }
+        },
+        {
+          "path": "/agent/benchmark",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent": false,
+            "/zh/agent/benchmark": false
+          }
+        },
+        {
+          "path": "/zh/agent/benchmark",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent": false,
+            "/agent/benchmark": false
+          }
+        }
+      ]
+    },
+    "serverRenderedLinksAfter": {
+      "asOf": "2026-12-07T16:22:40.179172+00:00",
+      "passed": true,
+      "rows": [
+        {
+          "path": "/",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent": true
+          }
+        },
+        {
+          "path": "/zh",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent": true
+          }
+        },
+        {
+          "path": "/agent",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent/benchmark": true,
+            "/zh/agent": true
+          }
+        },
+        {
+          "path": "/zh/agent",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent/benchmark": true,
+            "/agent": true
+          }
+        },
+        {
+          "path": "/agent/benchmark",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/agent": true,
+            "/zh/agent/benchmark": true
+          }
+        },
+        {
+          "path": "/zh/agent/benchmark",
+          "status": 200,
+          "htmlLinksWithQa": {
+            "/zh/agent": true,
+            "/agent/benchmark": true
+          }
+        }
+      ]
+    }
+  },
+  "browser": {
+    "checkedAt": "2026-12-07T16:23:08.878Z",
+    "client": "Google Chrome 158.0.8127.108",
+    "playwright": "1.65.2",
+    "systemDns": {
+      "mode": "browser_default"
+    },
+    "standardTlsValidation": true,
+    "checkedPage": "https://nextaiready.com/en/docs/guides/mcp-integration",
+    "scenarios": [
+      {
+        "profile": "desktop-english",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "freshAnonymousContext": true,
+        "admittedViaDeploymentShare": true,
+        "guideStatus": 200,
+        "appPageStatus": 200,
+        "repairBrief": {
+          "qa": true,
+          "requestGoalWasBrowserLocal": true,
+          "http": 200,
+          "targetHttp": 200,
+          "exportedGoalMatched": true,
+          "exportedBusinessStatus": "not_tested",
+          "exportedSiteOriginOnly": true,
+          "filename": "next-ai-ready-repair-brief.json",
+          "sha256": "30fe6801ee51b111a4a42faf7b7ad0c3992686f10cba1435f9bf05df5ba3a84c"
+        },
+        "returnedToGuide": {
+          "origin": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app",
+          "path": "/en/docs/guides/agent-task",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        "archiveCheck": [
+          {
+            "name": "next-ai-ready-skill.tar.gz",
+            "sha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498",
+            "bytes": 6983
+          },
+          {
+            "name": "next-ai-ready-catalog-demo.tar.gz",
+            "sha256": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91",
+            "bytes": 250063
+          }
+        ],
+        "benchmark": {
+          "expected": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/agent/benchmark",
+            "status": 200
+          },
+          "actual": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/agent/benchmark",
+            "status": 200,
+            "contentType": "text/html"
+          },
+          "redirects": [],
+          "clientNavigation": true,
+          "qaInHref": true,
+          "qaAfterClick": true,
+          "qaAfterReload": true,
+          "reloadedStatus": 200,
+          "reports": [
+            {
+              "filename": "benchmark-pilot.phase-4.json",
+              "runs": 4,
+              "bytes": 11631,
+              "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d"
+            },
+            {
+              "filename": "benchmark-diagnostic.phase-4.json",
+              "runs": 4,
+              "bytes": 31402,
+              "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906"
+            },
+            {
+              "filename": "benchmark-ten-pairs.phase-5.json",
+              "runs": 40,
+              "bytes": 281796,
+              "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+            }
+          ]
+        },
+        "benchmarkReturnedToAgent": {
+          "expected": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/agent",
+            "status": 200
+          },
+          "actual": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/agent",
+            "status": 200,
+            "contentType": "text/html"
+          },
+          "redirects": [],
+          "qaInHref": true,
+          "qaAfterClick": true
+        },
+        "providerTelemetryPostsBlockedInTest": 0
+      },
+      {
+        "profile": "phone-chinese",
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "freshAnonymousContext": true,
+        "admittedViaDeploymentShare": true,
+        "guideStatus": 200,
+        "appPageStatus": 200,
+        "repairBrief": {
+          "qa": true,
+          "requestGoalWasBrowserLocal": true,
+          "http": 200,
+          "targetHttp": 200,
+          "exportedGoalMatched": true,
+          "exportedBusinessStatus": "not_tested",
+          "exportedSiteOriginOnly": true,
+          "filename": "next-ai-ready-repair-brief.json",
+          "sha256": "2b7c68d63cbe692e24f655c50e351d7b5ac12f677e29fe808bb4f685638f19c8"
+        },
+        "returnedToGuide": {
+          "origin": "https://next-ai-ready-lwottyw2x-mustcanbedos-projects.vercel.app",
+          "path": "/zh/docs/guides/agent-task",
+          "status": 200,
+          "contentType": "text/html"
+        },
+        "archiveCheck": [
+          {
+            "name": "next-ai-ready-skill.tar.gz",
+            "sha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498",
+            "bytes": 6983
+          },
+          {
+            "name": "next-ai-ready-catalog-demo.tar.gz",
+            "sha256": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91",
+            "bytes": 250063
+          }
+        ],
+        "benchmark": {
+          "expected": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/zh/agent/benchmark",
+            "status": 200
+          },
+          "actual": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/zh/agent/benchmark",
+            "status": 200,
+            "contentType": "text/html"
+          },
+          "redirects": [],
+          "clientNavigation": true,
+          "qaInHref": true,
+          "qaAfterClick": true,
+          "qaAfterReload": true,
+          "reloadedStatus": 200,
+          "reports": [
+            {
+              "filename": "benchmark-pilot.phase-4.json",
+              "runs": 4,
+              "bytes": 11631,
+              "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d"
+            },
+            {
+              "filename": "benchmark-diagnostic.phase-4.json",
+              "runs": 4,
+              "bytes": 31402,
+              "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906"
+            },
+            {
+              "filename": "benchmark-ten-pairs.phase-5.json",
+              "runs": 40,
+              "bytes": 281796,
+              "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+            }
+          ]
+        },
+        "benchmarkReturnedToAgent": {
+          "expected": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/zh/agent",
+            "status": 200
+          },
+          "actual": {
+            "origin": "https://triage-preview.nextaiready.com",
+            "path": "/zh/agent",
+            "status": 200,
+            "contentType": "text/html"
+          },
+          "redirects": [],
+          "qaInHref": true,
+          "qaAfterClick": true
+        },
+        "providerTelemetryPostsBlockedInTest": 4
+      }
+    ],
+    "withoutJavascript": [
+      {
+        "profile": "desktop-english",
+        "passedSteps": [
+          "app_home_links_to_agent_qa_without_javascript",
+          "benchmark_open_from_server_rendered_qa_link",
+          "benchmark_returns_to_agent_qa"
+        ]
+      },
+      {
+        "profile": "phone-chinese",
+        "passedSteps": [
+          "app_home_links_to_agent_qa_without_javascript",
+          "benchmark_open_from_server_rendered_qa_link",
+          "benchmark_returns_to_agent_qa"
+        ]
+      }
+    ]
+  },
+  "production": {
+    "appAndDocs": {
+      "qa": {
+        "projectId": "prj_ApqCj86NFAVwFhpwlizkgC7QCJud",
+        "production": "dpl_Dg8uhmav2fA9zhtzBhdgnnx2NhSe",
+        "protection": "all_except_custom_domains"
+      },
+      "docs": {
+        "projectId": "prj_lIHKc7UsPC5xgZXMb6t652m4qqxv",
+        "production": "dpl_3Y8Y7CktnmxNy4FvAmyLopaZtstf",
+        "protection": "all_except_custom_domains"
+      },
+      "business": {
+        "authenticatedProjectLookup": true,
+        "name": "nextaiready-index-triage",
+        "siteId": "625c983a-c206-4b93-a968-9e55101ff658",
+        "production": "https://triage.nextaiready.com",
+        "customDomain": "triage.nextaiready.com",
+        "publishedDeployId": "6b14186a4121b361529daea1",
+        "deployRetentionDays": null,
+        "build": {
+          "gitConnected": false,
+          "hasBuildCommand": false,
+          "publishDistPublic": false
+        }
+      }
+    },
+    "aliases": {
+      "apexAlias": "nextaiready.com",
+      "apexDeploymentId": "dpl_3Y8Y7CktnmxNy4FvAmyLopaZtstf",
+      "target": "production",
+      "readyState": "READY",
+      "deploymentHost": "next-ai-ready-hvwvvkcih-mustcanbedos-projects.vercel.app",
+      "wwwAlias": "www.nextaiready.com",
+      "wwwDeploymentId": "dpl_3Y8Y7CktnmxNy4FvAmyLopaZtstf",
+      "wwwRedirect": "nextaiready.com",
+      "previewDeploymentId": "dpl_894oA7RBKdbwxw7rSkHZ1cDGmaJp",
+      "matchesEstablishedProductionBaseline": true
+    },
+    "httpAndNpmBaselineUtc": "2026-12-07T15:19:03.924Z",
+    "checkedAtUtc": "2026-12-07T16:22:43.674Z",
+    "httpAndNpm": [
+      {
+        "url": "https://nextaiready.com/zh",
+        "status": 200
+      },
+      {
+        "url": "https://nextaiready.com/zh/docs/guides/agent-task",
+        "status": 404
+      },
+      {
+        "url": "https://nextaiready.com/downloads/SHA256SUMS.txt",
+        "status": 404
+      },
+      {
+        "url": "https://triage.nextaiready.com/zh",
+        "status": 200
+      },
+      {
+        "url": "https://triage.nextaiready.com/zh/agent",
+        "status": 404
+      },
+      {
+        "url": "https://registry.npmjs.org/-/package/next-ai-ready/dist-tags",
+        "status": 200,
+        "tags": {
+          "latest": "0.1.0-alpha.22",
+          "alpha": "0.1.0-alpha.22"
+        }
+      }
+    ],
+    "matchesPreviousObservations": true
+  },
+  "priorNetlifyAttempt": "hosted-preview.phase-6.json"
+}

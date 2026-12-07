@@ -64,5 +64,12 @@
 
 公开 npm 的 alpha.22 在 stdio 握手前退出。我们把修复源码打成九个本地包，在仓库外的空项目离线安装，使用官方 MCP 客户端取得两组正确商品、一个空结果，并验证非法输入被拒绝。这些包仍沿用原 manifest 版本。业务验收依据是源码提交和九个实际包的校验值，公开 registry 发版和复验仍待完成。[独立消费者回执](./evals/sdk-packed-consumer.phase-5.json)
 
-
 **静态项目停止路径。** 我们给两个独立的 6.2 Sol 极高推理 Codex 会话同一个纯 HTML 价目表，只授权 Analyze。旧 Skill 的两次都正确停止，预先约定的七项各通过六项：一轮漏了优先核实现有后端，另一轮漏了合法空结果的验收。补充这两条后，两次全新会话用同一提示词、HTML 和量表均得到 7/7。四次前后项目文件摘要逐轮一致，业务结果都是 `blocked`。独立正例连续两次通过实际 stdio 商品调用，另一旧 HTTP 测试目录因缺依赖未运行。新版 Skill 已打包为 `c3bbfd5`，商品演示仍固定 `e80dad4`。各会话显式读取本地安装的 Skill。[四次实测回执](./evals/skill-static-analysis.phase-5.json)
+
+**本地发版候选。** 完整门禁发现旧版本号下新增 YAML 运行依赖会与 npm 上的公开 manifest 不一致。按仓库现有 Changesets 在独立本地分支准备 `next-ai-ready@0.1.0-alpha.23`（llms 为 alpha.19），同时纳入原已排队的默认语言修正。候选 `d2b79b0` 通过完整 `verify:release`、npm 与 pnpm 分别在 Next.js 14、15、16 的六次仓库外安装（均通过 init、doctor 与生产构建），以及两轮从九个候选 tarball 进行的独立离线安装和实际 stdio 查询。工作树中的开发版本与准备发布的版本分别保留。本轮没有更改 npm dist-tag。[版本、包指纹与实测](./evals/sdk-release-candidate.phase-5.json)
+
+我另外取了线上已存在的英文案例标题重新生成 Markdown。旧生成器遇到标题中的冒号时会生成无法解析的元数据。修复后两种解析器均能还原标题、数组和日期字符串。应用 18 页、文档 52 页和应用静态导出 18 页都与实际语义图谱对应。真实 Next 服务还暴露出另一处问题：旧首页的 Markdown 协商返回 404，而 `/index.md` 虽然返回 200 却给出恢复页。应用路由修正后，原 npm 依赖和修复包均通过两种根页请求。Owner 在当前预览请求 `/`（Markdown）、`/index.md` 和原错误案例，逐页核对了标题、canonical 和完整正文。[修复前后记录](./evals/markdown-frontmatter.phase-5.json)
+
+**首周基线。** 11 月 30 日至 12 月 6 日（UTC），从原应用的生产匿名记录按首次访问日汇总得到 43 个标签页会话，均归类为 direct，其中记录到启动索引检查的会话为 0。一个人可以产生多个会话，未标记的内部流量也可能计入。同期 npm 主包下载 84 次。文档站带有 Analytics 采集组件，但本次 Vercel 控制面和仪表板均超时，访客数和浏览量留空。新 Agent 页面尚未上线，其转化率目前无生产分母。[按日计数、来源和缺失项](./evals/traffic-baseline.phase-5.json)
+
+**试点名单。** 已逐项核实 30 个不同的 Next.js 项目。名单中区分了开发者亲自在用时报告的问题、维护者提案，以及上游已交付的原生实现。目前发出的复跑邀请为 Best of JS 一项，其余 29 项只有资料核对。实际接入、付费意向与七天复用均需外部证据。[任务和一手来源](./agent-toolkit-pilot-candidates.zh-CN.md)

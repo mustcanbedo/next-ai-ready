@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "asOf": "2026-12-07T13:15:42.126930+00:00",
+  "startUtc": "2026-11-30",
+  "endInclusiveUtc": "2026-12-06",
+  "app": {
+    "schemaVersion": "1.0",
+    "checkedAt": "2026-12-07T13:08:35.979Z",
+    "property": "triage.nextaiready.com",
+    "source": "First-party production Netlify Blobs triage-visits, aggregated by session start (UTC)",
+    "windowUtc": {
+      "start": "2026-11-30",
+      "endInclusive": "2026-12-06"
+    },
+    "byDay": {
+      "2026-11-30": {
+        "recordedTabSessions": 6,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-01": {
+        "recordedTabSessions": 0,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-02": {
+        "recordedTabSessions": 2,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-03": {
+        "recordedTabSessions": 6,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-04": {
+        "recordedTabSessions": 16,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-05": {
+        "recordedTabSessions": 6,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      },
+      "2026-12-06": {
+        "recordedTabSessions": 7,
+        "startedChecks": 0,
+        "completedChecks": 0,
+        "failedChecks": 0
+      }
+    },
+    "totals": {
+      "recordedTabSessions": 43,
+      "startedChecks": 0,
+      "completedChecks": 0,
+      "failedChecks": 0
+    },
+    "origins": {
+      "google": 0,
+      "direct": 43,
+      "other": 0
+    },
+    "nonTestRecordsWithoutValidStart": 0,
+    "limits": [
+      "Counts are recorded browser-tab sessions for the existing indexing service. A visitor can have several tabs. Bookmarked or bot visits that did not register are outside this measure.",
+      "Production's separate QA store and test labels are excluded. Unmarked owner activity and all unrecognized bots cannot be identified.",
+      "Check state was observed at retrieval time for the visit cohort. New Agent Readiness, independent adoption, paid demand, and cross-site conversion are not measured by these visit records."
+    ]
+  },
+  "docs": {
+    "schemaVersion": 1,
+    "taskId": "m01.docs-traffic-baseline.v1",
+    "recordedAtUtc": "2026-12-07T13:15:02+00:00",
+    "status": "unavailable",
+    "scope": {
+      "site": "https://nextaiready.com",
+      "hostname": "nextaiready.com",
+      "vercelProject": "next-ai-ready",
+      "environment": "production"
+    },
+    "window": {
+      "timezone": "UTC",
+      "startInclusive": "2026-11-30T00:00:00Z",
+      "endExclusive": "2026-12-07T00:00:00Z",
+      "lastCompleteDay": "2026-12-06",
+      "completeDays": 7
+    },
+    "aggregate": {
+      "visitors": null,
+      "pageviews": null,
+      "dataSource": "Vercel Web Analytics",
+      "note": "Unavailable. No aggregate count was returned during the check."
+    },
+    "verified": {
+      "repositoryProjectLink": "The existing .vercel/project.json names next-ai-ready and has project and organization identifiers. Identifier values were omitted.",
+      "canonicalSite": {
+        "url": "https://nextaiready.com/en",
+        "httpStatus": 200,
+        "server": "Vercel",
+        "check": "HEAD; public deployment evidence only"
+      },
+      "historicalDomainOwnership": {
+        "source": "docs/google-search-growth.zh-CN.md",
+        "finding": "The documented 2026-09-27 production migration assigns nextaiready.com to the docs site.",
+        "currentVercelProjectDomainRecordConfirmed": false
+      },
+      "analyticsInstrumentation": {
+        "source": "examples/docs-site/app/[locale]/layout.tsx",
+        "finding": "Shared bilingual layout renders @vercel/analytics/next Analytics without an application beforeSend filter. Repository evidence does not establish successful collection in the target window."
+      }
+    },
+    "retrieval": [
+      {
+        "method": "Vercel CLI 68.0.0, pre-existing local installation",
+        "scope": "Read-only inspection of the linked project and exact single Analytics metric schema",
+        "status": "timed_out",
+        "deadlineSecondsPerCommand": 13
+      },
+      {
+        "method": "Vercel CLI 68.0.0 vercel metrics",
+        "scope": "Single project, production, nextaiready.com, fixed UTC window. Aggregate page views and distinct visitors, no grouping by individual identifiers.",
+        "status": "timed_out",
+        "deadlineSeconds": 17
+      },
+      {
+        "method": "Unauthenticated HTTPS HEAD to api.vercel.com",
+        "status": "timed_out",
+        "deadlineSeconds": 8
+      },
+      {
+        "method": "Official project Analytics dashboard in Chrome",
+        "status": "timed_out",
+        "observation": "A browser tab for the target project’s Analytics route existed. Viewing that tab and opening a fresh one timed out before displaying metrics. Login state and historical values could not be confirmed."
+      }
+    ],
+    "qa": {
+      "excluded": null,
+      "assessment": "Production environment and exact hostname are the intended scope, which would exclude preview and localhost visits. Production browser QA cannot be excluded from the available evidence. There is no verified QA tag or explicit application-side QA exclusion. Vercel documents automatic filtering of recognized bots using the User-Agent, which does not establish exclusion of human or ordinary-browser QA."
+    },
+    "references": [
+      "https://vercel.com/docs/analytics/accessing-metrics-with-vercel-cli",
+      "https://vercel.com/docs/analytics/using-web-analytics",
+      "https://vercel.com/docs/analytics",
+      "https://vercel.com/docs/analytics/web-analytics-api"
+    ]
+  },
+  "npm": {
+    "source": "https://api.npmjs.org/downloads/point/2026-11-30:2026-12-06/next-ai-ready",
+    "package": "next-ai-ready",
+    "downloads": 84,
+    "unit": "Public package downloads. Unique developers, installations and business tasks are unobserved."
+  },
+  "agentFunnel": {
+    "status": "prelaunch",
+    "productionAgentPage": "https://triage.nextaiready.com/agent",
+    "productionPageHttpStatusOnDec7": 404,
+    "postlaunchQualifiedVisits": null,
+    "postlaunchChecks": null,
+    "postlaunchBriefExports": null,
+    "postlaunchConfirmedInstalls": null,
+    "postlaunchPaidPilots": null
+  }
+}

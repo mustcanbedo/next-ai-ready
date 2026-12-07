@@ -109,5 +109,177 @@
   "counterexample": {
     "baseline": "2/16 regression checks failed, including the published English title with a colon and an ISO date parsed as an object.",
     "repaired": "16/16 passed, including date strings, author, multiline summary, and topic array."
+  },
+  "rootRoutingFollowup": {
+    "status": "pass",
+    "baselineOrigin": "http://127.0.0.1:41889",
+    "production": "https://triage.nextaiready.com",
+    "before": {
+      "rootHtml": {
+        "status": 200,
+        "recovery": false
+      },
+      "rootNegotiatedMarkdown": {
+        "status": 404,
+        "recovery": false
+      },
+      "indexMarkdown": {
+        "status": 200,
+        "recovery": true
+      },
+      "indexAiJson": {
+        "status": 404,
+        "recovery": false
+      },
+      "zhHtml": {
+        "status": 200,
+        "recovery": false
+      },
+      "zhNegotiatedMarkdown": {
+        "status": 200,
+        "recovery": false
+      }
+    },
+    "after": {
+      "published": {
+        "temporaryPort": 41890,
+        "llmsDistSha256": "cc3dc33792aedc05a52f67cc10628d101e7a8e92baef08bd7fc9383a767c875f",
+        "yamlDependency": null,
+        "htmlRoutes": 18,
+        "negotiatedAndDirectMarkdownRoutes": 18,
+        "aiJsonRoutes": 18,
+        "staticMarkdownAndAiJsonRoutes": 18,
+        "rootedMarkdownAliases": [
+          "/",
+          "/index.md",
+          "/.md"
+        ],
+        "rootAiJsonAlias": "/index.ai.json",
+        "rootTitle": "Google Indexing Checker",
+        "rootCanonical": "https://triage.nextaiready.com/",
+        "actualRootBodyMatchesGraph": true,
+        "originalNonrootRewritesPreserved": true
+      },
+      "packed": {
+        "temporaryPort": 41891,
+        "llmsDistSha256": "1b7b0984658b842b6804a0b58320d23bfa13e5ad1c23d8dbb7af923e057f768b",
+        "yamlDependency": "2.9.1",
+        "htmlRoutes": 18,
+        "negotiatedAndDirectMarkdownRoutes": 18,
+        "aiJsonRoutes": 18,
+        "staticMarkdownAndAiJsonRoutes": 18,
+        "rootedMarkdownAliases": [
+          "/",
+          "/index.md",
+          "/.md"
+        ],
+        "rootAiJsonAlias": "/index.ai.json",
+        "rootTitle": "Google Indexing Checker",
+        "rootCanonical": "https://triage.nextaiready.com/",
+        "actualRootBodyMatchesGraph": true,
+        "originalNonrootRewritesPreserved": true
+      }
+    }
+  },
+  "genericScaffoldFollowup": {
+    "scope": "SDK default generated required catch-all in independent Next.js 16.4.6 production fixtures. The own-site root aliases documented above are application-specific.",
+    "requestsByFixture": {
+      "stock": 11,
+      "bridge": 11,
+      "stock-without-index-node": 11,
+      "bridge-without-index-node": 11,
+      "bridge-with-public-file": 11
+    },
+    "stockObservations": [
+      {
+        "variant": "stock",
+        "path": "/",
+        "requestKind": "html",
+        "status": 200,
+        "marker": "Root HTML fixture",
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/",
+        "requestKind": "markdown",
+        "status": 404,
+        "marker": null,
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/",
+        "requestKind": "crawler",
+        "status": 404,
+        "marker": null,
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/index",
+        "requestKind": "html",
+        "status": 200,
+        "marker": "Index HTML fixture",
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/index",
+        "requestKind": "markdown",
+        "status": 200,
+        "marker": "Index Markdown fixture",
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/index.md",
+        "requestKind": "explicit",
+        "status": 200,
+        "marker": "Index Markdown fixture",
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/index.md?__next_ai_ready_root=1",
+        "requestKind": "explicit_with_query",
+        "status": 200,
+        "marker": "Index Markdown fixture",
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/index.ai.json",
+        "requestKind": "explicit",
+        "status": 200,
+        "marker": "Index Markdown fixture",
+        "graphRoute": "/index"
+      },
+      {
+        "variant": "stock",
+        "path": "/.md",
+        "requestKind": "explicit",
+        "status": 404,
+        "marker": null,
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/.ai.json",
+        "requestKind": "explicit",
+        "status": 404,
+        "marker": null,
+        "graphRoute": null
+      },
+      {
+        "variant": "stock",
+        "path": "/guide.md",
+        "requestKind": "explicit",
+        "status": 200,
+        "marker": "Guide Markdown fixture",
+        "graphRoute": null
+      }
+    ],
+    "compatibility": "The /index page may exist separately from the home page, even when that page is absent from the graph. A general SDK root alias must preserve /index.md and /index.ai.json and must verify shared-cache Vary behavior. The prototype has not been included in the release candidate."
   }
 }

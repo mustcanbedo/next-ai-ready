@@ -1,0 +1,329 @@
+{
+  "schemaVersion": "1.0",
+  "checkedAt": "2026-12-07T13:05:52.462Z",
+  "status": "pass",
+  "sourceCommit": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+  "scope": "Independent local consumer installed and operated by the verification team using the repository catalog fixture",
+  "install": {
+    "provenance": "Unpublished, versioned candidate tarballs with explicit local file overrides for every internal dependency",
+    "pnpm": "9.12.0",
+    "node": "v22.22.1",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "mcpSdk": "1.29.0",
+    "offline": true,
+    "frozenLockfile": true,
+    "lockfileUnchanged": true,
+    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555",
+    "sourceWorkspaceLockSha256": "5a9bbbe3957ba6b3931405e0381f86806f3d5a7eaa6b3cdcf5b599137711c731",
+    "thirdPartyResolverPins": 308,
+    "publicPackageCacheIndexes": 227,
+    "installedPackageCount": 236,
+    "registryDownloads": 0
+  },
+  "packages": [
+    {
+      "name": "@next-ai-ready/core",
+      "version": "0.1.0-alpha.17",
+      "tarball": "next-ai-ready-core-0.1.0-alpha.17.tgz",
+      "sha256": "a1a990692527a6eb14d86cd405403413f06d34c7a6d3d2242d5db51c1fad9946",
+      "integrity": "sha512-CrD0tXxEAZLxIsWCBdjg00+gluaBFg5F46D8fkEeWrhFrTzaf/loM3coPIydyH7yUa2I6KPcE8+pVa4lYDA5GQ==",
+      "installedEntrySha256": {
+        "dist/index.js": "56b07cb31a323af0a8e8ab09aa885521e594f940debecc433f6e5c0a9a486198"
+      }
+    },
+    {
+      "name": "@next-ai-ready/semantic",
+      "version": "0.1.0-alpha.17",
+      "tarball": "next-ai-ready-semantic-0.1.0-alpha.17.tgz",
+      "sha256": "861c7439a0fd268c79c1c5073ae433ececb1dbb698a77b52cdf6857abf2d460b",
+      "integrity": "sha512-4edf+f/5/aayhsTAlezGyiG929eanwKZ8ScQKeAhrwbs1MsUj0hmvuw5S2BxU+uRkcBI7DMLH/8ZSgAaqiSASw==",
+      "installedEntrySha256": {
+        "dist/index.js": "7de7c61ad39923ecfd51bfd67deb754105005d2a64f48b881c85eb434a7b97be"
+      }
+    },
+    {
+      "name": "@next-ai-ready/actions",
+      "version": "0.1.0-alpha.17",
+      "tarball": "next-ai-ready-actions-0.1.0-alpha.17.tgz",
+      "sha256": "e96c9fab8c0ea433c369d545ef2baecde776dd47c9085d560a36c67cdecb2b53",
+      "integrity": "sha512-nl+H7UwXd+kK1VIUkM6jlpWWTiy4jtC9ABCbVP/3Qd/+IX7drrhtsGc7GKiw3SqgdWrxGjtYGTVbbYbBqmPUag==",
+      "installedEntrySha256": {
+        "dist/index.js": "61580cc994edcc0c03631231775a25908cfc84fc705f7c523f0ad217dadb1b4a"
+      }
+    },
+    {
+      "name": "@next-ai-ready/mdx",
+      "version": "0.1.0-alpha.17",
+      "tarball": "next-ai-ready-mdx-0.1.0-alpha.17.tgz",
+      "sha256": "00f74a81619b0ace978bc693fc505d41e63547a046db3d66247fb30a27bc67de",
+      "integrity": "sha512-FnffMvORfxYdjCk+To5XI+IPxkfh8ob0ngknEJhgtSiRDz+ERUhDWYD+xCr6Q8j3TE3WsDHftocxYuHcKsavjw==",
+      "installedEntrySha256": {
+        "dist/index.js": "a65fc6a3a3f86ad1204eb22211e137e1b1c221f6aac268381d75bb5dbbcb6788"
+      }
+    },
+    {
+      "name": "@next-ai-ready/llms",
+      "version": "0.1.0-alpha.19",
+      "tarball": "next-ai-ready-llms-0.1.0-alpha.19.tgz",
+      "sha256": "da82bfa9e4008be9423f320ad45f8fff2e64141e590f880fff7c730945f4ab6b",
+      "integrity": "sha512-OurdkpFGn+L0VZcmVABf6Hh44ewjpM3TanAEUKI2qE7lBvQLSjQIFKvbcLO3mbLx7uiD+qyYLLxCCx/QjMQLxQ==",
+      "installedEntrySha256": {
+        "dist/index.js": "1b7b0984658b842b6804a0b58320d23bfa13e5ad1c23d8dbb7af923e057f768b"
+      }
+    },
+    {
+      "name": "@next-ai-ready/mcp",
+      "version": "0.1.0-alpha.19",
+      "tarball": "next-ai-ready-mcp-0.1.0-alpha.19.tgz",
+      "sha256": "7555274cf8996735f0537ffc9192c7c0c6c9893ff241678fd5680bfe200ecf00",
+      "integrity": "sha512-dfhaaNeHhZr7qRLpot0PV+6+xXNZPz6rvHjA5sg9vLKlLP0qYBOadaflIHFheC4+tXti9RMHgIVu16YhjOSwPQ==",
+      "installedEntrySha256": {
+        "dist/index.js": "50ff35f83217e1314571bb88c238c113e1b1bbfd8f1bb1af4b2bbcb7a489cc85"
+      }
+    },
+    {
+      "name": "@next-ai-ready/openapi",
+      "version": "0.1.0-alpha.17",
+      "tarball": "next-ai-ready-openapi-0.1.0-alpha.17.tgz",
+      "sha256": "b9de4d5ace39a168d1104ee737b4dbb829de45c8afb4b53682fa03f94a855fe7",
+      "integrity": "sha512-V3HDIYm9VOGI9kIG7GvUJ99AvaUJLwMIjsj4+Cc22o2ZAa5XLGuT7o3zcAwQA9jDNYY9hk2Jd0Xc3MXOJpQvkg==",
+      "installedEntrySha256": {
+        "dist/index.js": "3e28bdbd81f93a546685e2d0e014966457104ed1ffd3ed31606368e337126d07"
+      }
+    },
+    {
+      "name": "@next-ai-ready/next",
+      "version": "0.1.0-alpha.23",
+      "tarball": "next-ai-ready-next-0.1.0-alpha.23.tgz",
+      "sha256": "8062acf825882e89befe0f50f517c425fdecc72154ec479db1c2ba334064867f",
+      "integrity": "sha512-15jyEPKX+nKOVVDIVNLZQzWk0B4NbTgyUwbYRToTrl3CIjiJ6JyuGwSrfl5jXojSrTZCdIW39RDaPXNrTUxdIw==",
+      "installedEntrySha256": {
+        "dist/index.js": "130237178d7762ee7a9fddd12cac75a998f13cf6a42f1edf86f2ff9c1c7e34e8",
+        "dist/cli/index.js": "0c681b515eced8f72f64f415a5f01d6072036c663d40ced090cf7132627c0bcc"
+      }
+    },
+    {
+      "name": "next-ai-ready",
+      "version": "0.1.0-alpha.23",
+      "tarball": "next-ai-ready-0.1.0-alpha.23.tgz",
+      "sha256": "218160f0cf6580a1f52707630bdac58ca562245ae7926989770a0bc26378d2ce",
+      "integrity": "sha512-yKap8FDN5s7OhTOXjLjxC2MMGv9gluXLEkA9VwSQTP4wYuB3dStLQEikl5y8RcaTAvRL2y6k2Ttw++FV/ThGeA==",
+      "installedEntrySha256": {
+        "dist/index.js": "70c8c28f2526cac4163232365b1420aaf8bebb1d8105501819a9bec876c3d6e1",
+        "dist/cli.js": "3ea5ac86c16b0aae91fdbd9369dd0f72e769b3ae0b69c18613879d745cb094ac"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "check": "archive_and_installed_integrity",
+      "packages": 9,
+      "matchingLockIntegrity": true,
+      "matchingInstalledEntryBytes": true
+    },
+    {
+      "check": "installed_cli",
+      "bin": "node_modules/.bin/next-ai-ready",
+      "packageEntrypoint": "dist/cli.js",
+      "nextEntrypoint": "dist/cli/index.js"
+    },
+    {
+      "check": "initialize",
+      "serverName": "Demo Shop",
+      "serverReportedVersion": "0.0.0"
+    },
+    {
+      "check": "tools/list",
+      "toolNames": [
+        "get_product_page",
+        "search_products"
+      ],
+      "queryType": "required string"
+    },
+    {
+      "check": "tools/call",
+      "query": "merch",
+      "results": [
+        {
+          "id": "mug",
+          "name": "LLM Mug",
+          "price": 18
+        },
+        {
+          "id": "stickers",
+          "name": "Sticker Pack",
+          "price": 9
+        }
+      ]
+    },
+    {
+      "check": "tools/call",
+      "query": "hoodie",
+      "results": [
+        {
+          "id": "hoodie",
+          "name": "AI Hoodie",
+          "price": 49
+        }
+      ]
+    },
+    {
+      "check": "tools/call",
+      "query": "no_such_product",
+      "results": []
+    },
+    {
+      "check": "invalid_input",
+      "input": "empty_string",
+      "rejectedAs": "tool_error",
+      "queryValidation": true
+    },
+    {
+      "check": "invalid_input",
+      "input": "missing_query",
+      "rejectedAs": "tool_error",
+      "queryValidation": true
+    },
+    {
+      "check": "invalid_input",
+      "input": "wrong_type",
+      "rejectedAs": "tool_error",
+      "queryValidation": true
+    },
+    {
+      "check": "stdio_streams",
+      "readyOnStderr": true,
+      "protocolErrors": 0
+    }
+  ],
+  "publishedBaseline": {
+    "publishedStdio": "FAIL",
+    "package": "0.1.0-alpha.22",
+    "node": "v22.22.1",
+    "officialClientError": "MCP error -32000: Connection closed",
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "readyOnStderr": true,
+    "provenance": "Previously recorded published artifact observation"
+  },
+  "liveRegistryVerification": "pending authorized prerelease publication",
+  "repeat": {
+    "status": "pass",
+    "checkedAt": "2026-12-07T13:05:56.191Z",
+    "packages": 9,
+    "checks": 11,
+    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555"
+  },
+  "releaseGate": {
+    "command": "corepack pnpm verify:release",
+    "exitCode": 0,
+    "candidateBranch": "codex/agent-toolkit-release-candidate",
+    "candidateRevision": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+    "baseRevision": "28d5c10",
+    "registryMainAtCheck": "a886e0cd662ca4d8b5c4f89af1e1b351d6e04dde",
+    "releaseScope": [
+      "Previously queued default locale support",
+      "MCP stdio lifecycle",
+      "Per-page Markdown frontmatter serialization"
+    ],
+    "node": "20.20.1",
+    "pnpm": "9.12.0",
+    "verified": [
+      "Workspace builds, tests, typecheck",
+      "13 live catalog assertions",
+      "All 10 public package contracts",
+      "Bilingual docs routes and 30 search-intent cases",
+      "Changesets and registry manifest checks",
+      "Fresh external Next.js 15 project from local tarballs, init, doctor, production build"
+    ],
+    "published": false
+  },
+  "externalInstallationMatrix": {
+    "schemaVersion": "1.0",
+    "checkedAt": "2026-12-07T13:16:44.743945+00:00",
+    "candidate": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+    "node": "20.20.1",
+    "source": "local candidate tarballs installed into clean external applications, followed by actual production builds",
+    "runs": [
+      {
+        "packageManager": "pnpm",
+        "nextMajor": 14,
+        "exitCode": 0,
+        "elapsedSeconds": 25.0,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
+        "packageManager": "npm",
+        "nextMajor": 14,
+        "exitCode": 0,
+        "elapsedSeconds": 206.4,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
+        "packageManager": "pnpm",
+        "nextMajor": 15,
+        "exitCode": 0,
+        "elapsedSeconds": 28.3,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
+        "packageManager": "npm",
+        "nextMajor": 15,
+        "exitCode": 0,
+        "elapsedSeconds": 31.1,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
+        "packageManager": "pnpm",
+        "nextMajor": 16,
+        "exitCode": 0,
+        "elapsedSeconds": 28.5,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
+        "packageManager": "npm",
+        "nextMajor": 16,
+        "exitCode": 0,
+        "elapsedSeconds": 171.9,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      }
+    ]
+  }
+}

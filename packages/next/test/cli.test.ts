@@ -1,11 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { runAuditMock } = vi.hoisted(() => ({ runAuditMock: vi.fn() }));
+const { runAuditMock, runCommandMock } = vi.hoisted(() => ({
+  runAuditMock: vi.fn(),
+  runCommandMock: vi.fn(),
+}));
 
 vi.mock("../src/cli/audit.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/cli/audit.js")>();
   return { ...actual, runAudit: runAuditMock };
 });
+vi.mock("../src/cli/build.js", () => ({ runBuild: runCommandMock }));
+vi.mock("../src/cli/dev.js", () => ({ runDev: runCommandMock }));
+vi.mock("../src/cli/doctor.js", () => ({ runDoctor: runCommandMock }));
+vi.mock("../src/cli/init.js", () => ({ runInit: runCommandMock }));
+vi.mock("../src/cli/mcp-stdio.js", () => ({ runMcpStdio: runCommandMock }));
 
 import { runCli } from "../src/cli/index.js";
 
@@ -175,6 +183,7 @@ beforeEach(() => {
   stdout = "";
   stderr = "";
   runAuditMock.mockReset();
+  runCommandMock.mockReset();
   vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     stdout += String(chunk);
     return true;
@@ -190,6 +199,25 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe("CLI help", () => {
+  it.each([
+    ["build", "--help"],
+    ["dev", "-h"],
+    ["init", "--help"],
+    ["init", "--force", "-h"],
+    ["doctor", "--score", "--help"],
+    ["audit", "--version", "--help"],
+    ["mcp", "-h"],
+  ])("shows usage without dispatching %s %s", async (...argv) => {
+    await expect(runCli(argv)).resolves.toBe(0);
+
+    expect(stdout).toContain("Usage:");
+    expect(stderr).toBe("");
+    expect(runCommandMock).not.toHaveBeenCalled();
+    expect(runAuditMock).not.toHaveBeenCalled();
+  });
 });
 
 describe("audit CLI", () => {

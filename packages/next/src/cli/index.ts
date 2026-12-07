@@ -98,10 +98,11 @@ function parseAuditArgs(args: string[]): ParsedAuditArgs {
  */
 export async function runCli(argv: string[]): Promise<number> {
   const [cmd, ...rest] = argv;
+  const wantsHelp = rest.includes("--help") || rest.includes("-h");
   const flags = new Set(rest.filter((s) => s.startsWith("--")));
 
   try {
-    switch (cmd) {
+    switch (wantsHelp ? "help" : cmd) {
       case undefined:
       case "help":
       case "--help":

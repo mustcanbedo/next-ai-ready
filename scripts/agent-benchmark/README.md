@@ -30,6 +30,26 @@ Success requires both the correct answer and a successful tool trace showing its
 
 The initial pilot checks the measurement chain. For a larger sample use `--pairs 10`, record all failures and timeouts, and compare success rate alongside median time and the full distribution. These public read-only fixtures measure neither tenant isolation nor external adoption.
 
+## Aggregate the formal report
+
+The formal batch used frozen source commit `6a37e2900588e3d7036119cd6d0fc53a718698b5`. It ran both tasks with `gpt-6.2-sol`, `xhigh`, ten interleaved pairs per task, a 300-second deadline, and the eight-operation limit. The benchmark command on that checkout was:
+
+```sh
+corepack pnpm benchmark:agent --run --out ./benchmark-receipts --pairs 10 --effort xhigh --timeout-seconds 300
+```
+
+From the current checkout, point the local aggregator at the runner output directory. Set `--out` to a new file.
+
+```sh
+node scripts/agent-benchmark/aggregate-benchmark.mjs --in ./benchmark-receipts --out ./benchmark-formal.json
+```
+
+The aggregator requires all 40 receipts and `summary.json`. It checks the frozen protocol and fixture digests, verifies the summary against the raw receipts, and rejects fields outside the redacted runner format. Node.js, Codex CLI and MCP SDK versions must agree across the batch where recorded, as must Chrome and Playwright versions across browser trials. The raw receipts retain the versions and model identifiers reported by each run, including missing metadata from failed starts.
+
+The report includes both all-attempt and successful-only medians. Available token counts are summarized, incremental cost remains unknown, and the 30% time threshold uses unrounded medians and requires MCP to match or exceed the browser success rate. Existing output stays intact.
+
+Run `node --test scripts/agent-benchmark/aggregate-benchmark.test.mjs` to check the aggregator with synthetic fixtures and no model calls.
+
 ## Choice of browser runner
 
 The existing AI Web Tester supports general test planning and review with additional model calls, recording and saved login sessions. This comparison needs a single fixed model per arm and fresh anonymous state per run. It reuses the two existing Next.js fixtures and their SDK and uses the pinned Playwright Core dependency directly. It incorporates no source from AI Web Tester. [AI Web Tester implementation overview](https://github.com/mustcanbedo/ai-web-tester/blob/main/README.md)

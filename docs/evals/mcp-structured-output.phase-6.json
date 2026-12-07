@@ -1,0 +1,311 @@
+{
+  "status": "pass",
+  "modelInvoked": false,
+  "fixture": "Synthetic public Riverbend Library, identical actions for both packages",
+  "baselineSource": {
+    "commit": "472c59647d7bf6a0f7e165bd600bfa9ff5972382",
+    "sourceLockSha256": "5a9bbbe3957ba6b3931405e0381f86806f3d5a7eaa6b3cdcf5b599137711c731"
+  },
+  "candidateSource": {
+    "commit": "d21b64dc95b8c8a5e35ba8c04c5b85f2297e47e5",
+    "basis": "Git archive plus three reviewed MCP implementation files; unreleased source snapshot",
+    "implementationPatchSha256": "628824bd8fccfa7a8fbb3ffcf81cdf6d555bf7105fe5ebd1373d0b6fc7f6474e",
+    "implementationFilesSha256": {
+      "packages/core/src/types.ts": "c74cdd66f65683049901d3973743bc3fdab10855975b4a7661dccf146871ff8d",
+      "packages/mcp/src/server.ts": "1a9f6b0d7e3c8b078b0de6546611c110489877e0cc1e589e63d302aa50226d2c",
+      "packages/mcp/src/tools.ts": "29a327ae7c7bf21e5450737b8a6de0194038652c9a960d8ab8ec7302689ae695"
+    },
+    "sourceLockSha256": "5a9bbbe3957ba6b3931405e0381f86806f3d5a7eaa6b3cdcf5b599137711c731"
+  },
+  "versions": {
+    "node": "v22.22.1",
+    "sdk": "1.29.0",
+    "next": "16.2.6",
+    "mcpHandler": "1.1.0",
+    "zod": "4.4.3"
+  },
+  "pnpm": "9.12.0",
+  "baselineMetaManifestVersion": "0.1.0-alpha.23",
+  "candidateMetaManifestVersion": "0.1.0-alpha.22",
+  "baselineLockfileSha256": "47492afe6af8516e6b5902610c64178b5217b03e0a16abb2b1cc96d1e6d03c5f",
+  "candidateLockfileSha256": "1b539b24211076e927bfb8896aea506c2adaf56e99bcab4a63d4767c5dfea9ae",
+  "candidateMcpTarball": {
+    "version": "0.1.0-alpha.18",
+    "sha256": "fb5211534331ce56570c4c4e058404a2f8acb376b2d6f1d3d245b178fdabfd98"
+  },
+  "installation": "Nine local SDK file tarballs per arm, separate pnpm locked consumers, offline frozen with unchanged locks",
+  "runs": [
+    {
+      "transport": "stdio",
+      "bundler": null,
+      "checksPerVersion": 14,
+      "baselineAdvertisedReadOnlyHint": null,
+      "baselineAdvertisedOutputSchema": false,
+      "baselineReturnedStructuredContent": false,
+      "candidateAdvertisedReadOnlyHint": true,
+      "candidateAdvertisedOutputSchema": true,
+      "candidateReturnedStructuredContent": true,
+      "originalTextIdentical": true,
+      "booksReturnedByGenre": {
+        "fiction": 2,
+        "science": 1,
+        "history": 0
+      },
+      "strictInputFailures": 6,
+      "legacyOutputPreserved": true,
+      "implicitReadOnlyHints": false,
+      "invalidStructuredOutputRejected": true,
+      "matchedQueries": [
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "fiction"
+          },
+          "ids": [
+            "glass-orchard",
+            "moon-tide"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "be05661a77096b2d4340bc937d18625e29267e8d0d1afa80b596ee1984deac47"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "science"
+          },
+          "ids": [
+            "river-maps"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "7df9c04dff3e776f89379472929003624c5ceab4695fbce9148ee07f08de6c80"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "history"
+          },
+          "ids": [],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "405179b94360bc07140004b0b758af2f9d9b3657463e567b03d3c1a0168e5462"
+        }
+      ],
+      "candidateAssertions": [
+        "locked_and_installed_archive_entries_match",
+        "official_sdk_initializes",
+        "tools_list_matches_expected_declarations",
+        "catalogue_query",
+        "catalogue_query",
+        "catalogue_query",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "unannotated_action_preserves_its_old_text_shape",
+        "invalid_opted_in_output_rejected_without_business_data"
+      ]
+    },
+    {
+      "transport": "Streamable HTTP",
+      "bundler": "webpack",
+      "checksPerVersion": 17,
+      "baselineAdvertisedReadOnlyHint": null,
+      "baselineAdvertisedOutputSchema": false,
+      "baselineReturnedStructuredContent": false,
+      "candidateAdvertisedReadOnlyHint": true,
+      "candidateAdvertisedOutputSchema": true,
+      "candidateReturnedStructuredContent": true,
+      "originalTextIdentical": true,
+      "booksReturnedByGenre": {
+        "fiction": 2,
+        "science": 1,
+        "history": 0
+      },
+      "strictInputFailures": 6,
+      "legacyOutputPreserved": true,
+      "implicitReadOnlyHints": false,
+      "invalidStructuredOutputRejected": true,
+      "matchedQueries": [
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "fiction"
+          },
+          "ids": [
+            "glass-orchard",
+            "moon-tide"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "be05661a77096b2d4340bc937d18625e29267e8d0d1afa80b596ee1984deac47"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "science"
+          },
+          "ids": [
+            "river-maps"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "7df9c04dff3e776f89379472929003624c5ceab4695fbce9148ee07f08de6c80"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "history"
+          },
+          "ids": [],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "405179b94360bc07140004b0b758af2f9d9b3657463e567b03d3c1a0168e5462"
+        }
+      ],
+      "candidateAssertions": [
+        "locked_and_installed_archive_entries_match",
+        "production_catalog_page_renders_known_titles",
+        "production_rejects_missing_bearer",
+        "production_rejects_wrong_synthetic_bearer",
+        "official_sdk_initializes",
+        "tools_list_matches_expected_declarations",
+        "catalogue_query",
+        "catalogue_query",
+        "catalogue_query",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "unannotated_action_preserves_its_old_text_shape",
+        "invalid_opted_in_output_rejected_without_business_data"
+      ]
+    },
+    {
+      "transport": "Streamable HTTP",
+      "bundler": "turbopack",
+      "checksPerVersion": 17,
+      "baselineAdvertisedReadOnlyHint": null,
+      "baselineAdvertisedOutputSchema": false,
+      "baselineReturnedStructuredContent": false,
+      "candidateAdvertisedReadOnlyHint": true,
+      "candidateAdvertisedOutputSchema": true,
+      "candidateReturnedStructuredContent": true,
+      "originalTextIdentical": true,
+      "booksReturnedByGenre": {
+        "fiction": 2,
+        "science": 1,
+        "history": 0
+      },
+      "strictInputFailures": 6,
+      "legacyOutputPreserved": true,
+      "implicitReadOnlyHints": false,
+      "invalidStructuredOutputRejected": true,
+      "matchedQueries": [
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "fiction"
+          },
+          "ids": [
+            "glass-orchard",
+            "moon-tide"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "be05661a77096b2d4340bc937d18625e29267e8d0d1afa80b596ee1984deac47"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "science"
+          },
+          "ids": [
+            "river-maps"
+          ],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "7df9c04dff3e776f89379472929003624c5ceab4695fbce9148ee07f08de6c80"
+        },
+        {
+          "name": "catalogue_query",
+          "args": {
+            "genre": "history"
+          },
+          "ids": [],
+          "structuredContentObserved": true,
+          "legacyTextSha256": "405179b94360bc07140004b0b758af2f9d9b3657463e567b03d3c1a0168e5462"
+        }
+      ],
+      "candidateAssertions": [
+        "locked_and_installed_archive_entries_match",
+        "production_catalog_page_renders_known_titles",
+        "production_rejects_missing_bearer",
+        "production_rejects_wrong_synthetic_bearer",
+        "official_sdk_initializes",
+        "tools_list_matches_expected_declarations",
+        "catalogue_query",
+        "catalogue_query",
+        "catalogue_query",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "strict_invalid_input_rejected",
+        "unannotated_action_preserves_its_old_text_shape",
+        "invalid_opted_in_output_rejected_without_business_data"
+      ]
+    }
+  ],
+  "testedImplementationCommit": "dd2bd05f66cecdf81dbf55df2019abf22d70e219",
+  "ownerStdioAssertionsMatched": 14,
+  "toolsListDeclarations": {
+    "readOnlyHint": true,
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "books": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "books"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  "repositoryChecks": {
+    "packageTests": {
+      "turboTasksPassed": 20,
+      "turboTasksTotal": 20
+    },
+    "typecheck": {
+      "turboTasksPassed": 18,
+      "turboTasksTotal": 18
+    },
+    "publicApi": {
+      "publicPackagesChecked": 10,
+      "removedNamedExports": 0
+    },
+    "lint": "pass",
+    "docsBuild": "pass, Webpack production with local Geist font fixtures",
+    "docsSmoke": "pass: both languages, static artifacts, routes and MCP",
+    "initialRestrictedRun": "workspace tests initially could not listen on loopback; the complete suite passed with loopback available."
+  }
+}

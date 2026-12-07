@@ -91,3 +91,5 @@
 ## 第六阶段 · 上游原生工具的复跑邀请 · 2026-12-07
 
 我从固定版本重跑了 shadcn/ui 的四组工作目录对照，并核对两次 Codex CLI 实际工具回包中的列表行。MUI 两篇文档在 Node 22 和我使用的 Node 26 上逐字节相同，两次都保留了完整 HTML。首次受限网络只返回 142 字节错误文本，已单独记录。两个项目各收到一条带实测结果和复跑问题的评论，我在 GitHub 核对了正文和作者。可以验收本地实验和实际触达，外部独立复跑及采用仍待上游证据。[两组实验](./evals/upstream-reruns.phase-6.json) · [shadcn/ui 评论](https://github.com/shadcn-ui/ui/pull/13023#issuecomment-7485464189) · [MUI 评论](https://github.com/mui/material-ui/issues/46778#issuecomment-7485405286)
+
+**SDK 首次接入。** 使用同一图书目录，旧候选 `472c596` 和新实现 `dd2bd05` 对应的打包代码各跑了 48 项。新实现的官方客户端能在 `tools/list` 看到显式的只读提示和输出 schema，在 `tools/call` 读到 2、1、0 本书。三次查询的 JSON 文本与旧版逐字相同。旧 Action、非法输入、错误输出及权限用例也符合预期。我从仓库外安装目录复跑 stdio 的 14 项，与独立回执逐项一致。商城示例、全仓测试与类型检查、lint、公共 API 和双语文档路由均通过。新版仍是本地开发提交，公开 npm 包和先前的版本化发布候选各自有单独记录。[SDK 配对回执](./evals/mcp-structured-output.phase-6.json)

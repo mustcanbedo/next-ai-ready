@@ -1,0 +1,793 @@
+{
+  "schemaVersion": 1,
+  "taskId": "m02.library.public-genre.enable-verify.v1",
+  "status": "pass",
+  "stockSdkWebpackStatus": "fail",
+  "scope": "Disposable synthetic Next.js App Router library on 127.0.0.1; no production traffic or package publication.",
+  "actor": {
+    "implementation": "This live Codex subagent, acting in the owner-authorized fixture.",
+    "modelConfigurationRequestedByOwner": {
+      "model": "gpt-6.2-sol",
+      "reasoningEffort": "xhigh"
+    },
+    "independentRuntimeModelMetadataAvailable": false,
+    "protocolVerification": "Scripted official MCP Client in two isolated Next.js processes with fresh synthetic authorization.",
+    "separateModelDrivenInvocation": false,
+    "differentClientVerified": false,
+    "externalAdopterVerified": false
+  },
+  "skill": {
+    "name": "next-ai-ready",
+    "archiveSource": "Existing official download asset examples/docs-site/public/downloads/next-ai-ready-skill.tar.gz",
+    "sourceRevision": "c3bbfd5b93ad8723307da932d82db4fe307f11fc",
+    "archiveSha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498",
+    "explicitlyReadInstalledFiles": [
+      ".agents/skills/next-ai-ready/SKILL.md",
+      ".agents/skills/next-ai-ready/references/integration.md",
+      ".agents/skills/next-ai-ready/references/capability-contract.md",
+      ".agents/skills/next-ai-ready/references/verification.md"
+    ],
+    "nativeAutomaticDiscoveryMeasured": false
+  },
+  "dependencyProvenance": {
+    "source": "Existing installed sibling workspace packages, using read-only dependency symlinks. No install or registry request.",
+    "node": "26.3.0",
+    "next": "16.2.6",
+    "webpack": "5.98.0 bundled by Next.js",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "next-ai-ready": "0.1.0-alpha.22 local workspace dist",
+    "@next-ai-ready/actions": "0.1.0-alpha.16 local workspace dist",
+    "mcp-handler": "1.1.0",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "4.4.3",
+    "freshFixtureHasOwnResolvedLockfile": false,
+    "stockComparison": "Candidate alpha.23 was built in an independent fixture copy using the prebuilt release-gate workspace at 77f8b0be; the two relevant dist files checked unchanged across the compare build. No npm tarball-equivalence claim."
+  },
+  "timing": {
+    "fixtureStartedAtUtc": "2026-12-07T13:16:26.972616+00:00",
+    "planFrozenAtUtc": "2026-12-07T13:19:06.758624+00:00",
+    "enableEditsStartedAtUtc": "2026-12-07T13:27:39.655910+00:00",
+    "firstPassAtUtc": "2026-12-07T13:32:25.524Z",
+    "repeatPassAtUtc": "2026-12-07T13:32:26.914Z",
+    "fixtureStartToFirstPassWallSeconds": 958.551,
+    "planFrozenToFirstPassWallSeconds": 798.765,
+    "planFrozenToRepeatedPassWallSeconds": 800.155,
+    "enableEditStartToFirstPassWallSeconds": 285.868,
+    "queueSeconds": null,
+    "modelAnalysisSeconds": null,
+    "scope": "Elapsed clock intervals include fixture preparation, tool approvals, diagnosis and build. Separate build and protocol times are captured below."
+  },
+  "plannedContract": {
+    "expected": [
+      {
+        "input": {
+          "genre": "fiction"
+        },
+        "expected": {
+          "books": [
+            {
+              "id": "glass-orchard",
+              "title": "The Glass Orchard"
+            },
+            {
+              "id": "moon-tide",
+              "title": "Moon Tide"
+            }
+          ]
+        }
+      },
+      {
+        "input": {
+          "genre": "science"
+        },
+        "expected": {
+          "books": [
+            {
+              "id": "river-maps",
+              "title": "River Maps"
+            }
+          ]
+        }
+      },
+      {
+        "input": {
+          "genre": "history"
+        },
+        "expected": {
+          "books": []
+        }
+      }
+    ],
+    "mustReject": [
+      {
+        "genre": "fiction",
+        "limit": 0
+      },
+      {
+        "genre": "unlisted"
+      },
+      {
+        "genre": "fiction",
+        "unexpected": "ignored"
+      }
+    ],
+    "frozenPlanSha256": "636504ad1096a73bf58662ade5713c71e4606bc6942649b0d830d65c82335f17"
+  },
+  "baseline": {
+    "authoredFiles": {
+      "count": 10,
+      "sha256": "83cefb6ff141b775d50fd782fa187ad6cdc51eb470c6af6ebf1ec02a46ec6c10"
+    },
+    "build": {
+      "command": "NEXT_TELEMETRY_DISABLED=1 CI=1 node node_modules/next/dist/bin/next build --webpack",
+      "startedAtUtc": "2026-12-07T13:19:19.650582+00:00",
+      "finishedAtUtc": "2026-12-07T13:19:22.465297+00:00",
+      "wallSeconds": 2.815,
+      "exitCode": 0,
+      "localBuildLogSha256": "011def1dead19eacc19e0f55244b8c9becc3527a645f0023ff9b29fcf80942e8"
+    },
+    "verification": {
+      "status": "pass",
+      "startedAtUtc": "2026-12-07T13:26:27.222Z",
+      "mode": "Pre-Enable",
+      "nodeVersion": "v26.3.0",
+      "client": "Node fetch",
+      "transport": "Streamable HTTP",
+      "route": "/api/mcp/mcp",
+      "modelInvokedByVerifier": false,
+      "assertions": [
+        {
+          "name": "Existing catalogue page returns all known titles",
+          "status": "pass",
+          "elapsedMs": 274,
+          "httpStatus": 200
+        },
+        {
+          "name": "MCP route is absent before Enable",
+          "status": "pass",
+          "elapsedMs": 6,
+          "httpStatus": 404
+        }
+      ],
+      "elapsedMs": 283,
+      "finishedAtUtc": "2026-12-07T13:26:27.511Z"
+    }
+  },
+  "stockWebpackFailures": [
+    {
+      "sdk": "0.1.0-alpha.22",
+      "sdkSource": "Existing local workspace distribution",
+      "transportEntry": "next-ai-ready/handlers/mcp createAiReadyMcpHandler({ resources: false })",
+      "peerPackagesPresent": {
+        "mcp-handler": "1.1.0",
+        "@modelcontextprotocol/sdk": "1.29.0"
+      },
+      "firstHttpRequestOccurred": false,
+      "failurePhase": "Next.js build: Collecting page data for /api/mcp/[transport]",
+      "webpackWarning": "Critical dependency: the request of a dependency is an expression",
+      "sdkError": "[next-ai-ready] The MCP HTTP handler requires the `mcp-handler` package. Install it: `npm i mcp-handler @modelcontextprotocol/sdk`.",
+      "command": "NEXT_TELEMETRY_DISABLED=1 CI=1 node node_modules/next/dist/bin/next build --webpack",
+      "startedAtUtc": "2026-12-07T13:27:39.808682+00:00",
+      "finishedAtUtc": "2026-12-07T13:27:41.941861+00:00",
+      "wallSeconds": 2.133,
+      "exitCode": 1,
+      "localBuildLogSha256": "618827a02317d9a12b03bfe2731d81e96d03fce03733d333a873515c4978919f"
+    },
+    {
+      "sdk": "0.1.0-alpha.23",
+      "sdkSource": "77f8b0be525849280a062e7519f6850f7a04fb90",
+      "transportEntry": "next-ai-ready/handlers/mcp createAiReadyMcpHandler({ resources: false })",
+      "peerPackagesPresent": {
+        "mcp-handler": "1.1.0",
+        "@modelcontextprotocol/sdk": "1.29.0"
+      },
+      "firstHttpRequestOccurred": false,
+      "failurePhase": "Next.js build: Collecting page data for /api/mcp/[transport]",
+      "webpackWarning": "Critical dependency: the request of a dependency is an expression",
+      "sdkError": "[next-ai-ready] The MCP HTTP handler requires the `mcp-handler` package. Install it: `npm i mcp-handler @modelcontextprotocol/sdk`.",
+      "command": "NEXT_TELEMETRY_DISABLED=1 CI=1 node node_modules/next/dist/bin/next build --webpack",
+      "startedAtUtc": "2026-12-07T13:32:46.149995+00:00",
+      "finishedAtUtc": "2026-12-07T13:32:48.531131+00:00",
+      "wallSeconds": 2.381,
+      "exitCode": 1,
+      "localBuildLogSha256": "3c38e5bdc2ee1ba72fd6c3db5f58dd263fa6f537d8b0d57e5fd67ea278096bd3"
+    }
+  ],
+  "enable": {
+    "changedFiles": {
+      "added": [
+        "actions/public-books.mjs",
+        "app/api/mcp/[transport]/route.js"
+      ],
+      "edited": [
+        "package.json"
+      ],
+      "deleted": []
+    },
+    "existingBusinessFunctionByteIdentical": true,
+    "existingUiByteIdentical": true,
+    "transport": "Explicit mcp-handler registration with the complete strict Zod schema, Next AI Ready defineAction/invokeAction, and fixture-only withMcpAuth",
+    "build": {
+      "command": "NEXT_TELEMETRY_DISABLED=1 CI=1 node node_modules/next/dist/bin/next build --webpack",
+      "startedAtUtc": "2026-12-07T13:31:19.496122+00:00",
+      "finishedAtUtc": "2026-12-07T13:31:23.115347+00:00",
+      "wallSeconds": 3.619,
+      "exitCode": 0,
+      "localBuildLogSha256": "7a666de1314f680d4ed105671f877ab71a9fe8b31ebceb66240e14b759539f78"
+    },
+    "rollback": "Revert the manifest to the baseline copy and remove the two named adapter files (all in this disposable fixture). No original service or page changes."
+  },
+  "verify": [
+    {
+      "number": 1,
+      "exitCode": 0,
+      "authoredFilesBefore": {
+        "count": 12,
+        "sha256": "b99008f44ebec35a808ff316c192450fd79b27d1e9eea58aa6ae753991c8d811"
+      },
+      "authoredFilesAfter": {
+        "count": 12,
+        "sha256": "b99008f44ebec35a808ff316c192450fd79b27d1e9eea58aa6ae753991c8d811"
+      },
+      "fullAuthoredSnapshotEqual": true,
+      "status": "pass",
+      "startedAtUtc": "2026-12-07T13:32:25.235Z",
+      "mode": "Verify",
+      "nodeVersion": "v26.3.0",
+      "client": "@modelcontextprotocol/sdk 1.29.0",
+      "transport": "Streamable HTTP",
+      "route": "/api/mcp/mcp",
+      "modelInvokedByVerifier": false,
+      "assertions": [
+        {
+          "name": "Existing catalogue page returns all known titles",
+          "status": "pass",
+          "elapsedMs": 240,
+          "httpStatus": 200
+        },
+        {
+          "name": "Missing synthetic bearer is denied",
+          "status": "pass",
+          "elapsedMs": 7,
+          "httpStatus": 401
+        },
+        {
+          "name": "Incorrect synthetic bearer is denied",
+          "status": "pass",
+          "elapsedMs": 2,
+          "httpStatus": 401
+        },
+        {
+          "name": "Official MCP SDK client negotiates a session",
+          "status": "pass",
+          "elapsedMs": 14,
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "mcp-typescript server on vercel",
+            "version": "0.1.0"
+          }
+        },
+        {
+          "name": "Only the expected tool is advertised, with its bounded contract",
+          "status": "pass",
+          "elapsedMs": 4,
+          "tools": [
+            "search_public_books"
+          ],
+          "resourcesAdvertised": false,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "genre": {
+                "type": "string",
+                "enum": [
+                  "fiction",
+                  "science",
+                  "history"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "genre"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "Live catalogue query for fiction",
+          "status": "pass",
+          "elapsedMs": 3,
+          "input": {
+            "genre": "fiction"
+          },
+          "expected": {
+            "books": [
+              {
+                "id": "glass-orchard",
+                "title": "The Glass Orchard"
+              },
+              {
+                "id": "moon-tide",
+                "title": "Moon Tide"
+              }
+            ]
+          },
+          "actual": {
+            "books": [
+              {
+                "id": "glass-orchard",
+                "title": "The Glass Orchard"
+              },
+              {
+                "id": "moon-tide",
+                "title": "Moon Tide"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Live catalogue query for science",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "science"
+          },
+          "expected": {
+            "books": [
+              {
+                "id": "river-maps",
+                "title": "River Maps"
+              }
+            ]
+          },
+          "actual": {
+            "books": [
+              {
+                "id": "river-maps",
+                "title": "River Maps"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Live catalogue query for history",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "history"
+          },
+          "expected": {
+            "books": []
+          },
+          "actual": {
+            "books": []
+          }
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"fiction\",\"limit\":0}",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "fiction",
+            "limit": 0
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"unlisted\"}",
+          "status": "pass",
+          "elapsedMs": 1,
+          "input": {
+            "genre": "unlisted"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"fiction\",\"unexpected\":\"ignored\"}",
+          "status": "pass",
+          "elapsedMs": 1,
+          "input": {
+            "genre": "fiction",
+            "unexpected": "ignored"
+          },
+          "rejectedWith": "toolInputError"
+        }
+      ],
+      "elapsedMs": 284,
+      "finishedAtUtc": "2026-12-07T13:32:25.524Z"
+    },
+    {
+      "number": 2,
+      "exitCode": 0,
+      "authoredFilesBefore": {
+        "count": 12,
+        "sha256": "b99008f44ebec35a808ff316c192450fd79b27d1e9eea58aa6ae753991c8d811"
+      },
+      "authoredFilesAfter": {
+        "count": 12,
+        "sha256": "b99008f44ebec35a808ff316c192450fd79b27d1e9eea58aa6ae753991c8d811"
+      },
+      "fullAuthoredSnapshotEqual": true,
+      "status": "pass",
+      "startedAtUtc": "2026-12-07T13:32:26.681Z",
+      "mode": "Verify",
+      "nodeVersion": "v26.3.0",
+      "client": "@modelcontextprotocol/sdk 1.29.0",
+      "transport": "Streamable HTTP",
+      "route": "/api/mcp/mcp",
+      "modelInvokedByVerifier": false,
+      "assertions": [
+        {
+          "name": "Existing catalogue page returns all known titles",
+          "status": "pass",
+          "elapsedMs": 186,
+          "httpStatus": 200
+        },
+        {
+          "name": "Missing synthetic bearer is denied",
+          "status": "pass",
+          "elapsedMs": 7,
+          "httpStatus": 401
+        },
+        {
+          "name": "Incorrect synthetic bearer is denied",
+          "status": "pass",
+          "elapsedMs": 2,
+          "httpStatus": 401
+        },
+        {
+          "name": "Official MCP SDK client negotiates a session",
+          "status": "pass",
+          "elapsedMs": 12,
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "mcp-typescript server on vercel",
+            "version": "0.1.0"
+          }
+        },
+        {
+          "name": "Only the expected tool is advertised, with its bounded contract",
+          "status": "pass",
+          "elapsedMs": 5,
+          "tools": [
+            "search_public_books"
+          ],
+          "resourcesAdvertised": false,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "genre": {
+                "type": "string",
+                "enum": [
+                  "fiction",
+                  "science",
+                  "history"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "genre"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "Live catalogue query for fiction",
+          "status": "pass",
+          "elapsedMs": 3,
+          "input": {
+            "genre": "fiction"
+          },
+          "expected": {
+            "books": [
+              {
+                "id": "glass-orchard",
+                "title": "The Glass Orchard"
+              },
+              {
+                "id": "moon-tide",
+                "title": "Moon Tide"
+              }
+            ]
+          },
+          "actual": {
+            "books": [
+              {
+                "id": "glass-orchard",
+                "title": "The Glass Orchard"
+              },
+              {
+                "id": "moon-tide",
+                "title": "Moon Tide"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Live catalogue query for science",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "science"
+          },
+          "expected": {
+            "books": [
+              {
+                "id": "river-maps",
+                "title": "River Maps"
+              }
+            ]
+          },
+          "actual": {
+            "books": [
+              {
+                "id": "river-maps",
+                "title": "River Maps"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Live catalogue query for history",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "history"
+          },
+          "expected": {
+            "books": []
+          },
+          "actual": {
+            "books": []
+          }
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"fiction\",\"limit\":0}",
+          "status": "pass",
+          "elapsedMs": 2,
+          "input": {
+            "genre": "fiction",
+            "limit": 0
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"unlisted\"}",
+          "status": "pass",
+          "elapsedMs": 1,
+          "input": {
+            "genre": "unlisted"
+          },
+          "rejectedWith": "toolInputError"
+        },
+        {
+          "name": "Invalid MCP input {\"genre\":\"fiction\",\"unexpected\":\"ignored\"}",
+          "status": "pass",
+          "elapsedMs": 1,
+          "input": {
+            "genre": "fiction",
+            "unexpected": "ignored"
+          },
+          "rejectedWith": "toolInputError"
+        }
+      ],
+      "elapsedMs": 228,
+      "finishedAtUtc": "2026-12-07T13:32:26.914Z"
+    }
+  ],
+  "interventions": [
+    {
+      "actor": "Owner",
+      "note": "Provided fixture scope and authorized the isolated stock-candidate build comparison. The owner did not change the fixture or operate the MCP client."
+    },
+    {
+      "actor": "Execution permissions",
+      "note": "Default sandbox rejected the first loopback listen with EPERM before baseline launch. Two automatically reviewed, fixture-only loopback execution requests were allowed."
+    },
+    {
+      "actor": "Codex",
+      "note": "After the stock route failed before startup, chose the explicit peer registration and direct action dependency, preserved stock artifacts, and retained every original result and validation assertion."
+    }
+  ],
+  "reproduction": {
+    "archive": "skill-enable-library-fixture.tar.gz",
+    "archiveSha256": "338e68c49145dc866aaee6020f3f1b56cfa2edd2943fa7cdc8f30e42c9b1e766",
+    "files": 9,
+    "buildFromUnpackedRoot": "npm run build",
+    "verifyFromUnpackedRoot": "npm run verify",
+    "scope": "Rebuilt with locally available pinned dependency versions. An online installation from the public registry has not been measured."
+  },
+  "ownerRerun": {
+    "status": "pass",
+    "startedAtUtc": "2026-12-07T13:36:45.245Z",
+    "mode": "Verify",
+    "nodeVersion": "v26.3.0",
+    "client": "@modelcontextprotocol/sdk 1.29.0",
+    "transport": "Streamable HTTP",
+    "route": "/api/mcp/mcp",
+    "modelInvokedByVerifier": false,
+    "assertions": [
+      {
+        "name": "Existing catalogue page returns all known titles",
+        "status": "pass",
+        "elapsedMs": 218,
+        "httpStatus": 200
+      },
+      {
+        "name": "Missing synthetic bearer is denied",
+        "status": "pass",
+        "elapsedMs": 8,
+        "httpStatus": 401
+      },
+      {
+        "name": "Incorrect synthetic bearer is denied",
+        "status": "pass",
+        "elapsedMs": 2,
+        "httpStatus": 401
+      },
+      {
+        "name": "Official MCP SDK client negotiates a session",
+        "status": "pass",
+        "elapsedMs": 12,
+        "protocolVersion": "2025-11-25",
+        "serverInfo": {
+          "name": "mcp-typescript server on vercel",
+          "version": "0.1.0"
+        }
+      },
+      {
+        "name": "Only the expected tool is advertised, with its bounded contract",
+        "status": "pass",
+        "elapsedMs": 5,
+        "tools": [
+          "search_public_books"
+        ],
+        "resourcesAdvertised": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "genre": {
+              "type": "string",
+              "enum": [
+                "fiction",
+                "science",
+                "history"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "genre"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "Live catalogue query for fiction",
+        "status": "pass",
+        "elapsedMs": 3,
+        "input": {
+          "genre": "fiction"
+        },
+        "expected": {
+          "books": [
+            {
+              "id": "glass-orchard",
+              "title": "The Glass Orchard"
+            },
+            {
+              "id": "moon-tide",
+              "title": "Moon Tide"
+            }
+          ]
+        },
+        "actual": {
+          "books": [
+            {
+              "id": "glass-orchard",
+              "title": "The Glass Orchard"
+            },
+            {
+              "id": "moon-tide",
+              "title": "Moon Tide"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Live catalogue query for science",
+        "status": "pass",
+        "elapsedMs": 2,
+        "input": {
+          "genre": "science"
+        },
+        "expected": {
+          "books": [
+            {
+              "id": "river-maps",
+              "title": "River Maps"
+            }
+          ]
+        },
+        "actual": {
+          "books": [
+            {
+              "id": "river-maps",
+              "title": "River Maps"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Live catalogue query for history",
+        "status": "pass",
+        "elapsedMs": 2,
+        "input": {
+          "genre": "history"
+        },
+        "expected": {
+          "books": []
+        },
+        "actual": {
+          "books": []
+        }
+      },
+      {
+        "name": "Invalid MCP input {\"genre\":\"fiction\",\"limit\":0}",
+        "status": "pass",
+        "elapsedMs": 2,
+        "input": {
+          "genre": "fiction",
+          "limit": 0
+        },
+        "rejectedWith": "toolInputError"
+      },
+      {
+        "name": "Invalid MCP input {\"genre\":\"unlisted\"}",
+        "status": "pass",
+        "elapsedMs": 2,
+        "input": {
+          "genre": "unlisted"
+        },
+        "rejectedWith": "toolInputError"
+      },
+      {
+        "name": "Invalid MCP input {\"genre\":\"fiction\",\"unexpected\":\"ignored\"}",
+        "status": "pass",
+        "elapsedMs": 2,
+        "input": {
+          "genre": "fiction",
+          "unexpected": "ignored"
+        },
+        "rejectedWith": "toolInputError"
+      }
+    ],
+    "elapsedMs": 264,
+    "finishedAtUtc": "2026-12-07T13:36:45.515Z"
+  },
+  "unpackedArchiveRerun": {
+    "status": "pass",
+    "exitCode": 0,
+    "assertions": 11,
+    "allNineAuthoredFilesUnchanged": true,
+    "elapsedMs": 233
+  }
+}

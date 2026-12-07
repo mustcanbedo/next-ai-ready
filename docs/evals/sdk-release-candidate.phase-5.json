@@ -1,8 +1,13 @@
 {
   "schemaVersion": "1.0",
-  "checkedAt": "2026-12-07T13:05:52.462Z",
+  "checkedAt": "2026-12-07T13:22:34.806Z",
   "status": "pass",
-  "sourceCommit": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+  "sourceCommit": "77f8b0be525849280a062e7519f6850f7a04fb90",
+  "prePackGate": {
+    "buildTasks": 12,
+    "agentTaskAssertions": 13,
+    "agentTaskTransport": "MCP Streamable HTTP"
+  },
   "scope": "Independent local consumer installed and operated by the verification team using the repository catalog fixture",
   "install": {
     "provenance": "Unpublished, versioned candidate tarballs with explicit local file overrides for every internal dependency",
@@ -12,9 +17,10 @@
     "architecture": "arm64",
     "mcpSdk": "1.29.0",
     "offline": true,
+    "environment": "Allowlisted process environment with isolated home, temp directory and disabled user/global npm configs",
     "frozenLockfile": true,
     "lockfileUnchanged": true,
-    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555",
+    "lockfileSha256": "3dfc34cfe7d49ea8ade2e2e47003f3f077025d0172e2a08dda7d22c3b300f88b",
     "sourceWorkspaceLockSha256": "5a9bbbe3957ba6b3931405e0381f86806f3d5a7eaa6b3cdcf5b599137711c731",
     "thirdPartyResolverPins": 308,
     "publicPackageCacheIndexes": 227,
@@ -76,8 +82,8 @@
       "name": "@next-ai-ready/mcp",
       "version": "0.1.0-alpha.19",
       "tarball": "next-ai-ready-mcp-0.1.0-alpha.19.tgz",
-      "sha256": "7555274cf8996735f0537ffc9192c7c0c6c9893ff241678fd5680bfe200ecf00",
-      "integrity": "sha512-dfhaaNeHhZr7qRLpot0PV+6+xXNZPz6rvHjA5sg9vLKlLP0qYBOadaflIHFheC4+tXti9RMHgIVu16YhjOSwPQ==",
+      "sha256": "ff244a276d66e246e380ed76fe53189d80fc59de5980713b7b89d0cdcc8cc661",
+      "integrity": "sha512-S0OuskGdk0Kf71fDFt/tZ/zKKJUc0ey+xfDsH7Fm27bgU2yCHvcSd3FcczoC2tySESyUuilFWP6VsLcvgtEUiA==",
       "installedEntrySha256": {
         "dist/index.js": "50ff35f83217e1314571bb88c238c113e1b1bbfd8f1bb1af4b2bbcb7a489cc85"
       }
@@ -96,19 +102,19 @@
       "name": "@next-ai-ready/next",
       "version": "0.1.0-alpha.23",
       "tarball": "next-ai-ready-next-0.1.0-alpha.23.tgz",
-      "sha256": "8062acf825882e89befe0f50f517c425fdecc72154ec479db1c2ba334064867f",
-      "integrity": "sha512-15jyEPKX+nKOVVDIVNLZQzWk0B4NbTgyUwbYRToTrl3CIjiJ6JyuGwSrfl5jXojSrTZCdIW39RDaPXNrTUxdIw==",
+      "sha256": "88049e351cc8b16c675680f98ce407e8bc70a4002385cdb13ad19708e7b64c3c",
+      "integrity": "sha512-MPVNjoRnZkuZr+CI/yoGAMT1nLlTnOhegs0ZnR5ubG1+ZFr2AlzXL6SFX09Jn3AHk9pKslNEEX600kvIylVd3w==",
       "installedEntrySha256": {
         "dist/index.js": "130237178d7762ee7a9fddd12cac75a998f13cf6a42f1edf86f2ff9c1c7e34e8",
-        "dist/cli/index.js": "0c681b515eced8f72f64f415a5f01d6072036c663d40ced090cf7132627c0bcc"
+        "dist/cli/index.js": "bd981c9645d6759f03c5afa93234934d0d3e0c44866a6693fe114156bde8ad81"
       }
     },
     {
       "name": "next-ai-ready",
       "version": "0.1.0-alpha.23",
       "tarball": "next-ai-ready-0.1.0-alpha.23.tgz",
-      "sha256": "218160f0cf6580a1f52707630bdac58ca562245ae7926989770a0bc26378d2ce",
-      "integrity": "sha512-yKap8FDN5s7OhTOXjLjxC2MMGv9gluXLEkA9VwSQTP4wYuB3dStLQEikl5y8RcaTAvRL2y6k2Ttw++FV/ThGeA==",
+      "sha256": "aa763226896f65be8c65e433689498c75e0ad6d8beee3c68db6954e1f260df20",
+      "integrity": "sha512-OMaKum9X9sQzNXQ60vcJdtd4XSY4kR3mOfAph2w7bsttPJ4wgKMJH1zdKNYEa/HRBP4kvOlJi+K4eOJ8RSQIQQ==",
       "installedEntrySha256": {
         "dist/index.js": "70c8c28f2526cac4163232365b1420aaf8bebb1d8105501819a9bec876c3d6e1",
         "dist/cli.js": "3ea5ac86c16b0aae91fdbd9369dd0f72e769b3ae0b69c18613879d745cb094ac"
@@ -127,6 +133,62 @@
       "bin": "node_modules/.bin/next-ai-ready",
       "packageEntrypoint": "dist/cli.js",
       "nextEntrypoint": "dist/cli/index.js"
+    },
+    {
+      "check": "init_help_no_changes",
+      "fixture": "empty_project",
+      "command": [
+        "init",
+        "--help"
+      ],
+      "exitCode": 0,
+      "checkedProjectEntries": 0,
+      "stdoutHelp": true,
+      "stderrBytes": 0,
+      "beforeTreeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "afterTreeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "check": "init_help_no_changes",
+      "fixture": "empty_project",
+      "command": [
+        "init",
+        "-h"
+      ],
+      "exitCode": 0,
+      "checkedProjectEntries": 0,
+      "stdoutHelp": true,
+      "stderrBytes": 0,
+      "beforeTreeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "afterTreeSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "check": "init_help_no_changes",
+      "fixture": "installed_catalog_fixture",
+      "command": [
+        "init",
+        "--help"
+      ],
+      "exitCode": 0,
+      "checkedProjectEntries": 12,
+      "stdoutHelp": true,
+      "stderrBytes": 0,
+      "beforeTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71",
+      "afterTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71"
+    },
+    {
+      "check": "init_help_no_changes",
+      "fixture": "installed_catalog_fixture",
+      "command": [
+        "init",
+        "-h"
+      ],
+      "exitCode": 0,
+      "checkedProjectEntries": 12,
+      "stdoutHelp": true,
+      "stderrBytes": 0,
+      "beforeTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71",
+      "afterTreeSha256": "0ebfdda5fbaf5e94247bbed3f4b7a3a0d1162473d9c3e6d0edf0f5b63ba0fc71"
     },
     {
       "check": "initialize",
@@ -208,24 +270,18 @@
     "provenance": "Previously recorded published artifact observation"
   },
   "liveRegistryVerification": "pending authorized prerelease publication",
-  "repeat": {
-    "status": "pass",
-    "checkedAt": "2026-12-07T13:05:56.191Z",
-    "packages": 9,
-    "checks": 11,
-    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555"
-  },
   "releaseGate": {
     "command": "corepack pnpm verify:release",
     "exitCode": 0,
-    "candidateBranch": "codex/agent-toolkit-release-candidate",
-    "candidateRevision": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
-    "baseRevision": "28d5c10",
+    "candidateBranch": "codex/agent-toolkit-release-candidate-2",
+    "candidateRevision": "77f8b0be525849280a062e7519f6850f7a04fb90",
+    "baseRevision": "3da8864",
     "registryMainAtCheck": "a886e0cd662ca4d8b5c4f89af1e1b351d6e04dde",
     "releaseScope": [
       "Previously queued default locale support",
       "MCP stdio lifecycle",
-      "Per-page Markdown frontmatter serialization"
+      "Per-page Markdown frontmatter serialization",
+      "Side-effect-free CLI subcommand help"
     ],
     "node": "20.20.1",
     "pnpm": "9.12.0",
@@ -241,8 +297,8 @@
   },
   "externalInstallationMatrix": {
     "schemaVersion": "1.0",
-    "checkedAt": "2026-12-07T13:16:44.743945+00:00",
-    "candidate": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+    "checkedAt": "2026-12-07T13:22:43.448503+00:00",
+    "candidate": "77f8b0be525849280a062e7519f6850f7a04fb90",
     "node": "20.20.1",
     "source": "local candidate tarballs installed into clean external applications, followed by actual production builds",
     "runs": [
@@ -250,7 +306,7 @@
         "packageManager": "pnpm",
         "nextMajor": 14,
         "exitCode": 0,
-        "elapsedSeconds": 25.0,
+        "elapsedSeconds": 33.2,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -263,7 +319,7 @@
         "packageManager": "npm",
         "nextMajor": 14,
         "exitCode": 0,
-        "elapsedSeconds": 206.4,
+        "elapsedSeconds": 32.7,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -274,19 +330,6 @@
       },
       {
         "packageManager": "pnpm",
-        "nextMajor": 15,
-        "exitCode": 0,
-        "elapsedSeconds": 28.3,
-        "checks": {
-          "initialized": true,
-          "doctor": true,
-          "productionBuild": true,
-          "consumerSuccess": true
-        },
-        "pass": true
-      },
-      {
-        "packageManager": "npm",
         "nextMajor": 15,
         "exitCode": 0,
         "elapsedSeconds": 31.1,
@@ -299,10 +342,23 @@
         "pass": true
       },
       {
+        "packageManager": "npm",
+        "nextMajor": 15,
+        "exitCode": 0,
+        "elapsedSeconds": 19.0,
+        "checks": {
+          "initialized": true,
+          "doctor": true,
+          "productionBuild": true,
+          "consumerSuccess": true
+        },
+        "pass": true
+      },
+      {
         "packageManager": "pnpm",
         "nextMajor": 16,
         "exitCode": 0,
-        "elapsedSeconds": 28.5,
+        "elapsedSeconds": 24.9,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -315,7 +371,7 @@
         "packageManager": "npm",
         "nextMajor": 16,
         "exitCode": 0,
-        "elapsedSeconds": 171.9,
+        "elapsedSeconds": 14.8,
         "checks": {
           "initialized": true,
           "doctor": true,
@@ -325,5 +381,96 @@
         "pass": true
       }
     ]
+  },
+  "repeat": {
+    "status": "pass",
+    "checkedAt": "2026-12-07T13:22:38.610Z",
+    "packages": 9,
+    "checks": 15,
+    "lockfileSha256": "3dfc34cfe7d49ea8ade2e2e47003f3f077025d0172e2a08dda7d22c3b300f88b"
+  },
+  "previousLocalCandidate": {
+    "sourceCommit": "d2b79b0ac5456b28d7c030a25616a3b26feeb3bf",
+    "releaseGateExitCode": 0,
+    "matrixPasses": 6,
+    "checksPerOfflineRun": 11,
+    "numberOfOfflineRuns": 2,
+    "lockfileSha256": "07141a16642fbf6cd10d0963b3305fa43ac3e6640005853b05e1bc1ea0196555",
+    "packages": [
+      {
+        "name": "@next-ai-ready/core",
+        "version": "0.1.0-alpha.17",
+        "sha256": "a1a990692527a6eb14d86cd405403413f06d34c7a6d3d2242d5db51c1fad9946"
+      },
+      {
+        "name": "@next-ai-ready/semantic",
+        "version": "0.1.0-alpha.17",
+        "sha256": "861c7439a0fd268c79c1c5073ae433ececb1dbb698a77b52cdf6857abf2d460b"
+      },
+      {
+        "name": "@next-ai-ready/actions",
+        "version": "0.1.0-alpha.17",
+        "sha256": "e96c9fab8c0ea433c369d545ef2baecde776dd47c9085d560a36c67cdecb2b53"
+      },
+      {
+        "name": "@next-ai-ready/mdx",
+        "version": "0.1.0-alpha.17",
+        "sha256": "00f74a81619b0ace978bc693fc505d41e63547a046db3d66247fb30a27bc67de"
+      },
+      {
+        "name": "@next-ai-ready/llms",
+        "version": "0.1.0-alpha.19",
+        "sha256": "da82bfa9e4008be9423f320ad45f8fff2e64141e590f880fff7c730945f4ab6b"
+      },
+      {
+        "name": "@next-ai-ready/mcp",
+        "version": "0.1.0-alpha.19",
+        "sha256": "7555274cf8996735f0537ffc9192c7c0c6c9893ff241678fd5680bfe200ecf00"
+      },
+      {
+        "name": "@next-ai-ready/openapi",
+        "version": "0.1.0-alpha.17",
+        "sha256": "b9de4d5ace39a168d1104ee737b4dbb829de45c8afb4b53682fa03f94a855fe7"
+      },
+      {
+        "name": "@next-ai-ready/next",
+        "version": "0.1.0-alpha.23",
+        "sha256": "8062acf825882e89befe0f50f517c425fdecc72154ec479db1c2ba334064867f"
+      },
+      {
+        "name": "next-ai-ready",
+        "version": "0.1.0-alpha.23",
+        "sha256": "218160f0cf6580a1f52707630bdac58ca562245ae7926989770a0bc26378d2ce"
+      }
+    ],
+    "observedIssue": "Invoking init --help on the installed CLI executed init and modified the project. Neither version of the alpha.23 candidate has been published."
+  },
+  "ownerHelpCounterexample": {
+    "before": {
+      "exitCode": 0,
+      "additionalFiles": 6,
+      "modifiedPackageManifest": true,
+      "printedUsage": false
+    },
+    "after": {
+      "commands": [
+        [
+          "init",
+          "--force",
+          "-h"
+        ],
+        [
+          "build",
+          "--help"
+        ]
+      ],
+      "exitCodes": [
+        0,
+        0
+      ],
+      "newFiles": 0,
+      "filesUnchanged": true,
+      "printedUsage": true
+    }
   }
 }

@@ -1,0 +1,261 @@
+{
+  "verifiedAt": "2026-12-08T03:06:43.580725+00:00",
+  "sourceCommit": "ec4d894cd2608b8ded961c36fd0522112c8bb62d",
+  "freeSite": {
+    "origin": "https://next-ai-ready-agent.vercel.app",
+    "deployment": "dpl_5X3fu2Ce6VidVqSPWmfvm1RH7CfC",
+    "sourceArchiveSha256": "97eb12a3f08e6bac4fe968fddec4f2030a0fa955b1978b9a0812c0242dae8ed4",
+    "sourceComparison": "Two imported JavaScript files in the commit differ from the uploaded sources only by removal of a trailing blank line.",
+    "build": "Next.js 16.4.6, standalone npm ci and webpack",
+    "unitTestsPassed": 4,
+    "readOnlyHttp": [
+      {
+        "path": "/agent",
+        "status": 200,
+        "linksToLanguageGuide": true,
+        "hasCommercialLinks": false,
+        "pass": true
+      },
+      {
+        "path": "/zh/agent",
+        "status": 200,
+        "linksToLanguageGuide": true,
+        "hasCommercialLinks": false,
+        "pass": true
+      },
+      {
+        "path": "/agent/benchmark",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "path": "/zh/agent/benchmark",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "path": "/api/applications",
+        "status": 404,
+        "pass": true
+      },
+      {
+        "path": "/api/visit",
+        "status": 404,
+        "pass": true
+      },
+      {
+        "path": "/api/agent/event",
+        "status": 404,
+        "pass": true
+      },
+      {
+        "path": "/launch-review",
+        "status": 404,
+        "pass": true
+      },
+      {
+        "path": "/zh/launch-review",
+        "status": 404,
+        "pass": true
+      },
+      {
+        "path": "/downloads/benchmark-pilot.phase-4.json",
+        "status": 200,
+        "sha256": "cd09e7aeed1580c8743315e675ff1682b6ee14baac3d8814a8f0ff12573cd91d",
+        "pass": true
+      },
+      {
+        "path": "/downloads/benchmark-diagnostic.phase-4.json",
+        "status": 200,
+        "sha256": "6654517f8591967e4f5cc2f1e02caae660852ad6ce357649167c54abde156906",
+        "pass": true
+      },
+      {
+        "path": "/downloads/benchmark-ten-pairs.phase-5.json",
+        "status": 200,
+        "sha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa",
+        "pass": true
+      }
+    ]
+  },
+  "docs": {
+    "origin": "https://nextaiready.com",
+    "deployment": "dpl_CK9dEFgVEjC6wNeTLinUMLcJCBUf",
+    "rollbackDeployment": "dpl_4R69fJ1fqByLD3uq5FAmccu9DiiK",
+    "freeLinks": 6,
+    "preservedExistingIndexTriageLinks": 8
+  },
+  "browser": {
+    "client": "Google Chrome 158.0.8127.108",
+    "checkedAt": "2026-12-08T03:06:22.559Z",
+    "target": "https://nextaiready.com/en/docs/guides/mcp-integration",
+    "results": [
+      {
+        "locale": "en",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "mobileEmulated": false,
+        "passedSteps": [
+          "normal_docs_guide",
+          "skill_and_demo_checksums",
+          "guide_to_normal_agent",
+          "legacy_commercial_and_event_routes_absent",
+          "benchmark_click_reload_and_download",
+          "benchmark_to_normal_agent",
+          "production_check_and_repair_brief",
+          "brief_returns_to_same_normal_guide"
+        ],
+        "actualEntry": {
+          "origin": "https://next-ai-ready-agent.vercel.app",
+          "path": "/agent",
+          "hadQuery": false,
+          "status": 200
+        },
+        "diagnosticAndExport": {
+          "http": 200,
+          "targetHttp": 200,
+          "requestKeys": [
+            "url"
+          ],
+          "qaParameterPresent": false,
+          "headlessChromeUa": true,
+          "requestGoalWasBrowserLocal": true,
+          "exportedGoalMatched": true,
+          "business": "not_tested",
+          "sourceAccess": "local-only",
+          "allowedEffects": [
+            "read"
+          ],
+          "filename": "next-ai-ready-repair-brief.json",
+          "sha256": "ba74991434617353bf09f9847a6b434dccfd7ca323683db47fd113698e7cc082"
+        },
+        "returnedToGuide": {
+          "origin": "https://nextaiready.com",
+          "path": "/en/docs/guides/agent-task",
+          "hadQuery": false,
+          "status": 200
+        }
+      },
+      {
+        "locale": "zh",
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "mobileEmulated": true,
+        "passedSteps": [
+          "normal_docs_guide",
+          "skill_and_demo_checksums",
+          "guide_to_normal_agent",
+          "legacy_commercial_and_event_routes_absent",
+          "benchmark_click_reload_and_download",
+          "benchmark_to_normal_agent",
+          "production_check_and_repair_brief",
+          "brief_returns_to_same_normal_guide"
+        ],
+        "actualEntry": {
+          "origin": "https://next-ai-ready-agent.vercel.app",
+          "path": "/zh/agent",
+          "hadQuery": false,
+          "status": 200
+        },
+        "diagnosticAndExport": {
+          "http": 200,
+          "targetHttp": 200,
+          "requestKeys": [
+            "url"
+          ],
+          "qaParameterPresent": false,
+          "headlessChromeUa": true,
+          "requestGoalWasBrowserLocal": true,
+          "exportedGoalMatched": true,
+          "business": "not_tested",
+          "sourceAccess": "local-only",
+          "allowedEffects": [
+            "read"
+          ],
+          "filename": "next-ai-ready-repair-brief.json",
+          "sha256": "e7109298457737f034813334ab7055e5603cd26e171772aa680dee01c13b5e56"
+        },
+        "returnedToGuide": {
+          "origin": "https://nextaiready.com",
+          "path": "/zh/docs/guides/agent-task",
+          "hadQuery": false,
+          "status": 200
+        }
+      }
+    ]
+  },
+  "paidSite": {
+    "origin": "https://triage.nextaiready.com",
+    "provider": "Netlify",
+    "check": "Anonymous page loads and visible prices, no real application submitted",
+    "checkedAt": "2026-12-08T03:04:38.100Z",
+    "results": [
+      {
+        "locale": "en",
+        "mobileEmulated": false,
+        "blockedWrites": 1,
+        "offers": [
+          {
+            "expectedPath": "/",
+            "actualPath": "/",
+            "status": 200,
+            "price": "$79",
+            "visible": true,
+            "queryPresent": false
+          },
+          {
+            "expectedPath": "/launch-review",
+            "actualPath": "/launch-review",
+            "status": 200,
+            "price": "$149",
+            "visible": true,
+            "queryPresent": false
+          }
+        ],
+        "status": "pass"
+      },
+      {
+        "locale": "zh",
+        "mobileEmulated": true,
+        "blockedWrites": 1,
+        "offers": [
+          {
+            "expectedPath": "/zh",
+            "actualPath": "/zh",
+            "status": 200,
+            "price": "$79",
+            "visible": true,
+            "queryPresent": false
+          },
+          {
+            "expectedPath": "/zh/launch-review",
+            "actualPath": "/zh/launch-review",
+            "status": 200,
+            "price": "$149",
+            "visible": true,
+            "queryPresent": false
+          }
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "publication": {
+    "npmPackagePublished": false,
+    "legacyDataMigrated": false
+  }
+}

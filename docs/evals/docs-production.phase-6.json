@@ -1,0 +1,188 @@
+{
+  "checkedAt": "2026-12-08T02:31:28.626818+00:00",
+  "docs": {
+    "outcome": "published_and_verified",
+    "sourceCommit": "343b3b343f1ea1ca73b7a12b1c609b7134d6c912",
+    "deployment": "dpl_4R69fJ1fqByLD3uq5FAmccu9DiiK",
+    "promotedAtVerified": "2026-12-08T02:29:43.168627Z",
+    "domains": [
+      "nextaiready.com",
+      "www.nextaiready.com"
+    ],
+    "rollbackDeployment": "dpl_3Y8Y7CktnmxNy4FvAmyLopaZtstf",
+    "publicChecks": {
+      "records": [
+        {
+          "locale": "en",
+          "homepage": 200,
+          "htmlGuide": 200,
+          "markdownGuide": 200,
+          "canonical": true,
+          "hreflang": true,
+          "htmlNoindex": false,
+          "appUrl": "https://triage.nextaiready.com/agent"
+        },
+        {
+          "locale": "zh",
+          "homepage": 200,
+          "htmlGuide": 200,
+          "markdownGuide": 200,
+          "canonical": true,
+          "hreflang": true,
+          "htmlNoindex": false,
+          "appUrl": "https://triage.nextaiready.com/zh/agent"
+        }
+      ],
+      "productionAgentLinkCount": 6,
+      "existingBilingualDocsPassed": true,
+      "robots": 200,
+      "sitemap": 200,
+      "llms": 200,
+      "llmsFull": 200,
+      "manifest": 200,
+      "files": [
+        {
+          "name": "next-ai-ready-skill.tar.gz",
+          "status": 200,
+          "bytes": 6983,
+          "sha256": "26ca1e4b8c554b51b8ad01a87ad33e6a70af15192aca76911b5c011e7d2c4498"
+        },
+        {
+          "name": "next-ai-ready-catalog-demo.tar.gz",
+          "status": 200,
+          "bytes": 250063,
+          "sha256": "9e59f68d6669bb340d998374b69ac649cf761883c3e750e782f405946714ed91"
+        }
+      ],
+      "mcpAuthWithoutToken": 401,
+      "rootRedirect": 307,
+      "wwwRedirect": "https://nextaiready.com/en"
+    }
+  },
+  "browser": {
+    "checkedAt": "2026-12-08T02:30:50.388Z",
+    "client": "Google Chrome 158.0.8127.108",
+    "scope": "production_read_only",
+    "results": [
+      {
+        "locale": "en",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "mobileEmulated": false,
+        "guide": "https://nextaiready.com/en/docs/guides/agent-task",
+        "guideHttp": 200,
+        "downloadsMatched": true,
+        "clickedAppUrl": "https://triage.nextaiready.com/agent",
+        "appHttp": 404,
+        "workflow": "incomplete"
+      },
+      {
+        "locale": "zh",
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "mobileEmulated": true,
+        "guide": "https://nextaiready.com/zh/docs/guides/agent-task",
+        "guideHttp": 200,
+        "downloadsMatched": true,
+        "clickedAppUrl": "https://triage.nextaiready.com/zh/agent",
+        "appHttp": 404,
+        "workflow": "incomplete"
+      }
+    ]
+  },
+  "independentOwnerHttp": [
+    {
+      "url": "https://nextaiready.com/en/docs/guides/agent-task",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://nextaiready.com/en/docs/guides/agent-task.md",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/agent",
+      "status": 404,
+      "passed": false
+    },
+    {
+      "url": "https://nextaiready.com/zh/docs/guides/agent-task",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://nextaiready.com/zh/docs/guides/agent-task.md",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/zh/agent",
+      "status": 404,
+      "passed": false
+    },
+    {
+      "url": "https://nextaiready.com/downloads/next-ai-ready-skill.tar.gz",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://nextaiready.com/downloads/next-ai-ready-catalog-demo.tar.gz",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/downloads/benchmark-pilot.phase-4.json",
+      "status": 404,
+      "passed": false
+    },
+    {
+      "url": "https://triage.nextaiready.com/downloads/benchmark-diagnostic.phase-4.json",
+      "status": 404,
+      "passed": false
+    },
+    {
+      "url": "https://triage.nextaiready.com/downloads/benchmark-ten-pairs.phase-5.json",
+      "status": 404,
+      "passed": false
+    },
+    {
+      "url": "https://nextaiready.com/zh",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/zh",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/launch-review",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://triage.nextaiready.com/zh/launch-review",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "url": "https://registry.npmjs.org/-/package/next-ai-ready/dist-tags",
+      "status": 200,
+      "tags": {
+        "latest": "0.1.0-alpha.22",
+        "alpha": "0.1.0-alpha.22"
+      },
+      "passed": true
+    }
+  ],
+  "application": {
+    "outcome": "blocked_by_netlify_credit_limit",
+    "diagnosticAndExport": "pending production application",
+    "providerReceipt": "./netlify-production.phase-6.json"
+  }
+}

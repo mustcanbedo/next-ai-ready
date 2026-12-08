@@ -14,7 +14,8 @@ describe("withAiReady()", () => {
     expect(Array.isArray(rewrites)).toBe(true);
     const sources = (rewrites as Array<{ source: string }>).map((r) => r.source);
     expect(sources).toContain("/llms.txt");
-    expect(sources).toContain("/:path*.md");
+    expect(sources).toContain("/.md");
+    expect(sources).toContain("/index.md");
     expect(sources).toContain("/openapi.json");
     expect(sources).toContain("/tools.json");
     expect(sources).toContain("/api/openapi.json");
@@ -71,16 +72,17 @@ describe("withAiReady()", () => {
     const rewrites = await (config.rewrites as () => Promise<unknown>)();
     expect(Array.isArray(rewrites)).toBe(false);
 
-    const result = rewrites as {
-      beforeFiles: Array<{ has?: Array<{ key: string; value: string }> }>;
+    const { beforeFiles } = rewrites as {
+      beforeFiles: Array<{ source: string; has?: Array<{ key: string; value: string }> }>;
     };
-    expect(result.beforeFiles).toHaveLength(2);
-    expect(result.beforeFiles[0].has?.[0]).toMatchObject({
+    expect(beforeFiles.filter((route) => route.source === "/")).toHaveLength(4);
+    const nested = beforeFiles.filter((route) => route.source !== "/");
+    expect(nested[0]?.has?.[0]).toMatchObject({
       key: "accept",
       value: ".*text/markdown.*",
     });
-    expect(result.beforeFiles[1].has?.[0]?.key).toBe("user-agent");
-    expect(result.beforeFiles[1].has?.[0]?.value).toContain("OAI-SearchBot");
+    expect(nested[1]?.has?.[0]?.key).toBe("user-agent");
+    expect(nested[1]?.has?.[0]?.value).toContain("OAI-SearchBot");
 
     const headers = await (config.headers as () => Promise<unknown>)();
     expect(headers).toEqual(
@@ -100,9 +102,57 @@ describe("withAiReady()", () => {
     });
     const headers = await (config.headers as () => Promise<Array<{ source: string }>>)();
     expect(headers[0].source).toBe("/legacy");
-    expect(headers[1]).toMatchObject({
+    expect(headers[1]).toEqual({
+      source: "/",
+      headers: [{ key: "Vary", value: "Accept" }, { key: "Cache-Control", value: "private, no-store" }],
+    });
+    expect(headers[2]).toMatchObject({
       headers: [{ key: "Vary", value: "Accept" }],
     });
+  });
+
+  it("uses a dedicated homepage candidate and respects explicit representation weights", async () => {
+    const config = withAiReady({ agentReadable: true })({});
+    const rewrites = await config.rewrites!();
+    if (Array.isArray(rewrites)) throw new Error("Expected negotiated beforeFiles rewrites");
+    const roots = rewrites.beforeFiles!.filter((route) => route.source === "/");
+    expect(roots).toHaveLength(4);
+    expect(roots.every(({ destination }) => destination === "/_ai-ready/md")).toBe(true);
+    expect(rewrites.afterFiles).toContainEqual({ source: "/.md", destination: "/_ai-ready/md" });
+    expect(rewrites.afterFiles).toContainEqual({ source: "/index.md", destination: "/_ai-ready/md/index" });
+    const selectMarkdown = (accept: string, userAgent = "Browser") => {
+      const headers: Record<string, string> = { accept, "user-agent": userAgent };
+      const matches = ({ key, value }: { key: string; value: string }) => {
+        expect(value.length).toBeLessThanOrEqual(4096);
+        return new RegExp(`^${value}$`).test(headers[key] ?? "");
+      };
+      return roots.some((route) => route.has?.every(matches) && !route.missing?.some(matches));
+    };
+
+    expect(selectMarkdown("text/markdown")).toBe(true);
+    expect(selectMarkdown("text/markdown;q=0.000", "GPTBot")).toBe(false);
+    expect(selectMarkdown("text/html;q=1, text/markdown;q=0.8")).toBe(false);
+    expect(selectMarkdown("text/html;q=0.801, text/markdown;q=0.8")).toBe(false);
+    expect(selectMarkdown("text/html;q=0.9, TEXT/MARKDOWN")).toBe(true);
+    expect(selectMarkdown("text/html;q=0.9, TEXT/MARKDOWN;q=0.901")).toBe(false);
+    expect(selectMarkdown("text/markdown;q=0.539, text/html;q=0.540")).toBe(false);
+    expect(selectMarkdown('text/html;q=0, text/markdown;charset="utf-8";q=0.4')).toBe(true);
+    expect(selectMarkdown("text/markdownish")).toBe(false);
+    expect(selectMarkdown("*/*")).toBe(false);
+    expect(selectMarkdown("*/*", "GPTBot")).toBe(true);
+    expect(selectMarkdown("text/html", "GPTBot")).toBe(false);
+  });
+
+  it("keeps project-owned explicit homepage and index Markdown rewrites in their existing phases", async () => {
+    const homepage = { source: "/.md", destination: "/custom-home" };
+    const index = { source: "/index.md", destination: "/custom-index" };
+    const config = withAiReady({ agentReadable: true })({
+      rewrites: async () => ({ afterFiles: [index], fallback: [homepage] }),
+    });
+    const rewrites = await config.rewrites();
+    expect(rewrites.afterFiles).toEqual([index]);
+    expect(rewrites.fallback).toEqual([homepage]);
+    expect(rewrites.beforeFiles?.some((route) => route.source === "/.md" || route.source === "/index.md")).toBe(false);
   });
 
   it("does not add negotiation headers when rewrites are disabled", () => {

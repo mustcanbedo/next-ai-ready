@@ -6,7 +6,7 @@ tags:
   - agent-skill
   - mcp
   - verification
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-08'
 author: next-ai-ready team
 ---
 
@@ -16,14 +16,24 @@ The Next AI Ready Skill guides your coding agent through one read-only task. Try
 
 ## Install the Skill
 
-[Download the Skill archive](/downloads/next-ai-ready-skill.tar.gz) and extract it. Copy the entire `next-ai-ready` folder, including `SKILL.md` and `references/`, into the matching location in your project. If that location already has a copy, compare versions before replacing it.
+From your project root, install the Skill for Codex and Claude Code with the following command. If you already have a local copy, review your changes before replacing it.
+
+```bash
+npx --yes skills@1.10.1 add https://nextaiready.com/downloads/next-ai-ready-skill.tar.gz --skill next-ai-ready --agent codex claude-code --copy --yes
+```
+
+To install for one client, keep just its name after `--agent`. The CLI records the download URL and content hash in `skills-lock.json`. For a manual install, [download the same archive](/downloads/next-ai-ready-skill.tar.gz), extract it, and copy the entire `next-ai-ready` folder into the matching project path below.
 
 | Client | Project path | Invoke in a new session |
 | --- | --- | --- |
 | Codex | `.agents/skills/next-ai-ready/` | `$next-ai-ready` |
 | Claude Code | `.claude/skills/next-ai-ready/` | `/next-ai-ready` |
 
-To uninstall, remove the `next-ai-ready` folder you copied and reopen the session.
+To uninstall a CLI installation from both clients, run the command below. For a manual installation, remove the folder you copied. Reopen the client session after either change.
+
+```bash
+npx --yes skills@1.10.1 remove next-ai-ready --agent codex claude-code --yes
+```
 
 The Skill uses source revision `c3bbfd5`. The catalog demo uses `e80dad4`. [SHA-256 checksums](/downloads/SHA256SUMS.txt)
 

@@ -2,6 +2,37 @@
 
 Next.js integration: `withAiReady()`, route handlers, and CLI (`build`, `init`, `doctor`, `audit`, `dev`, `mcp`). Missing Markdown pages return a noindex recovery document while browser HTML 404 behavior remains unchanged.
 
+## Homepage Markdown
+
+After upgrading, rerun `npx next-ai-ready init` to add the homepage handler to a
+required catch-all scaffold generated under the project-root `app/` directory.
+The command keeps existing handlers by default and skips the new route if a
+custom optional Markdown catch-all already serves the homepage.
+
+For a custom scaffold under `src/app/`, add the following handler next to the
+existing required Markdown catch-all at `src/app/%5Fai-ready/md/route.ts`.
+Projects with an optional Markdown catch-all already have a handler for zero
+path segments.
+
+```ts
+import { GET as handlePageMarkdown } from "next-ai-ready/handlers/page-md"
+
+export function GET(request: Request) {
+  return handlePageMarkdown(request, { params: {} })
+}
+
+export const runtime = "nodejs"
+```
+
+Request `/.md` for the explicit homepage representation. With
+`agentReadable` enabled, the homepage serves Markdown when the client gives
+Markdown a positive weight and supplies no explicit HTML range, when it
+gives Markdown full weight and reduces HTML's weight, or when it excludes
+HTML. Competing fractional weights keep HTML. The `/index` and `/index.md`
+paths keep their own routing. The negotiated homepage uses a no-store rule to
+protect HTML on Next.js versions that replace the configured `Vary` header
+during static rendering.
+
 ## Versioned deployment audit
 
 `next-ai-ready audit <url>` defaults to report schema v1, preserving the existing JSON fields, score, and CI exit behavior. Audit v2 keeps its original five weighted dimensions. Use `next-ai-ready audit <url> --version 3 --json` for the opt-in `next-ai-ready.audit.v3` schema with independent Agent Readability, Semantic/AEO Quality, and Agent Capability planes. V3 is a local subset preflight with strict pass-only tier scoring; the official Vercel CLI remains the external source of truth.

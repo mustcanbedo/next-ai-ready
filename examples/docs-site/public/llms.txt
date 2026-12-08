@@ -2,7 +2,7 @@
 
 > AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.
 
-<!-- Last updated: 2026-12-07 -->
+<!-- Last updated: 2026-12-08 -->
 
 ## Home
 
@@ -42,11 +42,11 @@
 
 ## Guides
 
-- [Actions](https://nextaiready.com/en/docs/guides/actions): How to define, expose, and secure AI-callable actions.
 - [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
+- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
+- [Actions](https://nextaiready.com/en/docs/guides/actions): How to define, expose, and secure AI-callable actions.
 - [How to add an MCP server to Next.js App Router](https://nextaiready.com/en/docs/guides/mcp-integration): Add local stdio and authenticated Streamable HTTP MCP endpoints to Next.js, then expose page search and explicitly public actions as tools.
 - [Actions](https://nextaiready.com/zh/docs/guides/actions): 如何定义、暴露和保护 AI 可调用的 action。
-- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
 - [如何为 Next.js App Router 添加 MCP Server](https://nextaiready.com/zh/docs/guides/mcp-integration): 为 Next.js 添加本地 stdio 与经过鉴权的 Streamable HTTP MCP 端点，并将页面搜索和显式公开的 Action 暴露为工具。
 - [Next.js MDX content collections for AI-readable docs](https://nextaiready.com/en/docs/guides/mdx-content): Configure a local MDX content collection in Next.js, map files to routes, add useful frontmatter, and generate llms.txt, page Markdown, and JSON-LD.
 - [Add llms.txt and Markdown endpoints to Next.js App Router](https://nextaiready.com/en/docs/guides/nextjs-llms-txt): Add llms.txt and per-page Markdown to an existing Next.js App Router site. Keep the browser UI and verify all three public responses with curl.

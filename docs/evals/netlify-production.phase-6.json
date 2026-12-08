@@ -1,0 +1,165 @@
+{
+  "checkedAt": "2026-12-08T00:19:38.576Z",
+  "outcome": "blocked_by_provider_credit_limit",
+  "productionSwitched": false,
+  "newDeploymentCreated": false,
+  "deploymentAttempt": {
+    "cliVersion": "27.20.1",
+    "flags": [
+      "--prod",
+      "--no-build",
+      "--dir",
+      "dist/public",
+      "--functions",
+      "netlify/production-functions"
+    ],
+    "exit": 1,
+    "api": {
+      "operation": "createSiteDeploy",
+      "method": "post",
+      "status": 403,
+      "reason": "Account credit usage exceeded - new deploys are blocked until credits are added"
+    }
+  },
+  "postAttempt": {
+    "checkedAt": "2026-12-08T00:18:06.513Z",
+    "siteId": "625c983a-c206-4b93-a968-9e55101ff658",
+    "project": "nextaiready-index-triage",
+    "published": "6b14186a4121b361529daea1",
+    "priorPointerUnchanged": true,
+    "matchingDeploymentFound": false,
+    "mostRecent": {
+      "id": "6b16d095655235caaef429a6",
+      "context": "branch-deploy"
+    }
+  },
+  "livePublicHttp": {
+    "checkedAt": "2026-12-08T00:17:36.586Z",
+    "origin": "https://triage.nextaiready.com",
+    "requests": "GET only; no data written",
+    "responses": {
+      "/": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "/zh": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "/launch-review": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "/zh/launch-review": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "/agent": {
+        "status": 404,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/zh/agent": {
+        "status": 404,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/api/locale": {
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "/api/check": {
+        "status": 405,
+        "contentType": "application/json"
+      },
+      "/api/applications": {
+        "status": 405,
+        "contentType": "application/json"
+      },
+      "/api/agent/check": {
+        "status": 404,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/api/agent/event": {
+        "status": 404,
+        "contentType": "text/html; charset=utf-8"
+      }
+    }
+  },
+  "project": {
+    "name": "nextaiready-index-triage",
+    "origin": "https://triage.nextaiready.com",
+    "publishedId": "6b14186a4121b361529daea1",
+    "productionRollback": "https://app.netlify.com/projects/nextaiready-index-triage/deploys/6b14186a4121b361529daea1"
+  },
+  "billing": {
+    "plan": "Free",
+    "nextPeriodStarts": "2026-12-14T00:00:00.000-08:00",
+    "cycleResetChinaStandardTime": "2026-12-14T16:00:00+08:00",
+    "availabilityAfterReset": "Verify with the provider before retrying"
+  },
+  "package": {
+    "sha256": "0fa814f44cff820518c0476637ac0ae22f4b6e9a76075a18b85f03d1dd837512",
+    "verifiedStaticFiles": 178,
+    "productionDocsOrigin": "https://nextaiready.com",
+    "packageLockSha256": "ff8b58f7d94118cce664582fc4c4067b79691b0decbcc5d225f54d174faf238f",
+    "officialFunctions": [
+      {
+        "name": "triage-agent-check",
+        "routes": [
+          "/api/agent/check"
+        ]
+      },
+      {
+        "name": "triage-agent-event",
+        "routes": [
+          "/api/agent/event"
+        ]
+      },
+      {
+        "name": "triage-application",
+        "routes": [
+          "/api/applications"
+        ]
+      },
+      {
+        "name": "triage-check",
+        "routes": [
+          "/api/check"
+        ]
+      },
+      {
+        "name": "triage-locale",
+        "routes": [
+          "/api/locale"
+        ]
+      },
+      {
+        "name": "triage-visit",
+        "routes": [
+          "/api/visit"
+        ]
+      }
+    ],
+    "officialEdge": {
+      "function": "triage-content",
+      "routes": 18
+    },
+    "targetedTestsPassed": 20,
+    "knownCurrentProductionMarkdownDefect": {
+      "path": "/cases/sample-indexing-report.md",
+      "status": 200,
+      "frontmatter": true,
+      "parseError": "Nested mappings are not allowed in compact mappings at line 1, column 8:"
+    }
+  },
+  "previousDraft": {
+    "id": "6b16d095655235caaef429a6",
+    "context": "branch-deploy",
+    "artifactQaOnly": true,
+    "productionFunctionsPresent": false,
+    "anonymousStatus": 401
+  },
+  "postDeployLanguageRuns": {
+    "en": "pending application release",
+    "zh": "pending application release"
+  }
+}

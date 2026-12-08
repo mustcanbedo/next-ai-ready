@@ -1,5 +1,25 @@
 # next-ai-ready
 
+## 0.1.0-alpha.23
+
+### Patch Changes
+
+- 25d9e38: Keep the MCP stdio CLI process alive after connecting so clients can initialize, discover tools, and call them.
+- Updated dependencies [0d6f0e5]
+- Updated dependencies [25d9e38]
+- Updated dependencies [3f374cb]
+- Updated dependencies [faf811d]
+- Updated dependencies [7e357b0]
+- Updated dependencies [3da8864]
+  - @next-ai-ready/core@0.1.0-alpha.17
+  - @next-ai-ready/semantic@0.1.0-alpha.17
+  - @next-ai-ready/next@0.1.0-alpha.23
+  - @next-ai-ready/mcp@0.1.0-alpha.19
+  - @next-ai-ready/llms@0.1.0-alpha.19
+  - @next-ai-ready/actions@0.1.0-alpha.17
+  - @next-ai-ready/mdx@0.1.0-alpha.17
+  - @next-ai-ready/openapi@0.1.0-alpha.17
+
 ## 0.1.0-alpha.22
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @next-ai-ready/core
 
+## 0.1.0-alpha.17
+
+### Minor Changes
+
+- 0d6f0e5: Support a site default locale for unprefixed pages. Preserve explicit route and content-source locales so language-filtered retrieval includes the intended pages and their citation nodes.
+
 ## 0.1.0-alpha.16
 
 ### Patch Changes

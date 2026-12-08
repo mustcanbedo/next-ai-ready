@@ -1,5 +1,13 @@
 # @next-ai-ready/mdx
 
+## 0.1.0-alpha.17
+
+### Patch Changes
+
+- Updated dependencies [0d6f0e5]
+  - @next-ai-ready/core@0.1.0-alpha.17
+  - @next-ai-ready/semantic@0.1.0-alpha.17
+
 ## 0.1.0-alpha.16
 
 ### Patch Changes

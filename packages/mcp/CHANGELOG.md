@@ -1,5 +1,17 @@
 # @next-ai-ready/mcp
 
+## 0.1.0-alpha.19
+
+### Patch Changes
+
+- 3f374cb: Preserve strict, stripping, and passthrough Zod object input policies when registering tools with the modern MCP SDK. Keep raw-shape registration for legacy MCP servers.
+- Updated dependencies [0d6f0e5]
+- Updated dependencies [7e357b0]
+  - @next-ai-ready/core@0.1.0-alpha.17
+  - @next-ai-ready/semantic@0.1.0-alpha.17
+  - @next-ai-ready/llms@0.1.0-alpha.19
+  - @next-ai-ready/actions@0.1.0-alpha.17
+
 ## 0.1.0-alpha.18
 
 ### Patch Changes

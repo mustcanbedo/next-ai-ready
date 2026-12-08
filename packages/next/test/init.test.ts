@@ -123,6 +123,32 @@ describe("runInit()", () => {
     }
   });
 
+  it("keeps the original JS config and handlers after Next adds tsconfig.json", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      await runInit({ cwd: dir, silent: true });
+      const oldConfig = join(dir, "ai-ready.config.mjs");
+      const source = await readFile(oldConfig, "utf8");
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      for (const route of ["llms-txt", "ai-json/[...path]"]) {
+        const folder = join(dir, "app/%5Fai-ready", route);
+        await rm(join(folder, "route.ts"));
+        await writeFile(join(folder, "route.js"), "// existing handler\n");
+      }
+      await rm(join(dir, "app/%5Fai-ready/md/route.ts"));
+
+      const update = await runInit({ cwd: dir, silent: true });
+      expect(update.written).toEqual(["app/%5Fai-ready/md/route.ts"]);
+      expect(await readFile(oldConfig, "utf8")).toBe(source);
+      const enabled = await runInit({ cwd: dir, withCapabilities: true, silent: true });
+      expect(enabled.patched).toContain("ai-ready.config.mjs (capabilities)");
+      expect(await readFile(oldConfig, "utf8")).toContain('actions: "./actions/index.ts"');
+      await expect(readFile(join(dir, "ai-ready.config.ts"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await cleanup();
+    }
+  });
+
   it("skips existing files unless --force is set", async () => {
     const { dir, cleanup } = await makeTempProject();
     try {

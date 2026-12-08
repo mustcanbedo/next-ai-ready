@@ -1,5 +1,6 @@
 import { mkdir, writeFile, readFile, access, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { findConfigFile } from "./load-config.js";
 
 /**
  * `next-ai-ready init` — codemod that writes one-line re-export handler
@@ -26,10 +27,9 @@ const NESTED_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/[...path]/route.ts`;
 const ROOT_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/route.ts`;
 const ROUTE_EXTENSIONS = ["ts", "js", "jsx", "tsx"];
 
-function buildFileSpecs(useTypeScript: boolean, withCapabilities: boolean): FileSpec[] {
+function buildFileSpecs(useTypeScript: boolean, withCapabilities: boolean, configRel: string): FileSpec[] {
   const actionsExt = useTypeScript ? "ts" : "mjs";
   const actionsRel = `actions/index.${actionsExt}`;
-  const configRel = useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs";
   const registerImport = `import "${ACTIONS_REGISTER}.${actionsExt}";\n`;
 
   const knowledgeFiles: FileSpec[] = [
@@ -241,7 +241,8 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   const patched: string[] = [];
 
   const useTypeScript = await prefersTypeScript(cwd);
-  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false);
+  const configFile = await findConfigFile(cwd) ?? (useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs");
+  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile);
   const markdownDirectory = join(cwd, MARKDOWN_DIRECTORY);
   const existingMarkdownRoutes = await markdownCatchAlls(markdownDirectory);
 
@@ -251,13 +252,13 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
       // An optional catch-all already handles both routes. Next cannot register
       // it beside a required catch-all or a static root at the same pathname.
       if (existingMarkdownRoutes.some((route) => route.startsWith("[[")) ||
-          (file.relPath === NESTED_MARKDOWN_ROUTE && existingMarkdownRoutes.some((route) => route !== "[...path]")) ||
-          await hasRouteFile(dirname(path), ROUTE_EXTENSIONS.slice(1))) {
+          (file.relPath === NESTED_MARKDOWN_ROUTE && existingMarkdownRoutes.some((route) => route !== "[...path]"))) {
         skipped.push(file.relPath);
         continue;
       }
     }
-    if (!opts.force && (await exists(path))) {
+    if ((!opts.force && (await exists(path))) ||
+        (file.relPath.endsWith("/route.ts") && await hasRouteFile(dirname(path), ROUTE_EXTENSIONS.slice(1)))) {
       skipped.push(file.relPath);
       continue;
     }
@@ -267,7 +268,7 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   }
 
   if (opts.withCapabilities) {
-    const capabilitiesConfigPatch = await patchCapabilitiesConfig(cwd, useTypeScript);
+    const capabilitiesConfigPatch = await patchCapabilitiesConfig(cwd, configFile, useTypeScript);
     if (capabilitiesConfigPatch) patched.push(capabilitiesConfigPatch);
   }
 
@@ -285,9 +286,9 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
 
 async function patchCapabilitiesConfig(
   cwd: string,
+  configName: string,
   useTypeScript: boolean,
 ): Promise<string | null> {
-  const configName = useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs";
   const configPath = join(cwd, configName);
   const source = await readFile(configPath, "utf8").catch(() => null);
   if (!source || /\bactions\s*:/.test(source)) return null;

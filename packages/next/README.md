@@ -33,6 +33,10 @@ paths keep their own routing. The negotiated homepage uses a no-store rule to
 protect HTML on Next.js versions that replace the configured `Vary` header
 during static rendering.
 
+The deployment audit checks the stable homepage URL advertised via
+`Content-Location: /.md`. It also recognizes sites that serve a homepage
+Markdown variant at `/index.md`.
+
 ## Versioned deployment audit
 
 `next-ai-ready audit <url>` defaults to report schema v1, preserving the existing JSON fields, score, and CI exit behavior. Audit v2 keeps its original five weighted dimensions. Use `next-ai-ready audit <url> --version 3 --json` for the opt-in `next-ai-ready.audit.v3` schema with independent Agent Readability, Semantic/AEO Quality, and Agent Capability planes. V3 is a local subset preflight with strict pass-only tier scoring; the official Vercel CLI remains the external source of truth.

@@ -248,7 +248,7 @@ const AUDIT_V2_CHECKS: Record<string, AuditV2CheckConfig> = {
   "explicit-markdown": {
     dimension: "capabilities",
     weight: 3,
-    recommendation: "Expose a stable explicit Markdown URL, using /index.md for the root page and <path>.md elsewhere.",
+    recommendation: "Expose a stable explicit Markdown URL, using /.md or /index.md for the root page and <path>.md elsewhere.",
   },
   "markdown-headers": {
     dimension: "agent-access",
@@ -419,7 +419,11 @@ export async function runAudit(
   pageUrl.hash = "";
 
   const origin = pageUrl.origin;
-  const markdownUrl = toMarkdownUrl(pageUrl);
+  const rootCandidate = pageUrl.pathname === "/";
+  const negotiatedMarkdown = fetchText(fetchImpl, pageUrl, { headers: { Accept: "text/markdown" } }, timeoutMs);
+  const explicitCandidate = rootCandidate
+    ? negotiatedMarkdown.then((response) => probeRootMarkdown(fetchImpl, pageUrl, response, timeoutMs))
+    : probeMarkdown(fetchImpl, toMarkdownUrl(pageUrl), timeoutMs);
   // Keep the probe outside Next.js and next-ai-ready reserved namespaces so
   // content negotiation can exercise the same rewrite as a normal page.
   const missingUrl = new URL("/ai-ready-audit-missing-page-9f8e7d6c", origin);
@@ -437,7 +441,7 @@ export async function runAudit(
     robots,
     acceptMarkdown,
     agentUserAgent,
-    explicitMarkdown,
+    { url: markdownUrl, response: explicitMarkdown },
     htmlNotFound,
     agentNotFound,
   ] =
@@ -446,9 +450,9 @@ export async function runAudit(
       fetchText(fetchImpl, discoveryUrls.sitemapXml, {}, timeoutMs),
       fetchText(fetchImpl, discoveryUrls.sitemapMd, {}, timeoutMs),
       fetchText(fetchImpl, discoveryUrls.robots, {}, timeoutMs),
-      fetchText(fetchImpl, pageUrl, { headers: { Accept: "text/markdown" } }, timeoutMs),
+      negotiatedMarkdown,
       fetchText(fetchImpl, pageUrl, { headers: { "User-Agent": "GPTBot/1.0" } }, timeoutMs),
-      fetchText(fetchImpl, markdownUrl, {}, timeoutMs),
+      explicitCandidate,
       fetchText(
         fetchImpl,
         missingUrl,
@@ -522,7 +526,6 @@ export async function runAudit(
   );
 
   const explicitOk = isPageMarkdown(explicitMarkdown);
-  const rootCandidate = pageUrl.pathname === "/";
   add(
     "explicit-markdown",
     "Explicit Markdown URL",
@@ -1068,6 +1071,22 @@ function toMarkdownUrl(pageUrl: URL): URL {
   url.pathname = path ? (path.endsWith(".md") ? path : `${path}.md`) : "/index.md";
   url.search = "";
   return url;
+}
+
+async function probeMarkdown(fetchImpl: typeof fetch, url: URL, timeoutMs: number, init: RequestInit = {}) {
+  return { url, response: await fetchText(fetchImpl, url, init, timeoutMs) };
+}
+
+async function probeRootMarkdown(fetchImpl: typeof fetch, pageUrl: URL, negotiated: FetchResult, timeoutMs: number) {
+  const rootUrl = new URL("/.md", pageUrl);
+  const declared = negotiated.headers.get("content-location")?.trim();
+  if (isPageMarkdown(negotiated) && (declared === rootUrl.pathname || declared === rootUrl.href)) {
+    return probeMarkdown(fetchImpl, rootUrl, timeoutMs, { redirect: "manual" });
+  }
+  const legacy = await probeMarkdown(fetchImpl, toMarkdownUrl(pageUrl), timeoutMs);
+  if (isPageMarkdown(legacy.response)) return legacy;
+  const root = await probeMarkdown(fetchImpl, rootUrl, timeoutMs, { redirect: "manual" });
+  return isPageMarkdown(root.response) ? root : legacy;
 }
 
 function contentType(result: FetchResult): string {

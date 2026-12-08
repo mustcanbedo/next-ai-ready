@@ -9,3 +9,5 @@ unambiguous HTML and Markdown preferences at the homepage, and prevent shared ca
 of a homepage HTML response when Next.js drops the configured `Vary` values.
 Rerun `next-ai-ready init` to add the homepage handler to an existing required
 catch-all scaffold under the project-root `app/` directory.
+The deployment audit now checks the declared homepage variant at `/.md` and
+continues to support sites that publish it at `/index.md`.

@@ -1,6 +1,6 @@
 {
   "name": "@next-ai-ready/semantic",
-  "version": "0.1.0-alpha.17",
+  "version": "0.1.0-alpha.18",
   "description": "SemanticGraph builder + JSON-LD emitter.",
   "keywords": [
     "nextjs",

@@ -2,7 +2,7 @@
 
 > 最后更新：2026-10-09
 > 维护者视角：`next-ai-ready` 原始作者与技术负责人  
-> 当前仓库候选：`next-ai-ready@0.1.0-alpha.22`（公开 npm 状态以 dist-tags 为准）
+> 当前仓库候选：`next-ai-ready@0.1.0-alpha.24`（公开 npm 状态以 dist-tags 为准）
 > 当前主分支基线：`96482c5`（PR #57 已合入；Release Alpha #11 的发布与标签核验保留为历史发布记录）
 > 最近公开版本：`next-ai-ready@0.1.0-alpha.22` 已发布并提升为 `latest`（2026-10-03 registry 核验）
 
@@ -82,7 +82,7 @@
 | MCP 页面发现 | `已完成` | `list_pages`、`get_page`、`search_pages` 已随 alpha.14 发布，并于 2026-08-02 在带认证的生产 MCP 端点完成真实调用；locale 过滤已随 alpha.17 发布 |
 | Next.js 兼容验证 | `已完成` | alpha.15 已从公共 registry 通过 npm/pnpm × Next.js 14/15/16 六组合；alpha.16 `latest` 已复验 pnpm/Next.js 16 与 npm/Next.js 15；alpha.17 已从公共 `latest` 通过 pnpm + Next.js 16 的真实 `next.config.ts` 与正式生产构建 |
 | Vercel 官方 Readability 基线 | `已完成` | `main` 部署后已使用固定的 `@vercel/agent-readability@0.5.0` 复测生产站，25 项全部通过并保持 `100/100`；每周/手动工作流仍单独跟踪 |
-| npm GA | `进行中` | 仓库候选同步目标为 `0.1.0-alpha.22`；公开 registry 核验记录见顶部发布基线；尚未退出 prerelease 或发布 `0.1.0` |
+| npm GA | `进行中` | 仓库候选同步目标为 `0.1.0-alpha.24`；公开 registry 核验记录见顶部发布基线；尚未退出 prerelease 或发布 `0.1.0` |
 | i18n 与 Content Adapter | `进行中` | alpha.17 已发布 locale 搜索过滤及 Nextra/Fumadocs 默认内容发现；完整 alternate URL 与更多 ContentSource Adapter 仍待真实采用验证 |
 | Nextra 可执行兼容夹具 | `待验证` | PR #41 已合入 `main`；Nextra 4.6.1 + Next.js 16.2.6 的生产构建、Docker smoke 和全部合并门禁通过，现只等待至少一次仓库外复用验证 |
 | Knowledge-first 初始化 | `待验证` | PR #45 已合入 `main` 并随 alpha.21 发布：默认输出缩减为 5 个 Knowledge Plane 文件，并用 `--with-capabilities` 显式开启 Actions/MCP/OpenAPI/观测；仍待仓库外真实用户复用验证 |
@@ -231,7 +231,7 @@ SEO 回归（新增 6 项）、50 页的内链/锚点/面包屑及 HTML/Markdown
 | G1-04 | 冻结 0.1 公共 API | `已完成` | 十个发布包的 entrypoint、命名导出、类型声明哈希与 bin 基线均已通过；程序化 Audit 已收口到独立入口，不再暴露 CLI 调度 API |
 | G1-05 | 建立最小回滚流程 | `已完成` | 2026-08-02 完成只读演练；计划器兼容 pnpm 透传的 `--`，并生成精确 deprecate/dist-tag 命令，不执行写操作 |
 | G1-06 | 更新 GA 文案并发布 `0.1.0` | `待验证` | README、官网与机器可读首页已统一为“承诺、可复制流程、成功标准”；至少 3 个仓库外真实项目接入并修复共同阻塞后，再决定稳定版发布 |
-| G1-07 | 消除 `main`、npm 与网站文档的发布漂移 | `待验证` | alpha.22 为当前仓库同步目标；公开发布的完整事实见顶部带日期的 registry 基线与下方 Release Alpha #11 记录。README、双语教程和机器可读产物补录已发布事实；发布状态文档 PR 的合入与生产部署仍待核验，不从仓库候选版本推断 npm 可用性 |
+| G1-07 | 消除 `main`、npm 与网站文档的发布漂移 | `待验证` | alpha.24 为当前仓库同步目标；公开发布的完整事实见顶部带日期的 registry 基线与下方 Release Alpha #11 记录。README、双语教程和机器可读产物补录已发布事实；发布状态文档 PR 的合入与生产部署仍待核验，不从仓库候选版本推断 npm 可用性 |
 | G1-08 | 恢复 GitHub Actions npm 发布身份 | `已完成` | 仓库 Secret `NPM_TOKEN` 已配置；2026-09-26 Release Alpha 完成身份验证、完整门禁、alpha.20 发布及 `latest` 提升 |
 
 GA 之前不加入数据库、IndexNow、大型 DevTools 或托管后台。

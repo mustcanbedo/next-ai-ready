@@ -1,5 +1,26 @@
 # @next-ai-ready/next
 
+## 0.1.0-alpha.24
+
+### Patch Changes
+
+- 0b87ff8: Serve the homepage Markdown through content negotiation and the explicit `/.md`
+  route. Keep independent `/index` pages and their Markdown paths intact, honor
+  unambiguous HTML and Markdown preferences at the homepage, and prevent shared caching
+  of a homepage HTML response when Next.js drops the configured `Vary` values.
+  Rerun `next-ai-ready init` to add the homepage handler to an existing required
+  catch-all scaffold under the project-root `app/` directory.
+  The deployment audit now checks the declared homepage variant at `/.md` and
+  continues to support sites that publish it at `/index.md`.
+- Updated dependencies [dd2bd05]
+  - @next-ai-ready/core@0.1.0-alpha.18
+  - @next-ai-ready/mcp@0.1.0-alpha.20
+  - @next-ai-ready/actions@0.1.0-alpha.18
+  - @next-ai-ready/llms@0.1.0-alpha.20
+  - @next-ai-ready/mdx@0.1.0-alpha.18
+  - @next-ai-ready/openapi@0.1.0-alpha.18
+  - @next-ai-ready/semantic@0.1.0-alpha.18
+
 ## 0.1.0-alpha.23
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @next-ai-ready/core
 
+## 0.1.0-alpha.18
+
+### Patch Changes
+
+- dd2bd05: Actions can declare a read-only hint and opt into validated structured object results for modern MCP clients. Successful structured calls include both the object and its JSON text.
+
 ## 0.1.0-alpha.17
 
 ### Minor Changes

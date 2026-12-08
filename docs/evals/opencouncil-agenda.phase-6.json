@@ -1,0 +1,83 @@
+{
+  "checkedAt": "2026-12-08T01:04:21.962Z",
+  "ownerVerifiedAt": "2026-12-08T01:05:49.527260+00:00",
+  "scope": "Our independent comparison of an existing public MCP with the live meeting website. No maintainer rerun or new adoption recorded.",
+  "demand": "https://github.com/schemalabz/opencouncil/issues/584#issuecomment-5208406182",
+  "nativeImplementation": "https://github.com/schemalabz/opencouncil/pull/587",
+  "meetingPage": "https://opencouncil.gr/en/athens/nov30_2026_2",
+  "meeting": "nov30_2026_2",
+  "released": true,
+  "subjectCount": 79,
+  "endpoint": "https://opencouncil.gr/mcp",
+  "authentication": "public, anonymous",
+  "server": {
+    "name": "opencouncil",
+    "version": "1.0.0"
+  },
+  "officialClientSdk": "1.29.0",
+  "call": {
+    "method": "tools/call",
+    "params": {
+      "name": "get_meeting",
+      "arguments": {
+        "cityId": "athens",
+        "meetingId": "nov30_2026_2",
+        "context": "Verify the three longest-discussed numbered agenda items from this published meeting."
+      }
+    }
+  },
+  "reproduce": [
+    "Open the meeting in English and select Most discussed in the Agenda items section.",
+    "Run the MCP request, keep numbered agenda items with a positive discussionSeconds value, and sort by discussionSeconds descending.",
+    "Compare the first three subject links and their order. The page rounds seconds to the nearest minute."
+  ],
+  "ranking": [
+    {
+      "agendaItemIndex": 1,
+      "id": "cmwykzium01aw120l815aanc2",
+      "discussionSeconds": 3884,
+      "displayedMinutes": 65,
+      "page": "https://opencouncil.gr/en/athens/nov30_2026_2/subjects/cmwykzium01aw120l815aanc2"
+    },
+    {
+      "agendaItemIndex": 2,
+      "id": "cmwykziuz01ax120ld7ubgwt7",
+      "discussionSeconds": 1706,
+      "displayedMinutes": 28,
+      "page": "https://opencouncil.gr/en/athens/nov30_2026_2/subjects/cmwykziuz01ax120ld7ubgwt7"
+    },
+    {
+      "agendaItemIndex": 33,
+      "id": "cmwykzj6v01bs120l4kh3gwjq",
+      "discussionSeconds": 345,
+      "displayedMinutes": 6,
+      "page": "https://opencouncil.gr/en/athens/nov30_2026_2/subjects/cmwykzj6v01bs120l4kh3gwjq"
+    }
+  ],
+  "scopeControls": [
+    {
+      "pageSection": "Off-agenda items",
+      "id": "cmx607q0207y4p4ocaqgpkxup",
+      "discussionSeconds": 5282,
+      "nonAgendaReason": "outOfAgenda"
+    },
+    {
+      "pageSection": "Pre-agenda, discussion and announcements",
+      "id": "cmx607pks07omp4oc42qwrmk1",
+      "discussionSeconds": 1769,
+      "nonAgendaReason": "beforeAgenda"
+    }
+  ],
+  "publicRestSample": {
+    "checkedAt": "2026-12-08T01:05:17.901481+00:00",
+    "url": "https://opencouncil.gr/api/cities/athens/meetings/nov30_2026_2/subjects?limit=1",
+    "http": 200,
+    "limit": 1,
+    "count": 1,
+    "hasId": true,
+    "hasAgendaItemIndex": true,
+    "hasDiscussionSeconds": false
+  },
+  "implementationReviewed": "https://github.com/schemalabz/opencouncil/blob/e292d2ab8241c0e9c19c7b39489ea1defcca2940/src/lib/db/subjectsApi.ts",
+  "upstreamContactedForThisTrial": false
+}

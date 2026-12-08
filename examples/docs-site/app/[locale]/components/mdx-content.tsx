@@ -4,7 +4,7 @@ import { codeToHtml } from "shiki";
 import { CopyButton } from "./copy-button";
 import type { Locale } from "@/lib/i18n";
 import type { DocBlock } from "../../../lib/doc-content";
-import { getAgentReadinessUrl } from "../../../lib/site";
+import { AGENT_APP_ORIGIN, getAgentReadinessUrl } from "../../../lib/site";
 import nextraHtml from "../../../public/guides/nextra/html.jpg";
 import nextraConfig from "../../../public/guides/nextra/config.jpg";
 
@@ -15,8 +15,8 @@ const guideImages: Record<string, StaticImageData> = {
 
 // Keep source Markdown canonical while allowing both rendered sites to use preview URLs.
 const agentReadinessLinks = new Map([
-  ["https://triage.nextaiready.com/agent", getAgentReadinessUrl("en")],
-  ["https://triage.nextaiready.com/zh/agent", getAgentReadinessUrl("zh")],
+  [`${AGENT_APP_ORIGIN}/agent`, getAgentReadinessUrl("en")],
+  [`${AGENT_APP_ORIGIN}/zh/agent`, getAgentReadinessUrl("zh")],
 ]);
 
 const orderedListItem = /^(\d{1,9})\. (.+)$/;

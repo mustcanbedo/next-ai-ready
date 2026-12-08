@@ -35,7 +35,7 @@ Skill 先分析现有项目，检查已有 API 或 MCP 工具能否完成任务�
 
 ## 在项目中使用修复简报
 
-打开 [Agent Readiness](https://triage.nextaiready.com/zh/agent)，填写公开页面的网址和一项只读任务。根据报告决定要在本地检查哪些内容。
+打开 [Agent Readiness](https://next-ai-ready-agent.vercel.app/zh/agent)，填写公开页面的网址和一项只读任务。根据报告决定要在本地检查哪些内容。
 
 - **页面可访问性和正文。** 查看 HTTP 状态及重定向，再看 JavaScript 运行前的初始 HTML 是否包含任务需要的正文。robots.txt 阻止检查时，页面状态和正文可能都显示为未知。
 - **内容与能力依据。** 查看 Markdown、llms.txt、OpenAPI、tools.json 或 MCP 的依据来自 HTML 链接、HTTP Link 响应头还是响应元数据。声明本身无法验证目标内容和工具执行结果。遇到 `unknown` 时，再到本地项目核对配置。
@@ -100,7 +100,7 @@ codex -c 'mcp_servers.catalog.command="node"' \
 
 两项任务均未达到预设耗时门槛。门槛要求 MCP 成功率至少持平，且耗时中位数降低至少 30%。计时包括 CLI 启动和服务连接重试，模型费用未知。文档 GUI 有 2 次答对了配置，但因超过每次八次测试工具调用的上限而未通过。
 
-首轮 120 秒试跑四次均超时，另一次 300 秒诊断的四次均通过。从 [Agent Readiness](https://triage.nextaiready.com/zh/agent) 选择**查看 GUI 与 MCP 任务对比**，可查看三批回执及复现命令。正式实验的完整本地回执为 `docs/evals/benchmark-ten-pairs.phase-5.json`。
+首轮 120 秒试跑四次均超时，另一次 300 秒诊断的四次均通过。从 [Agent Readiness](https://next-ai-ready-agent.vercel.app/zh/agent) 选择**查看 GUI 与 MCP 任务对比**，可查看三批回执及复现命令。正式实验的完整本地回执为 `docs/evals/benchmark-ten-pairs.phase-5.json`。
 
 ## Best of JS 试点
 

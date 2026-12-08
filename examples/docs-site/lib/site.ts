@@ -15,9 +15,10 @@ export function getSiteBaseUrl(): string {
 }
 
 export const SITE_NAME = "next-ai-ready";
+export const AGENT_APP_ORIGIN = "https://next-ai-ready-agent.vercel.app";
 
 export function getAgentReadinessUrl(locale: Locale): string {
-  const origin = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
+  const origin = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || AGENT_APP_ORIGIN;
   const url = new URL(locale === "zh" ? "/zh/agent" : "/agent", origin);
   if (process.env.NEXT_PUBLIC_AGENT_APP_QA === "1") url.searchParams.set("qa", "1");
   return url.href;

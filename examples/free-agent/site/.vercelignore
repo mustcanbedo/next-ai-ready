@@ -1,0 +1,8 @@
+.env*
+.git
+.next
+.next-ai-ready
+.vercel
+node_modules
+public
+tests

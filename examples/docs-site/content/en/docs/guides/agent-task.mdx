@@ -35,7 +35,7 @@ The Skill starts with analysis. It checks whether an existing API or MCP tool al
 
 ## Use a Repair Brief in your project
 
-Open [Agent Readiness](https://triage.nextaiready.com/agent), enter a public page URL, and describe one read-only task. Use the report to decide what to inspect locally.
+Open [Agent Readiness](https://next-ai-ready-agent.vercel.app/agent), enter a public page URL, and describe one read-only task. Use the report to decide what to inspect locally.
 
 - **Page availability and text.** Check the HTTP status and redirects, then see whether the initial HTML contains the text your task needs before JavaScript runs. A robots.txt block can leave the page status and text unknown.
 - **Capability and content evidence.** For Markdown, llms.txt, OpenAPI, tools.json or MCP, the report identifies whether the evidence came from an HTML link, an HTTP Link header or the response metadata. A declaration alone cannot confirm the destination’s contents or a working tool. Use your local project to investigate an unknown result.
@@ -100,7 +100,7 @@ In the formal comparison, the native Codex CLI ran 40 fresh sessions at fixture 
 
 Neither task reached the specified time target. MCP had to maintain the GUI success rate and reduce median elapsed time by at least 30%. Timing includes CLI startup and provider reconnects. Model charges are unknown. In 2 documentation GUI trials, the answer was correct but the agent exceeded the limit of eight fixture calls.
 
-The original 120-second pilot timed out on all four trials. A separate 300-second diagnostic passed all four. Open [Agent Readiness](https://triage.nextaiready.com/agent) and choose **Compare GUI and MCP on the same tasks** for all three cohorts, their receipts and the reproduction commands. The complete local receipt is `docs/evals/benchmark-ten-pairs.phase-5.json`.
+The original 120-second pilot timed out on all four trials. A separate 300-second diagnostic passed all four. Open [Agent Readiness](https://next-ai-ready-agent.vercel.app/agent) and choose **Compare GUI and MCP on the same tasks** for all three cohorts, their receipts and the reproduction commands. The complete local receipt is `docs/evals/benchmark-ten-pairs.phase-5.json`.
 
 ## Best of JS pilot
 

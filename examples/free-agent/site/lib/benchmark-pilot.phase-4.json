@@ -1,0 +1,409 @@
+{
+  "protocol": "initial-120s-pilot",
+  "environment": "two local public read-only fixtures",
+  "rawReceipts": [
+    {
+      "schemaVersion": "1.0",
+      "runId": "ea3d58eb-9f0c-4309-b4b4-bd49fdc2c09d",
+      "taskId": "catalog.search.v1",
+      "mode": "gui",
+      "pair": 1,
+      "position": 1,
+      "startedAt": "2026-12-07T11:57:28.223Z",
+      "environment": "local-fixture",
+      "status": "timeout",
+      "reason": "wall_clock_cap",
+      "exitCode": null,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "d9965e8d4e3abd1491d48eb9e160d25466f0c4eb",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "4e7d6f32a29038de9ad2f7261774b3956d87e0088dbb99f8bde4c5e0bf71f081",
+            ".next/BUILD_ID": "65665e88d6c4e47c669c93bd03bd65025efaabe09cc2db42d0e2b180c596f17c",
+            "lib/catalog.mjs": "b4c9ad18a3be832bf0ed44c6683562fecb2f3d6441f6ef07b672dfc48e9ff49a",
+            "actions/index.mjs": "35116cd7aa3c6022caaa0aeffce5b710e0779fefbdc6bbf357bab7faa535465d",
+            "app/page.jsx": "f6f63542607ce90899d3ce95a86edd11ebd30e4a344fceba842e1c480c78a49f"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "gui",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": "158.0.8127.108",
+          "playwrightVersion": "1.65.2"
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 120000,
+        "adapterCallCap": 8,
+        "elapsedMs": 120014,
+        "modelFixtureToolCalls": 1,
+        "otherModelToolCalls": 0,
+        "reportedUsage": null,
+        "costUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": true
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": false
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": false
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": null,
+      "evidence": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "b9191052-c98a-49b9-b0e3-0c345f9b38a6",
+      "taskId": "catalog.search.v1",
+      "mode": "mcp",
+      "pair": 1,
+      "position": 2,
+      "startedAt": "2026-12-07T11:59:28.244Z",
+      "environment": "local-fixture",
+      "status": "timeout",
+      "reason": "wall_clock_cap",
+      "exitCode": null,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "d9965e8d4e3abd1491d48eb9e160d25466f0c4eb",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "4e7d6f32a29038de9ad2f7261774b3956d87e0088dbb99f8bde4c5e0bf71f081",
+            ".next/BUILD_ID": "65665e88d6c4e47c669c93bd03bd65025efaabe09cc2db42d0e2b180c596f17c",
+            "lib/catalog.mjs": "b4c9ad18a3be832bf0ed44c6683562fecb2f3d6441f6ef07b672dfc48e9ff49a",
+            "actions/index.mjs": "35116cd7aa3c6022caaa0aeffce5b710e0779fefbdc6bbf357bab7faa535465d",
+            "app/page.jsx": "f6f63542607ce90899d3ce95a86edd11ebd30e4a344fceba842e1c480c78a49f"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "mcp",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": null,
+          "playwrightVersion": null
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 120000,
+        "adapterCallCap": 8,
+        "elapsedMs": 120015,
+        "modelFixtureToolCalls": 0,
+        "otherModelToolCalls": 0,
+        "reportedUsage": null,
+        "costUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": false
+        },
+        {
+          "name": "catalog_result_matches_expected_ids_and_prices",
+          "pass": false
+        },
+        {
+          "name": "queried_catalog_tool_or_rendered_results",
+          "pass": false
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": null,
+      "evidence": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "b188162c-3693-4916-89b7-f222db35d985",
+      "taskId": "docs.auth.v1",
+      "mode": "mcp",
+      "pair": 1,
+      "position": 3,
+      "startedAt": "2026-12-07T12:01:28.262Z",
+      "environment": "local-fixture",
+      "status": "timeout",
+      "reason": "wall_clock_cap",
+      "exitCode": null,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "d9965e8d4e3abd1491d48eb9e160d25466f0c4eb",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "ea7fc17d4aaf74102161718280fa1a549f7adda00a1290fa3f82e4b03cd0f88a",
+            ".next/BUILD_ID": "affcca220f4c6b39e0f57145af550fcf9956b630b5ed491ee402e318a523bec4",
+            ".next-ai-ready/graph.json": "bf6d33ddc317e52f8ac7a0861630da0a05119d299386dc9d6aa87b2c267e5707",
+            "content/en/docs/guides/mcp-integration.mdx": "1391cc2d1f123cbea644606fd477cba9f0c521929718bd952fe4aa739812580b"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "mcp",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": null,
+          "playwrightVersion": null
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 120000,
+        "adapterCallCap": 8,
+        "elapsedMs": 120015,
+        "modelFixtureToolCalls": 0,
+        "otherModelToolCalls": 0,
+        "reportedUsage": null,
+        "costUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": false
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": false
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": false
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": null,
+      "evidence": []
+    },
+    {
+      "schemaVersion": "1.0",
+      "runId": "b108e71c-5bee-40de-acb5-3725adace1d6",
+      "taskId": "docs.auth.v1",
+      "mode": "gui",
+      "pair": 1,
+      "position": 4,
+      "startedAt": "2026-12-07T12:03:28.280Z",
+      "environment": "local-fixture",
+      "status": "timeout",
+      "reason": "wall_clock_cap",
+      "exitCode": null,
+      "model": {
+        "configured": "gpt-6.2-sol",
+        "effective": null,
+        "version": null,
+        "reasoningEffort": "xhigh"
+      },
+      "versions": {
+        "sourceCommit": "d9965e8d4e3abd1491d48eb9e160d25466f0c4eb",
+        "node": "v26.3.0",
+        "client": "codex-cli 0.174.0-alpha.17",
+        "fixture": {
+          "next": "16.2.6",
+          "sha256": {
+            "ai-ready.config.mjs": "ea7fc17d4aaf74102161718280fa1a549f7adda00a1290fa3f82e4b03cd0f88a",
+            ".next/BUILD_ID": "affcca220f4c6b39e0f57145af550fcf9956b630b5ed491ee402e318a523bec4",
+            ".next-ai-ready/graph.json": "bf6d33ddc317e52f8ac7a0861630da0a05119d299386dc9d6aa87b2c267e5707",
+            "content/en/docs/guides/mcp-integration.mdx": "1391cc2d1f123cbea644606fd477cba9f0c521929718bd952fe4aa739812580b"
+          }
+        },
+        "adapter": {
+          "type": "adapter",
+          "mode": "gui",
+          "transport": "stdio",
+          "mcpSdk": "1.29.0",
+          "browserVersion": "158.0.8127.108",
+          "playwrightVersion": "1.65.2"
+        }
+      },
+      "metrics": {
+        "wallClockCapMs": 120000,
+        "adapterCallCap": 8,
+        "elapsedMs": 120015,
+        "modelFixtureToolCalls": 0,
+        "otherModelToolCalls": 0,
+        "reportedUsage": null,
+        "costUsd": null
+      },
+      "assertions": [
+        {
+          "name": "model_called_fixture_tool",
+          "pass": false
+        },
+        {
+          "name": "auth_details_and_link_match",
+          "pass": false
+        },
+        {
+          "name": "read_supporting_document",
+          "pass": false
+        },
+        {
+          "name": "used_only_fixture_tools",
+          "pass": true
+        },
+        {
+          "name": "has_complete_adapter_evidence",
+          "pass": true
+        },
+        {
+          "name": "respected_operation_limit",
+          "pass": true
+        }
+      ],
+      "result": null,
+      "evidence": []
+    }
+  ],
+  "summary": {
+    "scheduled": [
+      {
+        "taskId": "catalog.search.v1",
+        "mode": "gui",
+        "pair": 1
+      },
+      {
+        "taskId": "catalog.search.v1",
+        "mode": "mcp",
+        "pair": 1
+      },
+      {
+        "taskId": "docs.auth.v1",
+        "mode": "mcp",
+        "pair": 1
+      },
+      {
+        "taskId": "docs.auth.v1",
+        "mode": "gui",
+        "pair": 1
+      }
+    ],
+    "groups": {
+      "catalog.search.v1/gui": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 0,
+        "fail": 0,
+        "timeout": 1,
+        "blocked": 0,
+        "successRate": 0,
+        "medianWallMs": 120014,
+        "wallMs": [
+          120014
+        ],
+        "costUsd": null
+      },
+      "catalog.search.v1/mcp": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 0,
+        "fail": 0,
+        "timeout": 1,
+        "blocked": 0,
+        "successRate": 0,
+        "medianWallMs": 120015,
+        "wallMs": [
+          120015
+        ],
+        "costUsd": null
+      },
+      "docs.auth.v1/gui": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 0,
+        "fail": 0,
+        "timeout": 1,
+        "blocked": 0,
+        "successRate": 0,
+        "medianWallMs": 120015,
+        "wallMs": [
+          120015
+        ],
+        "costUsd": null
+      },
+      "docs.auth.v1/mcp": {
+        "scheduled": 1,
+        "attempted": 1,
+        "pass": 0,
+        "fail": 0,
+        "timeout": 1,
+        "blocked": 0,
+        "successRate": 0,
+        "medianWallMs": 120015,
+        "wallMs": [
+          120015
+        ],
+        "costUsd": null
+      }
+    },
+    "attempted": 4,
+    "limitations": [
+      "ChatGPT login reports usage when present and provides no incremental dollar amount.",
+      "Adapter calls differ by interface. Preflight performs no model operations.",
+      "Timing starts before CLI spawn and ends after the CLI exits. Fixture startup and deterministic preflight are excluded.",
+      "This fixed local pilot does not measure tenant isolation, hosting, or external adoption."
+    ]
+  }
+}

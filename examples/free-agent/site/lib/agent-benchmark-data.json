@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "3.0",
+  "tenPairs": {
+    "id": "tenPairs",
+    "pilot": {
+      "date": "2026-12-07",
+      "sourceRevision": "6a37e2900588e3d7036119cd6d0fc53a718698b5",
+      "model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "wallClockCapMs": 300000,
+      "operationCap": 8
+    },
+    "groups": {
+      "catalog.search.v1/gui": {
+        "scheduled": 10,
+        "attempted": 10,
+        "pass": 10,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "medianWallMs": 130036,
+        "transportFallbackMs": null,
+        "rangeWallMs": [
+          126867,
+          133010
+        ],
+        "medianFixtureOperations": 2
+      },
+      "catalog.search.v1/mcp": {
+        "scheduled": 10,
+        "attempted": 10,
+        "pass": 10,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "medianWallMs": 126770.5,
+        "transportFallbackMs": null,
+        "rangeWallMs": [
+          125094,
+          162005
+        ],
+        "medianFixtureOperations": 1
+      },
+      "docs.auth.v1/gui": {
+        "scheduled": 10,
+        "attempted": 10,
+        "pass": 8,
+        "fail": 2,
+        "timeout": 0,
+        "blocked": 0,
+        "medianWallMs": 149688,
+        "transportFallbackMs": null,
+        "rangeWallMs": [
+          142746,
+          164934
+        ],
+        "medianFixtureOperations": 6.5
+      },
+      "docs.auth.v1/mcp": {
+        "scheduled": 10,
+        "attempted": 10,
+        "pass": 10,
+        "fail": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "medianWallMs": 137684,
+        "transportFallbackMs": null,
+        "rangeWallMs": [
+          131532,
+          142257
+        ],
+        "medianFixtureOperations": 4.5
+      }
+    },
+    "taskOutcomes": {
+      "catalog.search.v1": {
+        "mcpSuccessRateAtLeastGui": true,
+        "medianWallTimeReductionFraction": 0.025112,
+        "wallTimeThresholdMet": false,
+        "costThresholdMet": null
+      },
+      "docs.auth.v1": {
+        "mcpSuccessRateAtLeastGui": true,
+        "medianWallTimeReductionFraction": 0.080193,
+        "wallTimeThresholdMet": false,
+        "costThresholdMet": null
+      }
+    },
+    "command": "corepack pnpm benchmark:agent --run --out ./benchmark-receipts --pairs 10 --effort xhigh --timeout-seconds 300",
+    "cliVersion": "codex-cli 0.174.0-alpha.17",
+    "receiptSha256": "475c2718f0f62c825e8b8f6ebc1ddd2b5799f955cc9ca65ce588244b55f795aa"
+  },
+  "cohorts": [
+    {
+      "id": "initial",
+      "pilot": {
+        "date": "2026-12-07",
+        "sourceRevision": "d9965e8d4e3abd1491d48eb9e160d25466f0c4eb",
+        "model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "wallClockCapMs": 120000,
+        "operationCap": 8
+      },
+      "groups": {
+        "catalog.search.v1/gui": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 0,
+          "fail": 0,
+          "timeout": 1,
+          "blocked": 0,
+          "medianWallMs": 120014,
+          "transportFallbackMs": null
+        },
+        "catalog.search.v1/mcp": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 0,
+          "fail": 0,
+          "timeout": 1,
+          "blocked": 0,
+          "medianWallMs": 120015,
+          "transportFallbackMs": null
+        },
+        "docs.auth.v1/gui": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 0,
+          "fail": 0,
+          "timeout": 1,
+          "blocked": 0,
+          "medianWallMs": 120015,
+          "transportFallbackMs": null
+        },
+        "docs.auth.v1/mcp": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 0,
+          "fail": 0,
+          "timeout": 1,
+          "blocked": 0,
+          "medianWallMs": 120015,
+          "transportFallbackMs": null
+        }
+      }
+    },
+    {
+      "id": "diagnostic",
+      "pilot": {
+        "date": "2026-12-07",
+        "sourceRevision": "125280904247eceb09596263abddd14c9b6148c7",
+        "model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "wallClockCapMs": 300000,
+        "operationCap": 8
+      },
+      "groups": {
+        "catalog.search.v1/gui": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 1,
+          "fail": 0,
+          "timeout": 0,
+          "blocked": 0,
+          "medianWallMs": 131017,
+          "transportFallbackMs": 113378
+        },
+        "catalog.search.v1/mcp": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 1,
+          "fail": 0,
+          "timeout": 0,
+          "blocked": 0,
+          "medianWallMs": 126812,
+          "transportFallbackMs": 112871
+        },
+        "docs.auth.v1/gui": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 1,
+          "fail": 0,
+          "timeout": 0,
+          "blocked": 0,
+          "medianWallMs": 150230,
+          "transportFallbackMs": 112732
+        },
+        "docs.auth.v1/mcp": {
+          "scheduled": 1,
+          "attempted": 1,
+          "pass": 1,
+          "fail": 0,
+          "timeout": 0,
+          "blocked": 0,
+          "medianWallMs": 147771,
+          "transportFallbackMs": 112631
+        }
+      }
+    }
+  ]
+}

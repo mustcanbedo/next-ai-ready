@@ -12,7 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.DOCS_SITE_SMOKE_PORT ?? 3100);
 const ORIGIN = `http://${HOST}:${PORT}`;
-const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://triage.nextaiready.com";
+const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://next-ai-ready-agent.vercel.app";
 const agentPreviewQuery = process.env.NEXT_PUBLIC_AGENT_APP_QA === "1" ? "?qa=1" : "";
 const START_TIMEOUT_MS = 30_000;
 const NEXT_BIN = join(ROOT, "node_modules/next/dist/bin/next");

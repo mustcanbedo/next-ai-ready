@@ -1,0 +1,26 @@
+---
+title: "GUI and MCP benchmark"
+description: "Compare two ways for a coding agent to complete the same read-only tasks on local fixtures."
+author: "Next AI Ready"
+---
+
+The benchmark compares a product lookup in the Demo Shop and a documentation lookup for MCP authentication. The GUI arm uses Playwright to read rendered content and operate visible controls. The MCP arm discovers and calls read-only tools. A browser tool call can include multiple actions.
+
+A trial passes when the answer and the observed fixture evidence meet the task assertions. Failed, timed-out, and blocked trials all count toward the attempted denominator. Scheduled trials that never start are counted separately.
+
+Median wall time covers started CLI runs with recorded timing. Fixture startup and scripted preflight happen before timing. Incremental model cost is unknown. See the [benchmark report](/agent/benchmark) for the current pilot results.
+
+The initial pilot used a 120-second cap. The separate native Codex CLI diagnostic used 300 seconds and automatic review for requests from the read-only fixture tools.
+
+The formal comparison ran at revision `6a37e29` with ten trials per task and interface.
+
+| Task | GUI passed | MCP passed | GUI median | MCP median |
+| --- | --- | --- | --- | --- |
+| Catalog search | 10/10 | 10/10 | 130.0 s | 126.8 s |
+| Documentation lookup | 8/10 | 10/10 | 149.7 s | 137.7 s |
+
+Neither task reached the specified time target. MCP had to maintain the GUI success rate and reduce median elapsed time by at least 30%. Timing includes CLI startup and provider reconnects. Model charges are unknown. In 2 documentation GUI trials, the answer was correct but the agent exceeded the limit of eight fixture calls.
+
+[Download all 40 formal receipts](/downloads/benchmark-ten-pairs.phase-5.json).
+
+[Download the initial pilot receipts](/downloads/benchmark-pilot.phase-4.json), [download the diagnostic receipts](/downloads/benchmark-diagnostic.phase-4.json), or [reproduce the benchmark](/agent/benchmark#reproduce).

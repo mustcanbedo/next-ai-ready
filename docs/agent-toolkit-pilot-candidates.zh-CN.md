@@ -1,6 +1,6 @@
 # 外部接入候选与已知任务
 
-截至 2026-12-08，共核对 30 个不同项目，已联系 3 个。Best of JS 收到接入 PR；shadcn/ui 和 MUI 收到各自原生工具的复跑结果和一项独立验证请求。其余 27 个尚未联系。3 个项目均待外部回执。[Best of JS 接入及复跑邀请 #568](https://github.com/bestofjs/bestofjs/pull/568)
+截至 2026-12-08，共核对 30 个项目，已联系 4 个，另有 26 个待联系。Best of JS 已收到接入 PR。shadcn/ui 和 MUI 已收到各自原生工具的实测结果和复跑请求。hackbrief 已收到单工具试点邀请，待维护者确认是否愿意在自己的预览环境复跑。独立复跑回执为 0。[Best of JS 接入及复跑邀请 #568](https://github.com/bestofjs/bestofjs/pull/568)
 
 ## 第六阶段已发出的两份复跑邀请
 
@@ -18,7 +18,7 @@
 
 | 项目 | 一项可验收的只读任务 | 当前证据和适配范围 |
 | --- | --- | --- |
-| hackbrief | 按筛选条件返回公开黑客松，在网页和工具对照活动 ID。 | 维护者要求通过 MCP Inspector 发现并调用公开工具。12 月 8 日我方匿名打开线上活动筛选，第一页有 10 个不同的活动链接。最小接入可复用网页的 `getEvents`、`applyFilters`、`paginate`，让维护者在同一时间对照两边的活动 ID、顺序和来源。维护者是否愿意复跑仍待确认。[线上筛选](https://hackbrief.dev/events?format=online) · [受测查询逻辑](https://github.com/ayobamy/hackbrief/blob/e53e31067282342a527334a696a137fbc93ade6a/src/app/events/event-list.tsx) [任务记录](https://github.com/ayobamy/hackbrief/issues/67) · [Next.js 应用](https://github.com/ayobamy/hackbrief/blob/HEAD/package.json) · [上游进展](https://github.com/ayobamy/hackbrief/issues/60) |
+| hackbrief | 按筛选条件返回公开黑客松，在网页和工具对照活动 ID。 | 维护者要求通过 MCP Inspector 发现并调用公开工具。12 月 8 日我方匿名打开线上活动筛选，第一页有 10 个不同的活动链接。最小接入可复用网页的 `getEvents`、`applyFilters`、`paginate`，让维护者在同一时间对照两边的活动 ID、顺序和来源。已在原工单邀请维护者用 MCP Inspector 对照第一页活动 ID，等待对方确认。[已发邀请](https://github.com/ayobamy/hackbrief/issues/67#issuecomment-7503333534) · [线上筛选](https://hackbrief.dev/events?format=online) · [受测查询逻辑](https://github.com/ayobamy/hackbrief/blob/e53e31067282342a527334a696a137fbc93ade6a/src/app/events/event-list.tsx) · [任务记录](https://github.com/ayobamy/hackbrief/issues/67) · [Next.js 应用](https://github.com/ayobamy/hackbrief/blob/HEAD/package.json) · [上游进展](https://github.com/ayobamy/hackbrief/issues/60) |
 | Sacred Fire Songs | 按语言或主题查公开歌曲，核对曲目 ID。 | 上游已经拆出公开和授权任务。先确认匿名目录的范围。 [任务记录](https://github.com/demeesterroeland/sacred-fire-songs/issues/711) · [Next.js 应用](https://github.com/demeesterroeland/sacred-fire-songs/blob/HEAD/package.json) · [上游进展](https://github.com/demeesterroeland/sacred-fire-songs/issues/710) |
 | Sofrito | 在授权的测试账号中读取该用户保存的菜谱。 | 上游要求 Google 登录和 recipes:read，需复用其身份验证。 [任务记录](https://github.com/mvidalgarcia/sofrito/issues/25) · [Next.js 应用](https://github.com/mvidalgarcia/sofrito/blob/HEAD/package.json) |
 | Postiz | 查询某个测试草稿的审阅评论与批注位置。 | 团队已在用 MCP 准备草稿，提出了缺少评论读取的具体问题。需使用现有草稿权限。 [任务记录](https://github.com/gitroomhq/postiz-app/issues/2363) · [Next.js 应用](https://github.com/gitroomhq/postiz-app/blob/main/apps/frontend/package.json) · [Next.js 依赖版本](https://github.com/gitroomhq/postiz-app/blob/main/package.json) · [上游进展](https://github.com/gitroomhq/postiz-app/pull/2079) |

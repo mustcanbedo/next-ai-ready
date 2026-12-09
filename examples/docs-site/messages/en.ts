@@ -148,7 +148,7 @@ const en = {
     title: "Install the Next.js SDK",
     subtitle: "Add llms.txt and page Markdown, then opt into callable actions and MCP when needed.",
     button: "Install and verify",
-    badge: "alpha.24 candidate · check npm dist-tags for availability",
+    badge: "alpha.25 candidate · check npm dist-tags for availability",
   },
   footer: {
     license: "MIT License",

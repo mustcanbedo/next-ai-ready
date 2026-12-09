@@ -1,6 +1,6 @@
 {
   "name": "@next-ai-ready/actions",
-  "version": "0.1.0-alpha.18",
+  "version": "0.1.0-alpha.19",
   "description": "defineAction registry, Zod validation, schema emission.",
   "keywords": [
     "nextjs",

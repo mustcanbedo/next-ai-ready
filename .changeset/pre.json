@@ -53,6 +53,7 @@
     "typed-audit-judgments",
     "typescript-actions-loader",
     "typescript-config-runtime",
-    "unified-search-provider"
+    "unified-search-provider",
+    "verify-alpha-trusted-publishing"
   ]
 }

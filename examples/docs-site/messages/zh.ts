@@ -145,7 +145,7 @@ const zh = {
     title: "安装 Next.js SDK",
     subtitle: "先添加 llms.txt 和逐页 Markdown，需要时再开启 Action 和 MCP。",
     button: "开始安装并验证",
-    badge: "alpha.24 候选版本 · 可用版本以 npm dist-tags 为准",
+    badge: "alpha.25 候选版本 · 可用版本以 npm dist-tags 为准",
   },
   footer: {
     license: "MIT 许可证",

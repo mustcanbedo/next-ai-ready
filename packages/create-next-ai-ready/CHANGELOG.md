@@ -1,5 +1,11 @@
 # create-next-ai-ready
 
+## 0.1.0-alpha.14
+
+### Patch Changes
+
+- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
+
 ## 0.1.0-alpha.13
 
 ### Patch Changes

@@ -118,8 +118,9 @@ function assertOidcRunner() {
   for (const key of ['NPM_TOKEN', 'NODE_AUTH_TOKEN', 'NPM_ID_TOKEN']) {
     assert(!process.env[key], `${key} must be absent`);
   }
-  const [major, minor] = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim().split('.').map(Number);
-  assert(major > 11 || (major === 11 && minor >= 5), 'npm CLI 11.5 or newer required');
+  const [major, minor, patch] = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim().split('.').map(Number);
+  assert(major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
+    'npm CLI 11.5.1 or newer required');
 }
 
 async function main([mode, location]) {

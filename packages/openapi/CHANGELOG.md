@@ -1,13 +1,5 @@
 # @next-ai-ready/openapi
 
-## 0.1.0-alpha.19
-
-### Patch Changes
-
-- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
-- Updated dependencies
-  - @next-ai-ready/core@0.1.0-alpha.19
-
 ## 0.1.0-alpha.18
 
 ### Patch Changes

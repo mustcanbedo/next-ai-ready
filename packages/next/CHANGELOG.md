@@ -1,19 +1,5 @@
 # @next-ai-ready/next
 
-## 0.1.0-alpha.25
-
-### Patch Changes
-
-- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
-- Updated dependencies
-  - @next-ai-ready/actions@0.1.0-alpha.19
-  - @next-ai-ready/core@0.1.0-alpha.19
-  - @next-ai-ready/llms@0.1.0-alpha.21
-  - @next-ai-ready/mcp@0.1.0-alpha.21
-  - @next-ai-ready/mdx@0.1.0-alpha.19
-  - @next-ai-ready/openapi@0.1.0-alpha.19
-  - @next-ai-ready/semantic@0.1.0-alpha.19
-
 ## 0.1.0-alpha.24
 
 ### Patch Changes

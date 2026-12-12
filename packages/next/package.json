@@ -1,6 +1,6 @@
 {
   "name": "@next-ai-ready/next",
-  "version": "0.1.0-alpha.25",
+  "version": "0.1.0-alpha.24",
   "description": "Next.js plugin, route handlers, build CLI.",
   "keywords": [
     "nextjs",

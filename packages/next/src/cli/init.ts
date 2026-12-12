@@ -1,5 +1,6 @@
-import { mkdir, writeFile, readFile, access } from "node:fs/promises";
+import { mkdir, writeFile, readFile, access, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { findConfigFile } from "./load-config.js";
 
 /**
  * `next-ai-ready init` — codemod that writes one-line re-export handler
@@ -21,11 +22,14 @@ interface FileSpec {
 }
 
 const ACTIONS_REGISTER = "../../../../actions/index";
+const MARKDOWN_DIRECTORY = "app/%5Fai-ready/md";
+const NESTED_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/[...path]/route.ts`;
+const ROOT_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/route.ts`;
+const ROUTE_EXTENSIONS = ["ts", "js", "jsx", "tsx"];
 
-function buildFileSpecs(useTypeScript: boolean, withCapabilities: boolean): FileSpec[] {
+function buildFileSpecs(useTypeScript: boolean, withCapabilities: boolean, configRel: string): FileSpec[] {
   const actionsExt = useTypeScript ? "ts" : "mjs";
   const actionsRel = `actions/index.${actionsExt}`;
-  const configRel = useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs";
   const registerImport = `import "${ACTIONS_REGISTER}.${actionsExt}";\n`;
 
   const knowledgeFiles: FileSpec[] = [
@@ -62,11 +66,22 @@ export const runtime = "nodejs";
 `,
     },
     {
-      relPath: "app/%5Fai-ready/md/[...path]/route.ts",
+      relPath: NESTED_MARKDOWN_ROUTE,
       contents: `import { GET as handlePageMarkdown } from "next-ai-ready/handlers/page-md";
 
 export async function GET(request: Request, context: any) {
   return handlePageMarkdown(request, context);
+}
+
+export const runtime = "nodejs";
+`,
+    },
+    {
+      relPath: ROOT_MARKDOWN_ROUTE,
+      contents: `import { GET as handlePageMarkdown } from "next-ai-ready/handlers/page-md";
+
+export function GET(request: Request) {
+  return handlePageMarkdown(request, { params: {} });
 }
 
 export const runtime = "nodejs";
@@ -226,11 +241,24 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   const patched: string[] = [];
 
   const useTypeScript = await prefersTypeScript(cwd);
-  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false);
+  const configFile = await findConfigFile(cwd) ?? (useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs");
+  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile);
+  const markdownDirectory = join(cwd, MARKDOWN_DIRECTORY);
+  const existingMarkdownRoutes = await markdownCatchAlls(markdownDirectory);
 
   for (const file of files) {
     const path = join(cwd, file.relPath);
-    if (!opts.force && (await exists(path))) {
+    if (file.relPath === ROOT_MARKDOWN_ROUTE || file.relPath === NESTED_MARKDOWN_ROUTE) {
+      // An optional catch-all already handles both routes. Next cannot register
+      // it beside a required catch-all or a static root at the same pathname.
+      if (existingMarkdownRoutes.some((route) => route.startsWith("[[")) ||
+          (file.relPath === NESTED_MARKDOWN_ROUTE && existingMarkdownRoutes.some((route) => route !== "[...path]"))) {
+        skipped.push(file.relPath);
+        continue;
+      }
+    }
+    if ((!opts.force && (await exists(path))) ||
+        (file.relPath.endsWith("/route.ts") && await hasRouteFile(dirname(path), ROUTE_EXTENSIONS.slice(1)))) {
       skipped.push(file.relPath);
       continue;
     }
@@ -240,7 +268,7 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   }
 
   if (opts.withCapabilities) {
-    const capabilitiesConfigPatch = await patchCapabilitiesConfig(cwd, useTypeScript);
+    const capabilitiesConfigPatch = await patchCapabilitiesConfig(cwd, configFile, useTypeScript);
     if (capabilitiesConfigPatch) patched.push(capabilitiesConfigPatch);
   }
 
@@ -258,9 +286,9 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
 
 async function patchCapabilitiesConfig(
   cwd: string,
+  configName: string,
   useTypeScript: boolean,
 ): Promise<string | null> {
-  const configName = useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs";
   const configPath = join(cwd, configName);
   const source = await readFile(configPath, "utf8").catch(() => null);
   if (!source || /\bactions\s*:/.test(source)) return null;
@@ -283,6 +311,20 @@ async function exists(p: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+async function hasRouteFile(directory: string, extensions = ROUTE_EXTENSIONS): Promise<boolean> {
+  return (await Promise.all(extensions.map((extension) => exists(join(directory, `route.${extension}`))))).some(Boolean);
+}
+
+async function markdownCatchAlls(directory: string): Promise<string[]> {
+  const entries = await readdir(directory).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  const routeNames = entries.filter((name) => /^\[\.\.\.[^\]]+\]$|^\[\[\.\.\.[^\]]+\]\]$/.test(name));
+  const present = await Promise.all(routeNames.map((name) => hasRouteFile(join(directory, name))));
+  return routeNames.filter((_name, index) => present[index]);
 }
 
 // ---------------------------------------------------------------------------

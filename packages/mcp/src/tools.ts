@@ -1,5 +1,6 @@
-import { invokeAction, listActions, schemaToJsonSchema } from "@next-ai-ready/actions";
-import type { SemanticGraph, SemanticNode } from "@next-ai-ready/core";
+import { isDeepStrictEqual } from "node:util";
+import { invokeAction, isZodSchema, listActions, schemaToJsonSchema } from "@next-ai-ready/actions";
+import type { SchemaLike, SemanticGraph, SemanticNode } from "@next-ai-ready/core";
 import { renderPageMarkdown } from "@next-ai-ready/llms";
 import {
   createGraphSearchProvider,
@@ -35,15 +36,14 @@ const searchPagesInput = z.object({
 /** MCP tool call result, in the SDK's `content` envelope. */
 export interface McpToolResult {
   content: Array<{ type: "text"; text: string }>;
+  structuredContent?: Record<string, unknown>;
   isError?: boolean;
 }
 
 /**
  * A transport-agnostic description of one MCP tool, derived from a public
- * action. We keep both the JSON Schema (for inspection / non-Zod clients)
- * and the raw Zod shape (which the `@modelcontextprotocol/sdk` `tool()` /
- * `registerTool()` APIs expect) so the binder in `@next-ai-ready/next` can
- * pick whichever the installed SDK version wants.
+ * action. Keep JSON Schema for discovery and both forms of the Zod input
+ * for modern and legacy MCP servers.
  */
 export interface McpToolDefinition {
   name: string;
@@ -51,10 +51,16 @@ export interface McpToolDefinition {
   description: string;
   /** JSON Schema 2020-12 of the input. */
   inputSchema: Record<string, unknown>;
-  /** Zod raw shape (`schema.shape`) when the input is a Zod object, else `{}`. */
+  /** Raw Zod shape for the legacy `tool()` registration API. */
   inputShape: Record<string, unknown>;
+  /** Original Zod object for `registerTool()`, including its unknown-key policy. */
+  inputZodSchema?: SchemaLike;
+  /** Optional author-declared hint for modern MCP clients. */
+  readOnlyHint?: boolean;
+  /** Explicitly enabled object output contract for modern MCP registration. */
+  outputZodSchema?: SchemaLike;
   /** Execute the tool — delegates to `invokeAction` so all security rules apply. */
-  execute(args: unknown, request?: Request): Promise<McpToolResult>;
+  execute(args: unknown, request?: Request, options?: { structuredOutput?: boolean }): Promise<McpToolResult>;
 }
 
 /**
@@ -67,38 +73,45 @@ export interface McpToolDefinition {
 export function toMcpToolDefinitions(): McpToolDefinition[] {
   return listActions()
     .filter((a) => a.public)
-    .map((action) => ({
-      name: action.name,
-      description: foldDescription(action.description, action.whenToUse, action.whenNotToUse),
-      inputSchema: schemaToJsonSchema(action.input),
-      inputShape: extractShape(action.input),
-      async execute(args: unknown, request?: Request): Promise<McpToolResult> {
-        // stdio transport has no HTTP request; synthesize a local one so
-        // `auth` hooks still receive a Request (they'll typically deny, which
-        // is the safe default for unauthenticated local clients).
-        const req = request ?? new Request("http://mcp.local/");
-        const result = await invokeAction(action.name, args, req);
-        if (result.ok) {
-          return { content: [{ type: "text", text: stringify(result.data) }] };
-        }
-        return {
-          content: [
-            {
-              type: "text",
-              text: stringify({ error: result.code, message: result.message, details: result.details }),
-            },
-          ],
-          isError: true,
-        };
-      },
-    }));
+    .map((action): McpToolDefinition => {
+      const readOnlyHint = action.mcp?.readOnlyHint;
+      const outputZodSchema = action.mcp?.structuredOutput === true ? objectOutputSchema(action.output) : undefined;
+      return {
+        name: action.name,
+        description: foldDescription(action.description, action.whenToUse, action.whenNotToUse),
+        ...toolInput(action.input),
+        ...(typeof readOnlyHint === "boolean" ? { readOnlyHint } : {}),
+        ...(outputZodSchema ? { outputZodSchema } : {}),
+        async execute(args, request, options) {
+          // Built-in MCP registrations omit the transport request. Supply a
+          // synthetic request so auth hooks still run without a user session.
+          const req = request ?? new Request("http://mcp.local/");
+          const result = await invokeAction(action.name, args, req);
+          if (result.ok) {
+            return options?.structuredOutput && outputZodSchema
+              ? structuredToolSuccess(result.data, outputZodSchema)
+              : toolSuccess(result.data);
+          }
+          return {
+            content: [
+              {
+                type: "text",
+                text: stringify({ error: result.code, message: result.message, details: result.details }),
+              },
+            ],
+            isError: true,
+          };
+        },
+      };
+    });
 }
 
 /** Build the read-only discovery tools backed by a pre-built SemanticGraph. */
 export function toMcpPageToolDefinitions(
   graph: SemanticGraph,
-  searchProvider: PageSearchProvider = createGraphSearchProvider(graph),
+  searchProvider?: PageSearchProvider,
 ): McpToolDefinition[] {
+  const provider = searchProvider ?? createGraphSearchProvider(graph);
   return [
     createGraphTool(
       "list_pages",
@@ -119,6 +132,7 @@ export function toMcpPageToolDefinitions(
           total: routes.length,
         });
       },
+      { readOnlyHint: true },
     ),
     createGraphTool(
       "get_page",
@@ -134,6 +148,7 @@ export function toMcpPageToolDefinitions(
         if (markdown === null) return toolError("not_found", `No readable page exists for route ${JSON.stringify(route)}`);
         return toolSuccess({ ...pageSummary(graph, route), markdown });
       },
+      { readOnlyHint: true },
     ),
     createGraphTool(
       "search_pages",
@@ -143,7 +158,7 @@ export function toMcpPageToolDefinitions(
         if (!isSearchablePageQuery(input.query)) {
           return toolError("invalid_input", "query must contain letters or numbers");
         }
-        const response = await searchProvider.search({
+        const response = await provider.search({
           query: input.query,
           locale: input.locale,
           limit: input.limit ?? DEFAULT_SEARCH_LIMIT,
@@ -155,6 +170,7 @@ export function toMcpPageToolDefinitions(
             .map((result) => ({ ...result, uri: mcpPageUri(result.route) })),
         });
       },
+      searchProvider === undefined ? { readOnlyHint: true } : {},
     ),
   ];
 }
@@ -166,12 +182,13 @@ function createGraphTool<T>(
   description: string,
   schema: GraphToolSchema<T>,
   handler: (input: T) => McpToolResult | Promise<McpToolResult>,
+  metadata: Pick<McpToolDefinition, "readOnlyHint">,
 ): McpToolDefinition {
   return {
     name,
     description,
-    inputSchema: schemaToJsonSchema(schema),
-    inputShape: extractShape(schema),
+    ...toolInput(schema),
+    ...metadata,
     async execute(args: unknown): Promise<McpToolResult> {
       const parsed = schema.safeParse(args);
       if (!parsed.success) return toolError("invalid_input", "Tool input failed validation");
@@ -260,6 +277,40 @@ function toolSuccess(data: unknown): McpToolResult {
   return { content: [{ type: "text", text: stringify(data) }] };
 }
 
+function objectOutputSchema(schema?: SchemaLike): (SchemaLike & z.core.$ZodObject) | undefined {
+  if (!(schema instanceof z.core.$ZodObject)) return undefined;
+  try {
+    return schemaToJsonSchema(schema).type === "object" ? schema : undefined;
+  } catch {
+    // Zod objects can contain fields with no JSON Schema representation.
+    return undefined;
+  }
+}
+
+function isResultObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+async function structuredToolSuccess(data: unknown, schema: z.core.$ZodObject): Promise<McpToolResult> {
+  if (isResultObject(data)) {
+    try {
+      const text = stringify(data);
+      const payload: unknown = JSON.parse(text);
+      if (isResultObject(payload)) {
+        // Validate the bytes clients receive. If parsing changes the JSON
+        // object, the original output does not match the published contract.
+        const parsed = await z.safeParseAsync(schema, payload);
+        if (parsed.success && isDeepStrictEqual(parsed.data, payload)) {
+          return { content: [{ type: "text", text }], structuredContent: payload };
+        }
+      }
+    } catch {
+      // Serialization and user-defined refinements can throw.
+    }
+  }
+  return toolError("invalid_output", "Tool output failed validation.");
+}
+
 function toolError(code: string, message: string): McpToolResult {
   return { content: [{ type: "text", text: stringify({ error: code, message }) }], isError: true };
 }
@@ -275,14 +326,14 @@ function stringify(data: unknown): string {
   return typeof data === "string" ? data : JSON.stringify(data, null, 2);
 }
 
-/**
- * Pull the Zod raw shape from an object schema. The SDK registers tools with
- * a `ZodRawShape` (a plain object of Zod types), not a full schema.
- */
-function extractShape(schema: unknown): Record<string, unknown> {
-  if (schema && typeof schema === "object" && "shape" in schema) {
-    const shape = (schema as { shape: unknown }).shape;
-    if (shape && typeof shape === "object") return shape as Record<string, unknown>;
-  }
-  return {};
+function toolInput(schema: SchemaLike): Pick<McpToolDefinition, "inputSchema" | "inputShape" | "inputZodSchema"> {
+  const shape = "shape" in schema ? schema.shape : undefined;
+  const rawShape = shape && typeof shape === "object" && !Array.isArray(shape) ? shape as z.ZodRawShape : undefined;
+  const inputSchema = schemaToJsonSchema(rawShape && !isZodSchema(schema) ? z.object(rawShape) : schema);
+  return {
+    inputSchema,
+    inputShape: rawShape ?? {},
+    // Zod's core object check also recognizes objects from another Zod v4 copy.
+    ...(schema instanceof z.core.$ZodObject ? { inputZodSchema: schema } : {}),
+  };
 }

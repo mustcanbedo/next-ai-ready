@@ -5,7 +5,7 @@
 <!-- BEGIN /en -->
 # next-ai-ready
 URL: https://nextaiready.com/en
-Updated: 2026-10-03
+Updated: 2026-12-12
 
 # next-ai-ready
 
@@ -29,17 +29,9 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 - **Deployment checks** through `next-ai-ready doctor` and `next-ai-ready audit <url>`.
 - **Open standards** with no dependency on a single AI provider.
 
-This documentation site tracks `main` and currently targets the `0.1.0-alpha.22` repository candidate. Public availability is determined by npm dist-tags, not by the repository version. Alpha.21 makes the five-file Knowledge Plane the default and keeps Actions, MCP, OpenAPI, and observability behind the explicit `--with-capabilities` path.
+This documentation site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. By default, `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
-Published alpha.22 fixes the false missing-OpenAPI warning in Knowledge-only projects, uses
-existing graph pages for breadcrumbs, and includes canonical homepage metadata for internal packages.
-No new runtime API is introduced.
-
-On October 3, 2026, [Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837)
-published the fixes and promoted `next-ai-ready` and `@next-ai-ready/next` to npm `latest` and `alpha`
-at `0.1.0-alpha.22`. A fresh public-registry pnpm / Next.js 16.3.8 install passed initialization,
-artifact generation, doctor, and the production build. The unchanged scaffolder remains alpha.13;
-this maintainer verification is not independent-adopter evidence or a GA sign-off.
+In the [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577), `next-ai-ready@alpha` reached `0.1.0-alpha.25` and `latest` stayed at `0.1.0-alpha.22`. For homepage Markdown and local MCP over stdio, follow the [installation guide](/en/docs/installation) and select `@alpha`.
 
 ## Verified readability baseline
 
@@ -1630,22 +1622,20 @@ No. Exclude paths with dots, /api, and _ai-ready from locale middleware so crawl
 <!-- BEGIN /en/docs/guides/mcp-integration -->
 # How to add an MCP server to Next.js App Router
 URL: https://nextaiready.com/en/docs/guides/mcp-integration
-Updated: 2026-08-24
+Updated: 2026-12-12
 
 # How to add an MCP server to Next.js App Router
 
-The shortest path is to initialize `next-ai-ready`, install the optional MCP peers, and deploy the
-generated `/api/mcp` route. Local clients can use stdio; hosted clients use authenticated Streamable
-HTTP. Both transports expose the same explicitly public actions and build-time documentation graph.
+The generated route lives at `app/api/mcp/[transport]/route.ts`. Streamable HTTP clients connect to `/api/mcp/mcp`. Use `@alpha` for local stdio. It fixes the early exit during the alpha.22 handshake.
 
 ```bash
-pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
+pnpm add next-ai-ready@alpha zod@^4 @modelcontextprotocol/sdk mcp-handler
 pnpm exec next-ai-ready init --with-capabilities
 pnpm exec next-ai-ready build
 ```
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
-your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
+your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## What MCP gives you
 
@@ -1656,13 +1646,13 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp`.
 
 ## HTTP endpoint (production)
 
-After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
+After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
 
-Connect any MCP-compatible client to `https://your-site.com/api/mcp`.
+Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
 
 ## Stdio (local clients)
 
-For desktop clients like Claude Desktop, run the stdio server:
+Set the client’s working directory to the project root and run the locally installed CLI.
 
 ```bash
 npx next-ai-ready mcp
@@ -1695,7 +1685,7 @@ The MCP package (`@next-ai-ready/mcp`) is a thin adapter:
 2. Each public action becomes an MCP tool with its name, description, and input schema.
 3. Each page in the SemanticGraph becomes an MCP resource with `airead://page/<route>` URI.
 4. Supplying the graph also registers `list_pages`, `get_page`, and `search_pages` automatically.
-5. Action tool invocations go through `invokeAction()` — same validation, auth, and error handling as the HTTP endpoint.
+5. Tools use `invokeAction()` for input validation and authorization. Both built-in MCP transports supply a synthetic request.
 
 ## Page discovery tools
 
@@ -1721,26 +1711,29 @@ MCP requires two optional peer dependencies:
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-These are declared as optional in `@next-ai-ready/next`. If they are not installed, the MCP route handler returns a 501.
+Knowledge-only sites can omit both peers. The HTTP route needs both at runtime. If the transport fails to load, the SDK reports the installation command.
 
 ## Security
 
 - Only `public: true` actions are exposed as MCP tools.
+
 - The `auth` hook on each action runs before the handler.
-- **Token auth (production):** When `NODE_ENV === "production"`, the HTTP endpoint requires a `NEXT_AI_READY_MCP_TOKEN` environment variable. Clients must send `Authorization: Bearer <token>`. Requests without a valid token receive a 401. In development, all requests are allowed.
-- The stdio server runs locally and does not require token auth.
-- **Stdio + auth-gated actions:** MCP stdio uses a synthetic `Request` without browser cookies or session headers. Actions with `auth: (ctx) => ...` that expect real HTTP context may return 401 over stdio — use HTTP MCP or mark demo actions `public: true` for local testing (C-70).
+
+- Production HTTP requests require a bearer token by default. The endpoint returns 503 if the server lacks `NEXT_AI_READY_MCP_TOKEN` and 401 if the caller lacks a valid token.
+
+- Local stdio needs no HTTP token. Both built-in transports invoke actions with a synthetic `Request` that omits the original headers and cookies. Only expose data that every admitted caller may read.
+
 - You can disable auth entirely by passing `auth: false` to `createAiReadyMcpHandler()`, but this is not recommended in production.
 
 ## FAQ
 
 ### How do MCP clients connect to my site?
 
-HTTP transport at /api/mcp when running Next.js, or stdio via npx next-ai-ready mcp for Claude Desktop and Cursor.
+Use /api/mcp/mcp for Streamable HTTP. For local stdio, install next-ai-ready@alpha and run pnpm exec next-ai-ready mcp from your project root.
 
 ### How do I secure MCP in production?
 
-Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests.
+Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This grants endpoint access. Verify user identity separately.
 
 ### Can an MCP server search my Next.js documentation?
 
@@ -2967,7 +2960,7 @@ No. Google-Extended controls certain Gemini training and grounding uses; it does
 <!-- BEGIN /en/docs/installation -->
 # Installation
 URL: https://nextaiready.com/en/docs/installation
-Updated: 2026-11-23
+Updated: 2026-12-12
 
 # Installation
 
@@ -2983,6 +2976,8 @@ Updated: 2026-11-23
 ```bash
 pnpm add next-ai-ready
 ```
+
+For homepage Markdown (`/.md`) and MCP over stdio, use `pnpm add next-ai-ready@alpha` in place of the untagged install. To reproduce the December 12 release, pin `next-ai-ready@0.1.0-alpha.25`.
 
 This installs the meta package which re-exports everything you need and provides the CLI.
 
@@ -3002,14 +2997,11 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 For the complete decision path, generated endpoints, production evidence, and deployment checks,
 follow the [Next.js App Router llms.txt walkthrough](./guides/nextjs-llms-txt).
 
-> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.22` repository candidate. Verify public availability with npm dist-tags. Alpha.21 makes Knowledge-only setup the five-file default; use `--with-capabilities` when you need Actions, MCP, OpenAPI, and observability. The guarded release workflow reruns the complete gate before publication.
+> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. Check the live tags with `npm view next-ai-ready dist-tags --json`.
 
-Published alpha.22 is available on npm `latest` and `alpha`, verified on October 3, 2026 by
-[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837).
-A clean public-registry pnpm / Next.js 16.3.8 install passed `init`, artifact generation, doctor,
-and the production build. `doctor` no longer expects OpenAPI artifacts in a Knowledge-only project;
-configured capabilities still require their relevant artifacts and credentials. If you installed
-alpha.21, upgrade rather than enabling capabilities solely to silence its false warning.
+The [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) moved `next-ai-ready@alpha` to `0.1.0-alpha.25` and left `latest` at `0.1.0-alpha.22`. The default `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
+
+If your project uses the generated `md/[...path]` route in the top-level `app/` directory, rerun `pnpm exec next-ai-ready init` after upgrading to add the homepage handler. By default, the command preserves your config and existing handlers. A custom optional `md/[[...path]]` route already handles the homepage.
 
 ## Package exports
 
@@ -3038,7 +3030,7 @@ Only **`next-ai-ready`** exposes the `next-ai-ready` CLI binary. `@next-ai-ready
 ## Scaffold (recommended)
 
 ```bash
-npm create next-ai-ready my-site
+npm create next-ai-ready@alpha my-site
 cd my-site
 npm install
 npx next-ai-ready init
@@ -3281,7 +3273,7 @@ No. It identifies technical and content-accessibility problems and provides evid
 <!-- BEGIN /zh -->
 # next-ai-ready
 URL: https://nextaiready.com/zh
-Updated: 2026-10-03
+Updated: 2026-12-12
 
 # next-ai-ready
 
@@ -3305,15 +3297,9 @@ pnpm exec next-ai-ready doctor --score
 - 通过 `next-ai-ready doctor` 和 `next-ai-ready audit <url>` 提供**部署检查**。
 - 使用开放标准，不锁定单一 AI 提供商。
 
-本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.22`。公开可用性以 npm dist-tags 为准，不得从仓库版本推断。alpha.21 默认只生成 5 个 Knowledge Plane 文件，并通过 `--with-capabilities` 显式开启 Actions、MCP、OpenAPI 与观测能力。
+本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。默认的 `init` 生成知识平面路由。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
-已发布的 alpha.22 修复纯知识平面的 OpenAPI 缺失误报，面包屑只引用图中存在的页面，
-并包含底层包的官网元数据更新，没有增加新的运行时 API。
-
-2026 年 10 月 3 日，[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837)
-完成发布，`next-ai-ready` 与 `@next-ai-ready/next` 的 npm `latest`、`alpha` 均已核验为
-`0.1.0-alpha.22`。公开 registry 的 pnpm / Next.js 16.3.8 干净安装通过初始化、产物生成、
-doctor 和生产构建。未改动的脚手架仍为 alpha.13；维护者验证不等于外部采用或 GA 验收。
+[2026 年 12 月 12 日发布记录](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)中，`next-ai-ready@alpha` 为 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。如需首页 Markdown 或本地 MCP stdio，请按[安装指南](/zh/docs/installation)选择 `@alpha`。
 
 ## 已验证的可读性基线
 
@@ -4883,22 +4869,20 @@ export const config = {
 <!-- BEGIN /zh/docs/guides/mcp-integration -->
 # 如何为 Next.js App Router 添加 MCP Server
 URL: https://nextaiready.com/zh/docs/guides/mcp-integration
-Updated: 2026-08-24
+Updated: 2026-12-12
 
 # 如何为 Next.js App Router 添加 MCP Server
 
-最短路径是初始化 `next-ai-ready`、安装可选 MCP peer 依赖，并部署生成的 `/api/mcp`
-路由。本地客户端使用 stdio，托管客户端使用经过鉴权的 Streamable HTTP；两种传输方式
-暴露同一组显式公开的 Action 与构建期文档图谱。
+生成的路由位于 `app/api/mcp/[transport]/route.ts`。Streamable HTTP 客户端连接 `/api/mcp/mcp`。本地 stdio 请使用 `@alpha`，它修复了 alpha.22 在握手完成前退出的问题。
 
 ```bash
-pnpm add next-ai-ready zod@^4 @modelcontextprotocol/sdk mcp-handler
+pnpm add next-ai-ready@alpha zod@^4 @modelcontextprotocol/sdk mcp-handler
 pnpm exec next-ai-ready init --with-capabilities
 pnpm exec next-ai-ready build
 ```
 
 模型上下文协议（MCP）让 Claude Desktop 和 Cursor 等 AI 客户端将你的 Action 作为工具发现和
-调用。`next-ai-ready` 在 `/api/mcp` 提供 MCP Server。
+调用。`next-ai-ready` 在 `/api/mcp/mcp` 提供 MCP Server。
 
 ## MCP 能做什么
 
@@ -4909,13 +4893,13 @@ pnpm exec next-ai-ready build
 
 ## HTTP 端点（生产环境）
 
-运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
+运行 `next-ai-ready init --with-capabilities` 后，MCP 服务器在 `/api/mcp/mcp` 可用。它通过 `vercel/mcp-handler` 处理 Streamable HTTP、SSE 和会话管理。
 
-将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp`。
+将任何 MCP 兼容客户端连接到 `https://your-site.com/api/mcp/mcp`。
 
 ## Stdio（本地客户端）
 
-对于 Claude Desktop 等桌面客户端，运行 stdio 服务器：
+将客户端的工作目录设为项目根目录，运行本地安装的 CLI。
 
 ```bash
 npx next-ai-ready mcp
@@ -4948,7 +4932,7 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 2. 每个公开 action 成为一个 MCP 工具，包含名称、描述和输入 schema。
 3. SemanticGraph 中的每个页面成为 MCP 资源，URI 为 `airead://page/<route>`。
 4. 传入 graph 时还会自动注册 `list_pages`、`get_page` 和 `search_pages`。
-5. action 工具调用通过 `invokeAction()` —— 与 HTTP 端点相同的验证、认证和错误处理。
+5. 工具通过 `invokeAction()` 校验输入和权限。内置的 MCP 传输向它传入合成请求。
 
 ## 页面发现工具
 
@@ -4974,26 +4958,25 @@ MCP 需要两个可选的 peer 依赖：
 pnpm add @modelcontextprotocol/sdk mcp-handler
 ```
 
-这些在 `@next-ai-ready/next` 中声明为可选。如果未安装，MCP route handler 返回 501。
+纯知识平面项目无需安装这些依赖。HTTP 路由需要同时安装两者。加载失败时，SDK 会提示安装命令。
 
 ## 安全
 
 - 仅 `public: true` 的 action 作为 MCP 工具暴露。
 - 每个 action 的 `auth` hook 在 handler 之前运行。
-- **Token 认证（生产环境）：** 当 `NODE_ENV === "production"` 时，HTTP 端点需要 `NEXT_AI_READY_MCP_TOKEN` 环境变量。客户端必须发送 `Authorization: Bearer <token>`。缺少有效 token 的请求将收到 401。开发环境中，所有请求均被允许。
-- stdio 服务器在本地运行，不需要 token 认证。
-- **Stdio 与 auth action：** stdio 使用合成 `Request`，无浏览器 cookie/会话。依赖 HTTP 上下文的 `auth` 钩子在 stdio 下可能返回 401 — 本地测试请用 HTTP MCP 或将 demo action 设为 `public: true`（C-70）。
+- 生产环境默认要求 `NEXT_AI_READY_MCP_TOKEN`。服务器未配置时返回 503，客户端未提供有效 Bearer 令牌时返回 401。
+- 本地 stdio 无需 HTTP 令牌。两种内置传输都使用合成的 `Request` 执行 Action，原请求的 Cookie 和身份信息不会传入。只公开所有获准调用者都可以读取的数据。
 - 可通过 `createAiReadyMcpHandler({ auth: false })` 关闭 HTTP 鉴权，生产环境不推荐。
 
 ## FAQ
 
 ### MCP 客户端如何连接我的站点？
 
-Next.js 运行时走 /api/mcp HTTP 传输；Claude Desktop/Cursor 可用 npx next-ai-ready mcp stdio。
+Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 使用项目中安装的 next-ai-ready@alpha，运行 pnpm exec next-ai-ready mcp。
 
 ### 生产环境如何保护 MCP？
 
-设置 NEXT_AI_READY_MCP_TOKEN，HTTP 请求需带 Authorization: Bearer <token>。
+设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。此令牌授予端点访问权限，用户身份须另行验证。
 
 ### MCP Server 可以搜索 Next.js 文档吗？
 
@@ -6202,7 +6185,7 @@ Claude-SearchBot 用于搜索索引，Claude-User 按用户要求读取页面，
 <!-- BEGIN /zh/docs/installation -->
 # 安装
 URL: https://nextaiready.com/zh/docs/installation
-Updated: 2026-11-23
+Updated: 2026-12-12
 
 # 安装
 
@@ -6218,6 +6201,8 @@ Updated: 2026-11-23
 ```bash
 pnpm add next-ai-ready
 ```
+
+如需首页 Markdown（`/.md`）和 MCP stdio，请将上面的安装命令换成 `pnpm add next-ai-ready@alpha`。要复现 12 月 12 日的发布版本，请固定安装 `next-ai-ready@0.1.0-alpha.25`。
 
 这会安装 meta 包，重新导出全部 API 并提供 CLI。
 
@@ -6237,13 +6222,11 @@ pnpm exec next-ai-ready doctor --score
 如需了解完整方案选择、生成端点、生产证据和部署检查，请继续阅读
 [Next.js App Router llms.txt 实战教程](./guides/nextjs-llms-txt)。
 
-> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.22`。公开可用性以 npm dist-tags 为准。alpha.21 默认采用 5 文件 Knowledge-only 接入；需要 Actions、MCP、OpenAPI 与观测时再使用 `--with-capabilities`。受保护发布工作流会在发布前重新运行完整门禁。
+> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。用 `npm view next-ai-ready dist-tags --json` 确认实时标签。
 
-已发布的 alpha.22 已进入 npm `latest` 与 `alpha`，由 2026 年 10 月 3 日的
-[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837) 核验。
-公开 registry 的 pnpm / Next.js 16.3.8 干净安装通过 `init`、产物生成、doctor 和生产构建。
-`doctor` 不再要求纯知识平面项目生成 OpenAPI；已配置的能力仍检查相应产物与凭证。
-已安装 alpha.21 的用户应升级，而不是仅为消除误报告警启用能力平面。
+[2026 年 12 月 12 日的发布](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)将主包的 `alpha` 更新至 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。默认的 `init` 只配置知识平面。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
+
+如果项目根目录的 `app/` 使用旧版生成的 `md/[...path]` 路由，升级后重新运行 `pnpm exec next-ai-ready init`，即可补上首页处理器。该命令默认保留现有配置和处理器。如果自定义的 `md/[[...path]]` 已覆盖首页，则无需再加一条路由。
 
 ## 包导出说明
 
@@ -6272,7 +6255,7 @@ pnpm exec next-ai-ready doctor --score
 ## 脚手架（推荐）
 
 ```bash
-npm create next-ai-ready my-site
+npm create next-ai-ready@alpha my-site
 cd my-site
 npm install
 npx next-ai-ready init

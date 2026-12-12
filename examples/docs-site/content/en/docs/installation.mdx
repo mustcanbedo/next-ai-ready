@@ -18,7 +18,7 @@ tags:
   - installation
   - next.js
   - zod
-updatedAt: '2026-11-23'
+updatedAt: '2026-12-12'
 author: next-ai-ready team
 ---
 
@@ -36,6 +36,8 @@ author: next-ai-ready team
 ```bash
 pnpm add next-ai-ready
 ```
+
+For homepage Markdown (`/.md`) and MCP over stdio, use `pnpm add next-ai-ready@alpha` in place of the untagged install. To reproduce the December 12 release, pin `next-ai-ready@0.1.0-alpha.25`.
 
 This installs the meta package which re-exports everything you need and provides the CLI.
 
@@ -55,14 +57,11 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 For the complete decision path, generated endpoints, production evidence, and deployment checks,
 follow the [Next.js App Router llms.txt walkthrough](./guides/nextjs-llms-txt).
 
-> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.22` repository candidate. Verify public availability with npm dist-tags. Alpha.21 makes Knowledge-only setup the five-file default; use `--with-capabilities` when you need Actions, MCP, OpenAPI, and observability. The guarded release workflow reruns the complete gate before publication.
+> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. Check the live tags with `npm view next-ai-ready dist-tags --json`.
 
-Published alpha.22 is available on npm `latest` and `alpha`, verified on October 3, 2026 by
-[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837).
-A clean public-registry pnpm / Next.js 16.3.8 install passed `init`, artifact generation, doctor,
-and the production build. `doctor` no longer expects OpenAPI artifacts in a Knowledge-only project;
-configured capabilities still require their relevant artifacts and credentials. If you installed
-alpha.21, upgrade rather than enabling capabilities solely to silence its false warning.
+The [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) moved `next-ai-ready@alpha` to `0.1.0-alpha.25` and left `latest` at `0.1.0-alpha.22`. The default `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
+
+If your project uses the generated `md/[...path]` route in the top-level `app/` directory, rerun `pnpm exec next-ai-ready init` after upgrading to add the homepage handler. By default, the command preserves your config and existing handlers. A custom optional `md/[[...path]]` route already handles the homepage.
 
 ## Package exports
 
@@ -91,7 +90,7 @@ Only **`next-ai-ready`** exposes the `next-ai-ready` CLI binary. `@next-ai-ready
 ## Scaffold (recommended)
 
 ```bash
-npm create next-ai-ready my-site
+npm create next-ai-ready@alpha my-site
 cd my-site
 npm install
 npx next-ai-ready init

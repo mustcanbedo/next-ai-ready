@@ -129,11 +129,11 @@ export const CURATED_FAQ = {
     "guides/mcp-integration": [
       {
         q: "How do MCP clients connect to my site?",
-        a: "HTTP transport at /api/mcp when running Next.js, or stdio via npx next-ai-ready mcp for Claude Desktop and Cursor.",
+        a: "Use /api/mcp/mcp for Streamable HTTP. For local stdio, install next-ai-ready@alpha and run pnpm exec next-ai-ready mcp from your project root.",
       },
       {
         q: "How do I secure MCP in production?",
-        a: "Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests.",
+        a: "Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This grants endpoint access. Verify user identity separately.",
       },
     ],
     "guides/i18n-ai-urls": [
@@ -343,11 +343,11 @@ export const CURATED_FAQ = {
     "guides/mcp-integration": [
       {
         q: "MCP 客户端如何连接我的站点？",
-        a: "Next.js 运行时走 /api/mcp HTTP 传输；Claude Desktop/Cursor 可用 npx next-ai-ready mcp stdio。",
+        a: "Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 使用项目中安装的 next-ai-ready@alpha，运行 pnpm exec next-ai-ready mcp。",
       },
       {
         q: "生产环境如何保护 MCP？",
-        a: "设置 NEXT_AI_READY_MCP_TOKEN，HTTP 请求需带 Authorization: Bearer <token>。",
+        a: "设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。此令牌授予端点访问权限，用户身份须另行验证。",
       },
     ],
     "guides/i18n-ai-urls": [

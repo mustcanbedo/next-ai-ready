@@ -4,6 +4,24 @@ MCP adapter: actions → tools, graph pages → `airead://page/*` resources and 
 
 Transport (HTTP/stdio) lives in `@next-ai-ready/next`. Peer deps: `mcp-handler`, `@modelcontextprotocol/sdk`.
 
+## Action results and read-only hints
+
+The development version supports two optional settings on `defineAction` when the MCP server provides `registerTool`. Set `mcp.readOnlyHint` to describe the tool's effects. Keep authorization in the action's `auth` hook. Set `mcp.structuredOutput` to publish a JSON-compatible Zod v4 object `output` as the tool's `outputSchema`. A successful call then returns both `structuredContent` and the same JSON in a text block.
+
+```ts
+const search = defineAction({
+  name: "search_books",
+  description: "Find books in the public catalogue",
+  public: true,
+  input: z.object({ query: z.string().min(1) }),
+  output: z.object({ titles: z.array(z.string()) }),
+  mcp: { readOnlyHint: true, structuredOutput: true },
+  handler: ({ query }) => catalog.searchTitles(query),
+})
+```
+
+In this example, `catalog.searchTitles` returns an object such as `{ titles: ["A Wizard of Earthsea"] }`. A result that violates the advertised object contract produces a tool error. Legacy `tool()` registrations and actions without the structured output option use the existing text format.
+
 ## Graph-backed page tools
 
 Passing a `SemanticGraph` to `registerAiReady(server, { graph })` automatically registers:

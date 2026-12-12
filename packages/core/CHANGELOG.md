@@ -1,5 +1,23 @@
 # @next-ai-ready/core
 
+## 0.1.0-alpha.19
+
+### Patch Changes
+
+- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
+
+## 0.1.0-alpha.18
+
+### Patch Changes
+
+- dd2bd05: Actions can declare a read-only hint and opt into validated structured object results for modern MCP clients. Successful structured calls include both the object and its JSON text.
+
+## 0.1.0-alpha.17
+
+### Minor Changes
+
+- 0d6f0e5: Support a site default locale for unprefixed pages. Preserve explicit route and content-source locales so language-filtered retrieval includes the intended pages and their citation nodes.
+
 ## 0.1.0-alpha.16
 
 ### Patch Changes

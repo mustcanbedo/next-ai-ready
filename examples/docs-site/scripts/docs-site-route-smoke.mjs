@@ -275,12 +275,13 @@ async function expectSeoReferences() {
   }
   console.log(`  ok SEO breadcrumbs, locale links and fragments across ${pages.length} content pages`);
   console.log("  ok maintained dates, authors and bilingual MDX tutorial steps");
+  return pages;
 }
 
 async function main() {
   console.log(`[docs-site-route-smoke] starting ${ORIGIN}`);
   await waitForServer();
-  await expectSeoReferences();
+  const pages = await expectSeoReferences();
 
   await expectResponse("/llms.txt", {
     contentType: "text/plain",
@@ -290,16 +291,37 @@ async function main() {
     contentType: "text/markdown",
     includes: "# next-ai-ready Sitemap",
   });
-  await expectResponse("/sitemap.xml", {
+  const sitemap = await expectResponse("/sitemap.xml", {
     contentType: "application/xml",
     includes: [
-      "<lastmod>2026-08-24T00:00:00.000Z</lastmod>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/guides/mcp-integration"',
       "<loc>https://nextaiready.com/en/docs/support</loc>",
       'hreflang="zh" href="https://nextaiready.com/zh/docs/support"',
     ],
     excludes: ["/llms.txt", "/llms-full.txt", "/openapi.json", "/tools.json"],
   });
+  const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
+  const expectedReleaseVersion = "0.1.0-alpha.25";
+  for (const locale of ["en", "zh"]) {
+    for (const slug of ["installation", "guides/mcp-integration"]) {
+      const route = `/${locale}/docs/${slug}`;
+      const page = pages.find((item) => item.route === route);
+      if (!page?.updatedAt) fail(`${route}: missing update date in the content graph`);
+      const entry = entries.find((item) => item.includes(`<loc>${page.citeUrl}</loc>`));
+      const lastmod = new Date(page.updatedAt).toISOString();
+      if (!entry?.includes(`<lastmod>${lastmod}</lastmod>`)) {
+        fail(`${route}: expected sitemap lastmod ${lastmod}`);
+      }
+    }
+    await expectResponse(`/${locale}/docs/installation.md`, {
+      contentType: "text/markdown",
+      includes: [expectedReleaseVersion, "pnpm add next-ai-ready@alpha", "npm create next-ai-ready@alpha"],
+    });
+    await expectResponse(`/${locale}/docs/guides/mcp-integration.md`, {
+      contentType: "text/markdown",
+      includes: ["https://your-site.com/api/mcp/mcp", "pnpm add next-ai-ready@alpha"],
+    });
+  }
   await expectResponse("/_ai-ready/llms-txt", {
     contentType: "text/plain",
     includes: "# next-ai-ready",
@@ -635,7 +657,6 @@ async function main() {
     name: "get_page",
     arguments: { route: "/en/docs/installation" },
   });
-  const expectedReleaseVersion = "0.1.0-alpha.22";
   if (!page.includes(expectedReleaseVersion)) {
     fail("MCP get_page did not return the current installation content");
   }

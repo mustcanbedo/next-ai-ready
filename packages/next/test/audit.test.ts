@@ -300,6 +300,42 @@ describe("runAudit()", () => {
     expect(checks.get("explicit-markdown")).toMatchObject({ status: "warn" });
   });
 
+  it.each([
+    { declared: "/.md", legacyRecovers: false, requests: ["/.md"], expected: "/.md" },
+    { declared: "https://example.test/.md", legacyRecovers: false, requests: ["/.md"], expected: "/.md" },
+    { declared: "/index.md", legacyRecovers: false, requests: ["/index.md"], expected: "/index.md" },
+    { declared: undefined, legacyRecovers: true, requests: ["/index.md", "/.md"], expected: "/.md" },
+    { declared: "https://unrelated.example/.md", legacyRecovers: true, requests: ["/index.md", "/.md"], expected: "/.md" },
+  ])("probes only the fixed root variants when Content-Location is $declared", async ({
+    declared, legacyRecovers, requests, expected,
+  }) => {
+    const observed: string[] = [];
+    const fetchImpl: typeof fetch = async (input, init) => {
+      const url = new URL(String(input));
+      expect(url.origin).toBe("https://example.test");
+      const markdown = { "content-type": "text/markdown" };
+      if (url.pathname === "/" && new Headers(init?.headers).get("accept") === "text/markdown") {
+        return new Response(MARKDOWN, { headers: { ...markdown, ...(declared && { "content-location": declared }) } });
+      }
+      if (url.pathname === "/index.md" || url.pathname === "/.md") {
+        observed.push(url.pathname);
+        if (url.pathname === "/.md") expect(init?.redirect).toBe("manual");
+        if (url.pathname === "/index.md" && legacyRecovers) {
+          return new Response("---\nrecovery: true\n---\n\n# Page not found\n", { headers: markdown });
+        }
+        return new Response(MARKDOWN, { headers: markdown });
+      }
+      return new Response("<html></html>", { status: 404, headers: { "content-type": "text/html" } });
+    };
+
+    const result = await runAudit("https://example.test/", { fetch: fetchImpl });
+    expect(observed).toEqual(requests);
+    expect(result.checks.find((check) => check.id === "explicit-markdown")).toMatchObject({
+      status: "pass",
+      url: "https://example.test" + expected,
+    });
+  });
+
   it("rejects an invalid URL with an actionable structured error", async () => {
     await expect(runAudit("not-a-url", { timeoutMs: 250 })).rejects.toMatchObject({
       name: "AiReadyError",

@@ -23,6 +23,8 @@ pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
 
+For homepage Markdown (`/.md`) and MCP over stdio, use `pnpm add next-ai-ready@alpha` in place of the untagged install. To reproduce the December 12 release, pin `next-ai-ready@0.1.0-alpha.25`.
+
 The basic setup is complete when `doctor` reports **0 errors** and `public/llms.txt` lists your content. The generated discovery and Markdown endpoints run alongside your existing UI.
 
 **Next:** [follow the 10-minute guide](./docs/quickstart-10min.md), read the
@@ -46,17 +48,10 @@ The generated project is a normal Next.js TypeScript app that can be committed a
 
 > **Third-party tool baseline:** the production documentation scored **100/100** with Vercel's open-source `@vercel/agent-readability@0.5.0` on 2026-08-01. [Review the machine-readable result](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json) or reproduce it with `pnpm audit:vercel:site`. This measures technical agent readability, not search ranking, indexing, or citation.
 
-> **Release candidate:** this repository and the documentation site track `main` and currently target `0.1.0-alpha.22`. Treat `npm view next-ai-ready dist-tags --json` as the source of truth for public availability. Alpha.21 makes the default `init` flow Knowledge-first: five AI-readable content files, no mandatory Capability dependencies, and an explicit `--with-capabilities` upgrade path.
+> **Release candidate:** this repository and the documentation site track `main` and currently target `0.1.0-alpha.25`. Check the live tags with `npm view next-ai-ready dist-tags --json`.
 
-If you installed alpha.21, upgrade to alpha.22 to remove its false missing-OpenAPI warning in
-Knowledge-only projects. OpenAPI is optional; do not enable capabilities just to remove that
-warning. Follow the [quickstart HTTP checks](./docs/quickstart-10min.md) to verify actual content.
+On December 12, 2026, [GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) published ten packages from [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) using npm Trusted Publishing. For `next-ai-ready` and `@next-ai-ready/next`, `alpha` points to `0.1.0-alpha.25` and `latest` remains `0.1.0-alpha.22`. For `create-next-ai-ready`, `alpha` points to `0.1.0-alpha.14` and `latest` remains `0.1.0-alpha.13`.
 
-Published alpha.22 removes that false warning while retaining checks for configured capabilities,
-builds breadcrumbs only from existing graph pages, and includes canonical `nextaiready.com` homepage
-metadata for seven internal packages. Public APIs and the Knowledge-only default remain unchanged.
-
-> **Published baseline (2026-10-03):** npm `latest` and `alpha` were verified as `0.1.0-alpha.22` for `next-ai-ready` and `@next-ai-ready/next`. [Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837) passed the full gate, publication, and tag checks. A fresh public-registry pnpm / Next.js 16.3.8 install passed initialization, artifact generation, doctor, and the production build. The unchanged `create-next-ai-ready` remains alpha.13; this is not the final GA release.
 
 ---
 
@@ -86,7 +81,7 @@ From the same Next.js app, with zero changes to your UI, you get:
 | `/<route>.md`, `/<route>.ai.json` | Retrieval, RAG, AI ingestion |
 | JSON-LD (`Article`, `FAQPage`, `WebPage`, `BreadcrumbList`) | Search engines, AI search |
 | `/openapi.json`, `/tools.json`, `/.well-known/ai-plugin.json` | Agents, OpenAPI consumers |
-| `/api/mcp` (MCP server)         | MCP clients (Claude Desktop, Cursor, agents) |
+| `/api/mcp/mcp` (MCP server)         | MCP clients (Claude Desktop, Cursor, agents) |
 | `/robots.txt` (explicit AI-bot policy) | AI crawlers |
 
 ### Keep AI search visible without opting into training
@@ -244,7 +239,7 @@ Use `next-ai-ready/hooks` — not the main package entry — so Turbopack does n
 
 ### Package imports
 
-Install only `next-ai-ready` in consumer apps. The `alpha.22` repository candidate supports these imports:
+Install only `next-ai-ready` in consumer apps. The `alpha.25` repository candidate supports these imports:
 
 | Import | Use for |
 |---|---|
@@ -257,7 +252,7 @@ Install only `next-ai-ready` in consumer apps. The `alpha.22` repository candida
 
 ## Status
 
-🚧 **Pre-alpha** (`0.1.0-alpha.22` repository candidate; see the dated published baseline above for npm availability). The guarded release workflow validates packages and tags; see the [current improvement ledger](./docs/improvement-plan.zh-CN.md) for the external-adoption gate before the final `0.1.0` GA release.
+🚧 **Pre-alpha** (`0.1.0-alpha.25` repository candidate; see the dated published baseline above for npm availability). The guarded release workflow validates packages and tags; see the [current improvement ledger](./docs/improvement-plan.zh-CN.md) for the external-adoption gate before the final `0.1.0` GA release.
 
 - ✅ **Knowledge plane** — MDX → semantic graph → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **Capability plane** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`

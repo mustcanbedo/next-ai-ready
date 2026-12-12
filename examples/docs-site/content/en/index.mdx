@@ -15,7 +15,7 @@ tags:
   - next.js
   - aeo
   - agent-api
-updatedAt: '2026-10-03'
+updatedAt: '2026-12-12'
 author: next-ai-ready team
 ---
 
@@ -41,17 +41,9 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 - **Deployment checks** through `next-ai-ready doctor` and `next-ai-ready audit <url>`.
 - **Open standards** with no dependency on a single AI provider.
 
-This documentation site tracks `main` and currently targets the `0.1.0-alpha.22` repository candidate. Public availability is determined by npm dist-tags, not by the repository version. Alpha.21 makes the five-file Knowledge Plane the default and keeps Actions, MCP, OpenAPI, and observability behind the explicit `--with-capabilities` path.
+This documentation site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. By default, `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
-Published alpha.22 fixes the false missing-OpenAPI warning in Knowledge-only projects, uses
-existing graph pages for breadcrumbs, and includes canonical homepage metadata for internal packages.
-No new runtime API is introduced.
-
-On October 3, 2026, [Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837)
-published the fixes and promoted `next-ai-ready` and `@next-ai-ready/next` to npm `latest` and `alpha`
-at `0.1.0-alpha.22`. A fresh public-registry pnpm / Next.js 16.3.8 install passed initialization,
-artifact generation, doctor, and the production build. The unchanged scaffolder remains alpha.13;
-this maintainer verification is not independent-adopter evidence or a GA sign-off.
+In the [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577), `next-ai-ready@alpha` reached `0.1.0-alpha.25` and `latest` stayed at `0.1.0-alpha.22`. For homepage Markdown and local MCP over stdio, follow the [installation guide](/en/docs/installation) and select `@alpha`.
 
 ## Verified readability baseline
 

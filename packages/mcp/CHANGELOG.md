@@ -1,5 +1,39 @@
 # @next-ai-ready/mcp
 
+## 0.1.0-alpha.21
+
+### Patch Changes
+
+- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
+- Updated dependencies
+  - @next-ai-ready/actions@0.1.0-alpha.19
+  - @next-ai-ready/core@0.1.0-alpha.19
+  - @next-ai-ready/llms@0.1.0-alpha.21
+  - @next-ai-ready/semantic@0.1.0-alpha.19
+
+## 0.1.0-alpha.20
+
+### Patch Changes
+
+- dd2bd05: Actions can declare a read-only hint and opt into validated structured object results for modern MCP clients. Successful structured calls include both the object and its JSON text.
+- Updated dependencies [dd2bd05]
+  - @next-ai-ready/core@0.1.0-alpha.18
+  - @next-ai-ready/actions@0.1.0-alpha.18
+  - @next-ai-ready/llms@0.1.0-alpha.20
+  - @next-ai-ready/semantic@0.1.0-alpha.18
+
+## 0.1.0-alpha.19
+
+### Patch Changes
+
+- 3f374cb: Preserve strict, stripping, and passthrough Zod object input policies when registering tools with the modern MCP SDK. Keep raw-shape registration for legacy MCP servers.
+- Updated dependencies [0d6f0e5]
+- Updated dependencies [7e357b0]
+  - @next-ai-ready/core@0.1.0-alpha.17
+  - @next-ai-ready/semantic@0.1.0-alpha.17
+  - @next-ai-ready/llms@0.1.0-alpha.19
+  - @next-ai-ready/actions@0.1.0-alpha.17
+
 ## 0.1.0-alpha.18
 
 ### Patch Changes

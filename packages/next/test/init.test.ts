@@ -20,6 +20,7 @@ describe("runInit()", () => {
       expect(result.written).toContain("ai-ready.config.mjs");
       expect(result.written).toContain("app/%5Fai-ready/llms-txt/route.ts");
       expect(result.written).toContain("app/%5Fai-ready/md/[...path]/route.ts");
+      expect(result.written).toContain("app/%5Fai-ready/md/route.ts");
       expect(result.written.some((path) => path.startsWith("app/_ai-ready/"))).toBe(false);
       expect(result.written).not.toContain("app/api/actions/[name]/route.ts");
       expect(result.written).not.toContain("app/api/mcp/[transport]/route.ts");
@@ -32,6 +33,9 @@ describe("runInit()", () => {
       expect(markdownRoute).toContain("GET(request: Request, context: any)");
       expect(markdownRoute).toContain("handlePageMarkdown(request, context)");
 
+      const rootMarkdownRoute = await readFile(join(dir, "app/%5Fai-ready/md/route.ts"), "utf8");
+      expect(rootMarkdownRoute).toContain("handlePageMarkdown(request, { params: {} })");
+
       const aiJsonRoute = await readFile(join(dir, "app/%5Fai-ready/ai-json/[...path]/route.ts"), "utf8");
       expect(aiJsonRoute).toContain("GET(request: Request, context: any)");
       expect(aiJsonRoute).toContain("handlePageAiJson(request, context)");
@@ -41,6 +45,36 @@ describe("runInit()", () => {
 
       const config = await readFile(join(dir, "ai-ready.config.mjs"), "utf8");
       expect(config).not.toContain("actions:");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("adds a homepage handler beside an existing required catch-all without changing it", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const md = join(dir, "app/%5Fai-ready/md/[...parts]");
+      await mkdir(md, { recursive: true });
+      await writeFile(join(md, "route.js"), "// existing handler\n");
+      const result = await runInit({ cwd: dir, silent: true });
+      expect(result.written).toContain("app/%5Fai-ready/md/route.ts");
+      expect(result.written).not.toContain("app/%5Fai-ready/md/[...path]/route.ts");
+      expect(await readFile(join(md, "route.js"), "utf8")).toBe("// existing handler\n");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("keeps a custom optional Markdown catch-all without creating conflicting siblings", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const md = join(dir, "app/%5Fai-ready/md/[[...slug]]");
+      await mkdir(md, { recursive: true });
+      await writeFile(join(md, "route.js"), "// optional handler\n");
+      const result = await runInit({ cwd: dir, force: true, silent: true });
+      expect(result.written).not.toContain("app/%5Fai-ready/md/route.ts");
+      expect(result.written).not.toContain("app/%5Fai-ready/md/[...path]/route.ts");
+      expect(await readFile(join(md, "route.js"), "utf8")).toBe("// optional handler\n");
     } finally {
       await cleanup();
     }
@@ -84,6 +118,32 @@ describe("runInit()", () => {
       expect(result.patched).toContain("ai-ready.config.mjs (capabilities)");
       const config = await readFile(join(dir, "ai-ready.config.mjs"), "utf8");
       expect(config).toContain('actions: "./actions/index.mjs"');
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("keeps the original JS config and handlers after Next adds tsconfig.json", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      await runInit({ cwd: dir, silent: true });
+      const oldConfig = join(dir, "ai-ready.config.mjs");
+      const source = await readFile(oldConfig, "utf8");
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      for (const route of ["llms-txt", "ai-json/[...path]"]) {
+        const folder = join(dir, "app/%5Fai-ready", route);
+        await rm(join(folder, "route.ts"));
+        await writeFile(join(folder, "route.js"), "// existing handler\n");
+      }
+      await rm(join(dir, "app/%5Fai-ready/md/route.ts"));
+
+      const update = await runInit({ cwd: dir, silent: true });
+      expect(update.written).toEqual(["app/%5Fai-ready/md/route.ts"]);
+      expect(await readFile(oldConfig, "utf8")).toBe(source);
+      const enabled = await runInit({ cwd: dir, withCapabilities: true, silent: true });
+      expect(enabled.patched).toContain("ai-ready.config.mjs (capabilities)");
+      expect(await readFile(oldConfig, "utf8")).toContain('actions: "./actions/index.ts"');
+      await expect(readFile(join(dir, "ai-ready.config.ts"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await cleanup();
     }

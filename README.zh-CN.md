@@ -23,6 +23,8 @@ pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
 
+如需首页 Markdown（`/.md`）和 MCP stdio，请将上面的安装命令换成 `pnpm add next-ai-ready@alpha`。要复现 12 月 12 日的发布版本，请固定安装 `next-ai-ready@0.1.0-alpha.25`。
+
 当 `doctor` 显示 **0 个错误**，且 `public/llms.txt` 已列出你的内容时，基础接入即完成。生成的发现与 Markdown 入口会与现有 UI 并行工作。
 
 **下一步：** [完成 10 分钟指南](./docs/quickstart-10min.zh-CN.md)、阅读
@@ -45,16 +47,10 @@ npm create next-ai-ready@alpha next-ai-ready-demo
 
 > **第三方工具基线：** 生产文档站在 2026-08-01 使用 Vercel 开源的 `@vercel/agent-readability@0.5.0` 获得 **100/100**。[查看机器可读原始结果](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json)，或运行 `pnpm audit:vercel:site` 复现。该分数衡量技术层面的 Agent 可读性，不代表搜索排名、收录或引用效果。
 
-> **候选版本：** 本仓库与文档站跟随 `main`，当前目标为 `0.1.0-alpha.22`。公开可用性仍以 `npm view next-ai-ready dist-tags --json` 为准。alpha.21 将默认 `init` 改为 Knowledge-first：只生成 5 个 AI 可读内容文件，不强制要求 Capability 依赖，并通过 `--with-capabilities` 显式升级。
+> **候选版本：** 本仓库与文档站跟随 `main`，当前目标为 `0.1.0-alpha.25`。运行 `npm view next-ai-ready dist-tags --json` 查看实时标签。
 
-已安装 alpha.21 的用户请升级到 alpha.22，消除纯知识平面项目中缺少 OpenAPI 的误报。
-OpenAPI 是可选能力，不要仅为消除此告警开启能力平面。按[快速开始的 HTTP 检查](./docs/quickstart-10min.zh-CN.md)
-验证实际内容，而不是仅看分数。
+2026 年 12 月 12 日，[GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) 通过 npm Trusted Publishing 从 [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) 发布了 10 个包。`next-ai-ready` 和 `@next-ai-ready/next` 的 `alpha` 为 `0.1.0-alpha.25`，`latest` 保持 `0.1.0-alpha.22`。`create-next-ai-ready` 的 `alpha` 为 `0.1.0-alpha.14`，`latest` 保持 `0.1.0-alpha.13`。
 
-已发布的 alpha.22 移除上述误报，同时保留已配置能力的检查；面包屑只引用图中存在的页面，
-并包含七个底层包的 `nextaiready.com` 官网元数据。公开 API 与默认知识平面接入保持不变。
-
-> **发布基线（2026-10-03）：** 已核验 `next-ai-ready` 与 `@next-ai-ready/next` 的 npm `latest`、`alpha` 均为 `0.1.0-alpha.22`。[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837) 完成完整门禁、发布及标签核验。公开 registry 的 pnpm / Next.js 16.3.8 干净安装通过初始化、产物生成、doctor 和生产构建。未改动的 `create-next-ai-ready` 仍为 alpha.13；本次不是正式 GA 发布。
 
 ---
 
@@ -84,7 +80,7 @@ SEO 为浏览器和搜索引擎优化你的网站。
 | `/<route>.md`、`/<route>.ai.json` | 检索、RAG、AI 数据摄取   |
 | JSON-LD（`Article`、`FAQPage`、`WebPage`、`BreadcrumbList`） | 搜索引擎、AI 搜索 |
 | `/openapi.json`、`/tools.json`、`/.well-known/ai-plugin.json` | Agent、OpenAPI 消费者 |
-| `/api/mcp`（MCP 服务器）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
+| `/api/mcp/mcp`（MCP 服务器）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
 | `/robots.txt`（显式 AI 爬虫策略）| AI 爬虫 |
 
 ### 允许 AI 搜索，但不开放模型训练
@@ -240,7 +236,7 @@ registerAiHooks({
 
 ### 包导入
 
-消费者应用只需安装 `next-ai-ready`。仓库中的 `alpha.22` 候选版本支持以下导入：
+消费者应用只需安装 `next-ai-ready`。仓库中的 `alpha.25` 候选版本支持以下导入：
 
 | 导入 | 用途 |
 |---|---|
@@ -253,7 +249,7 @@ registerAiHooks({
 
 ## 状态
 
-🚧 **Pre-alpha**（仓库候选版本 `0.1.0-alpha.22`；npm 可用性见上方带日期的发布基线）。受保护发布工作流负责验证包与标签；正式 `0.1.0` GA 前的外部采用门槛见[当前改进台账](./docs/improvement-plan.zh-CN.md)。
+🚧 **Pre-alpha**（仓库候选版本 `0.1.0-alpha.25`；npm 可用性见上方带日期的发布基线）。受保护发布工作流负责验证包与标签；正式 `0.1.0` GA 前的外部采用门槛见[当前改进台账](./docs/improvement-plan.zh-CN.md)。
 
 - ✅ **知识平面** — MDX → 语义图 → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **能力平面** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`

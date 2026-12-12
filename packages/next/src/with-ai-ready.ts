@@ -6,7 +6,7 @@
  * CLI step and writes JSON artifacts to `.next-ai-ready/`.
  *
  * What this wrapper IS responsible for:
- *   1. Rewriting `/:path*.md` → `/_ai-ready/md/:path*`
+ *   1. Rewriting page Markdown paths to `/_ai-ready/md`
  *      and `/:path*.ai.json` → `/_ai-ready/ai-json/:path*`
  *      so user-friendly URLs work without the user touching their routes.
  *   2. Ensuring `.next-ai-ready/*.json` ships with serverless function
@@ -18,8 +18,14 @@
  *   export default withAiReady()({ ...yourNextConfig })
  */
 
+import {
+  explicitHtmlRange,
+  explicitMarkdownRange,
+  rootMarkdownAccept,
+} from "./runtime/root-markdown-accept.js";
+
 type HeaderCondition = { type: "header"; key: string; value: string };
-type RewriteEntry = { source: string; destination: string; has?: HeaderCondition[] };
+type RewriteEntry = { source: string; destination: string; has?: HeaderCondition[]; missing?: HeaderCondition[] };
 type RewriteResult = RewriteEntry[] | { beforeFiles?: RewriteEntry[]; afterFiles?: RewriteEntry[]; fallback?: RewriteEntry[] };
 type HeaderEntry = { source: string; headers: Array<{ key: string; value: string }> };
 
@@ -57,7 +63,8 @@ export interface WithAiReadyOptions {
   agentReadable?: boolean | AgentReadableOptions;
 }
 
-const PAGE_SOURCE = "/:path((?!_next|_ai-ready|api|.*\\..*).*)";
+const PAGE_SOURCE = "/:path((?!_next|_ai-ready|api|.*\\..*).+)";
+const ROOT_MARKDOWN = "/_ai-ready/md";
 const DEFAULT_AGENT_USER_AGENTS = [
   "GPTBot",
   "OAI-SearchBot",
@@ -74,6 +81,10 @@ const DEFAULT_AGENT_USER_AGENTS = [
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function acceptCondition(value: string): HeaderCondition {
+  return { type: "header", key: "accept", value };
 }
 
 function resolveAgentReadable(option: WithAiReadyOptions["agentReadable"]): {
@@ -105,24 +116,37 @@ export function withAiReady(opts: WithAiReadyOptions = {}) {
       next.rewrites = async () => {
         const negotiated: RewriteEntry[] = [];
         if (agentReadable.accept) {
-          negotiated.push({
+          negotiated.push(...rootMarkdownAccept.map(({ has, missing }) => ({
+            source: "/",
+            destination: ROOT_MARKDOWN,
+            has: has.map(acceptCondition),
+            missing: missing.map(acceptCondition),
+          })), {
             source: PAGE_SOURCE,
             destination: "/_ai-ready/md/:path*",
-            has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
+            has: [acceptCondition(".*text/markdown.*")],
           });
         }
         if (agentReadable.userAgents.length > 0) {
           const value = `.*(?:${agentReadable.userAgents.map(escapeRegExp).join("|")}).*`;
+          const has: HeaderCondition[] = [{ type: "header", key: "user-agent", value }];
           negotiated.push({
+            source: "/",
+            destination: ROOT_MARKDOWN,
+            has,
+            ...(agentReadable.accept ? {
+              missing: [acceptCondition(explicitMarkdownRange), acceptCondition(explicitHtmlRange)],
+            } : {}),
+          }, {
             source: PAGE_SOURCE,
             destination: "/_ai-ready/md/:path*",
-            has: [{ type: "header", key: "user-agent", value }],
+            has,
           });
         }
         const ours: RewriteEntry[] = [
           { source: "/llms.txt", destination: "/_ai-ready/llms-txt" },
           { source: "/llms-full.txt", destination: "/_ai-ready/llms-full" },
-          { source: "/:path*.md", destination: "/_ai-ready/md/:path*" },
+          { source: "/:path((?!index\\.md(?:/|$)).+).md", destination: "/_ai-ready/md/:path*" },
           { source: "/:path*.ai.json", destination: "/_ai-ready/ai-json/:path*" },
           // Capability plane — canonical paths match static `public/` output.
           { source: "/openapi.json", destination: "/_ai-ready/openapi" },
@@ -133,21 +157,29 @@ export function withAiReady(opts: WithAiReadyOptions = {}) {
           { source: "/api/tools.json", destination: "/_ai-ready/tools" },
         ];
         const upstream = typeof prior === "function" ? await prior() : undefined;
+        const userRules = !upstream ? [] : Array.isArray(upstream) ? upstream :
+          [...(upstream.beforeFiles ?? []), ...(upstream.afterFiles ?? []), ...(upstream.fallback ?? [])];
+        // Keep exact user rules in their chosen phase. These defaults run
+        // after the filesystem so a user's own explicit Markdown file wins.
+        const explicitHomepagePaths = [
+          { source: "/.md", destination: ROOT_MARKDOWN },
+          { source: "/index.md", destination: "/_ai-ready/md/index" },
+        ].filter(({ source }) => !userRules.some((rule) => rule.source === source));
         // Next.js rewrites() can return either a flat array or an object with
         // { beforeFiles, afterFiles, fallback }. We support both forms.
         if (!upstream) {
           return negotiated.length > 0
-            ? { beforeFiles: negotiated, afterFiles: ours, fallback: [] }
-            : ours;
+            ? { beforeFiles: negotiated, afterFiles: [...ours, ...explicitHomepagePaths], fallback: [] }
+            : [...ours, ...explicitHomepagePaths];
         }
         if (Array.isArray(upstream)) {
           return negotiated.length > 0
-            ? { beforeFiles: negotiated, afterFiles: [...upstream, ...ours], fallback: [] }
-            : [...upstream, ...ours];
+            ? { beforeFiles: negotiated, afterFiles: [...upstream, ...ours, ...explicitHomepagePaths], fallback: [] }
+            : [...upstream, ...ours, ...explicitHomepagePaths];
         }
         return {
           beforeFiles: [...(upstream.beforeFiles ?? []), ...negotiated, ...ours],
-          afterFiles: upstream.afterFiles ?? [],
+          afterFiles: [...(upstream.afterFiles ?? []), ...explicitHomepagePaths],
           fallback: upstream.fallback ?? [],
         };
       };
@@ -165,6 +197,13 @@ export function withAiReady(opts: WithAiReadyOptions = {}) {
         const upstream = typeof prior === "function" ? await prior() : [];
         return [
           ...upstream,
+          {
+            source: "/",
+            // Static App Router responses can replace the configured Vary
+            // header with their RSC dimensions. Keep the HTML variant out of
+            // a shared cache even when that happens.
+            headers: [{ key: "Vary", value: vary.join(", ") }, { key: "Cache-Control", value: "private, no-store" }],
+          },
           {
             source: PAGE_SOURCE,
             headers: [{ key: "Vary", value: vary.join(", ") }],

@@ -15,7 +15,7 @@ tags:
   - next.js
   - aeo
   - agent-api
-updatedAt: '2026-10-03'
+updatedAt: '2026-12-12'
 author: next-ai-ready 团队
 ---
 
@@ -41,15 +41,9 @@ pnpm exec next-ai-ready doctor --score
 - 通过 `next-ai-ready doctor` 和 `next-ai-ready audit <url>` 提供**部署检查**。
 - 使用开放标准，不锁定单一 AI 提供商。
 
-本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.22`。公开可用性以 npm dist-tags 为准，不得从仓库版本推断。alpha.21 默认只生成 5 个 Knowledge Plane 文件，并通过 `--with-capabilities` 显式开启 Actions、MCP、OpenAPI 与观测能力。
+本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。默认的 `init` 生成知识平面路由。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
-已发布的 alpha.22 修复纯知识平面的 OpenAPI 缺失误报，面包屑只引用图中存在的页面，
-并包含底层包的官网元数据更新，没有增加新的运行时 API。
-
-2026 年 10 月 3 日，[Release Alpha #11](https://github.com/mustcanbedo/next-ai-ready/actions/runs/37134126837)
-完成发布，`next-ai-ready` 与 `@next-ai-ready/next` 的 npm `latest`、`alpha` 均已核验为
-`0.1.0-alpha.22`。公开 registry 的 pnpm / Next.js 16.3.8 干净安装通过初始化、产物生成、
-doctor 和生产构建。未改动的脚手架仍为 alpha.13；维护者验证不等于外部采用或 GA 验收。
+[2026 年 12 月 12 日发布记录](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)中，`next-ai-ready@alpha` 为 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。如需首页 Markdown 或本地 MCP stdio，请按[安装指南](/zh/docs/installation)选择 `@alpha`。
 
 ## 已验证的可读性基线
 

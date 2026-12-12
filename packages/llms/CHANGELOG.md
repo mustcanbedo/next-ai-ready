@@ -1,5 +1,31 @@
 # @next-ai-ready/llms
 
+## 0.1.0-alpha.21
+
+### Patch Changes
+
+- Publish the accepted alpha SDK through GitHub Actions Trusted Publishing with npm provenance.
+- Updated dependencies
+  - @next-ai-ready/core@0.1.0-alpha.19
+  - @next-ai-ready/semantic@0.1.0-alpha.19
+
+## 0.1.0-alpha.20
+
+### Patch Changes
+
+- Updated dependencies [dd2bd05]
+  - @next-ai-ready/core@0.1.0-alpha.18
+  - @next-ai-ready/semantic@0.1.0-alpha.18
+
+## 0.1.0-alpha.19
+
+### Patch Changes
+
+- 7e357b0: Preserve page metadata in Markdown frontmatter when titles contain colons, descriptions span lines, or topic names resemble YAML values.
+- Updated dependencies [0d6f0e5]
+  - @next-ai-ready/core@0.1.0-alpha.17
+  - @next-ai-ready/semantic@0.1.0-alpha.17
+
 ## 0.1.0-alpha.18
 
 ### Patch Changes

@@ -4,14 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type publish-alpha to publish the current package versions
+        description: Enter check-alpha to verify packages or publish-alpha to release them
         required: true
-        type: string
-      promote_latest:
-        description: Point npm latest at the published user-facing alpha packages
-        required: false
-        default: false
-        type: boolean
+        type: choice
+        options:
+          - check-alpha
+          - publish-alpha
 
 concurrency:
   group: release-alpha
@@ -21,58 +19,64 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Verify and publish npm alpha
-    if: github.event.inputs.confirmation == 'publish-alpha'
+  prepare:
+    if: github.repository == 'mustcanbedo/next-ai-ready'
+    name: Build and verify alpha packages
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Provide the Changesets base branch
+        run: git show-ref --verify --quiet refs/heads/main || git branch main refs/remotes/origin/main
       - uses: pnpm/action-setup@v4.4.0
-
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
+          node-version: '24'
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify:release
+      - run: node --test scripts/publish-trusted-alpha.test.mjs
+      - name: Pack release artifacts
+        run: node scripts/publish-trusted-alpha.mjs pack "$RUNNER_TEMP/npm-alpha"
+      - name: Verify npm environment, tarballs and registry plan without publishing
+        run: node scripts/publish-trusted-alpha.mjs preflight "$RUNNER_TEMP/npm-alpha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-alpha
+          path: ${{ runner.temp }}/npm-alpha
+          if-no-files-found: error
 
-      - name: Verify npm authentication
-        shell: bash
-        run: |
-          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-            echo "::error::Repository secret NPM_TOKEN is missing or empty."
-            exit 1
-          fi
-          npm whoami --registry=https://registry.npmjs.org/
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run release gate
-        run: pnpm verify:release
-
-      - name: Publish missing alpha packages
-        run: pnpm publish:alpha:interactive
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Wait for npm alpha visibility
-        run: node scripts/verify-npm-release.mjs
-
-      - name: Promote user-facing packages to latest
-        if: github.event.inputs.promote_latest == 'true'
-        shell: bash
-        run: |
-          for dir in packages/meta packages/next packages/create-next-ai-ready; do
-            name=$(node -p "require('./${dir}/package.json').name")
-            version=$(node -p "require('./${dir}/package.json').version")
-            npm dist-tag add "${name}@${version}" latest
-          done
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Verify npm latest promotion
-        if: github.event.inputs.promote_latest == 'true'
-        run: node scripts/verify-npm-release.mjs --require-latest
+  publish:
+    if: inputs.confirmation == 'publish-alpha'
+    needs: prepare
+    name: Publish alpha through npm Trusted Publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: npm-alpha
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # registry-url in setup-node v6 exports a placeholder NODE_AUTH_TOKEN.
+      # The publish command already pins the public npm registry.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-alpha
+          path: ${{ runner.temp }}/npm-alpha
+      - name: Publish and verify
+        run: node scripts/publish-trusted-alpha.mjs publish "$RUNNER_TEMP/npm-alpha"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-alpha-registry-receipt
+          path: ${{ runner.temp }}/npm-alpha-receipt.json

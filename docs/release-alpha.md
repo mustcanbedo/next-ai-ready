@@ -1,18 +1,26 @@
 # Alpha release runbook
 
-Use the manual **Release Alpha** GitHub Actions workflow for npm prereleases.
-It never runs on push or pull requests.
+Run **Actions → Release Alpha** manually for npm prereleases.
 
-## One-time setup
+## GitHub and npm setup
 
-1. Create an npm granular access token with read/write access to
-   `next-ai-ready`, `create-next-ai-ready`, and `@next-ai-ready/*`.
-2. Add it to the GitHub repository as the Actions secret `NPM_TOKEN`.
-3. Keep package publishing set to public access.
+Create a GitHub environment named `npm-alpha` with a deployment branch rule
+for `main`. For an isolated release validation, allow its exact branch name
+for the duration of the test and remove that rule after the run.
 
-Never commit or paste the token into an issue, pull request, log, or chat.
+Configure a GitHub Actions trusted publisher in the settings for each npm
+package published from `packages/`. Use `mustcanbedo` as the owner,
+`next-ai-ready` as the repository, `release-alpha.yml` as the workflow file
+and `npm-alpha` as the environment. Enable direct publish and leave
+dist-tag management disabled. npm requires a first successful publish
+within two days for each new connection.
 
-## Prepare the release
+Only the publication job requests OIDC credentials. The build job runs the
+release gate and uses pnpm to pack workspace dependencies into installable
+tarballs. The publication job uses npm to upload those exact tarballs with
+provenance. See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+
+## Prepare and publish
 
 ```bash
 pnpm changeset
@@ -20,34 +28,30 @@ pnpm version:packages
 pnpm verify:release
 ```
 
-`version:packages` applies the Changeset, synchronizes the current SDK version
-across README, GA ledgers, the bilingual documentation site, and route smoke,
-then rebuilds the committed machine-readable documentation artifacts. Update
-the human-written release summary in the same pull request.
+`version:packages` applies the Changeset, synchronizes SDK version references
+and rebuilds the committed documentation artifacts. Include those updates and
+a release summary in the pull request. Wait for CI to pass on `main`.
 
-Commit and push the version, changelog, release documentation, generated
-artifacts, and `pre.json` updates together. CI runs `release:docs:check` and
-blocks publishing when any managed release surface is stale. Wait for CI to
-pass on `main` before publishing.
+1. Select `main` in **Actions → Release Alpha → Run workflow**.
+2. Choose `check-alpha` to build and pack, then inspect the read-only registry
+   plan for every tarball. This checks the npm version and rejects token
+   variables. It does not request an OIDC credential or verify npm bindings.
+3. Choose `publish-alpha` to publish to the `alpha` tag.
+4. Review the package table and `npm-alpha-registry-receipt` artifact. The job
+   checks exact versions, public tarball integrity, provenance for new uploads
+   and the original `latest` for every package. Install in a clean consumer
+   with `npm install next-ai-ready@alpha`.
 
-## Publish
-
-1. Open **Actions > Release Alpha > Run workflow**.
-2. Select `main` and enter the confirmation text `publish-alpha`.
-3. Wait for the release gate and every package publish step to finish.
-4. Confirm the workflow's npm verification step reports the expected tags.
-
-The underlying script checks whether each exact package version already exists
-and skips it. This makes rerunning a partially completed release safe.
+A retry skips exact versions that are already visible under `alpha`. If npm
+has accepted an upload and it is still processing, wait for public visibility
+before rerunning the workflow. To publish an older commit after a newer
+release, prepare a new alpha version first.
 
 ## Local fallback
 
-With npm authentication already configured locally:
+With interactive npm authentication available, run:
 
 ```bash
 pnpm verify:release
 pnpm publish:alpha:interactive
 ```
-
-The interactive command supports npm authentication that requires a security
-key or Touch ID.

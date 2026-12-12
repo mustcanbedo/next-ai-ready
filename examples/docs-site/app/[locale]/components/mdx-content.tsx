@@ -4,6 +4,7 @@ import { codeToHtml } from "shiki";
 import { CopyButton } from "./copy-button";
 import type { Locale } from "@/lib/i18n";
 import type { DocBlock } from "../../../lib/doc-content";
+import { AGENT_APP_ORIGIN, getAgentReadinessUrl } from "../../../lib/site";
 import nextraHtml from "../../../public/guides/nextra/html.jpg";
 import nextraConfig from "../../../public/guides/nextra/config.jpg";
 
@@ -12,12 +13,19 @@ const guideImages: Record<string, StaticImageData> = {
   "/guides/nextra/config.jpg": nextraConfig,
 };
 
+// Keep source Markdown canonical while allowing both rendered sites to use preview URLs.
+const agentReadinessLinks = new Map([
+  [`${AGENT_APP_ORIGIN}/agent`, getAgentReadinessUrl("en")],
+  [`${AGENT_APP_ORIGIN}/zh/agent`, getAgentReadinessUrl("zh")],
+]);
+
 const orderedListItem = /^(\d{1,9})\. (.+)$/;
 const emailLink = /^\[([^\s\]@]+@[^\s\]]+)\]\((mailto:\1(?:\?[^\s)]*)?)\)$/;
 
 interface MdxContentProps {
   blocks: DocBlock[];
   locale?: Locale;
+  leadCommand?: boolean;
 }
 
 async function highlight(code: string, lang: string): Promise<string> {
@@ -27,7 +35,7 @@ async function highlight(code: string, lang: string): Promise<string> {
   });
 }
 
-export async function MdxContent({ blocks, locale = "en" }: MdxContentProps) {
+export async function MdxContent({ blocks, locale = "en", leadCommand = false }: MdxContentProps) {
   const rendered: React.ReactNode[] = [];
 
   for (let j = 0; j < blocks.length; j++) {
@@ -35,16 +43,17 @@ export async function MdxContent({ blocks, locale = "en" }: MdxContentProps) {
     if (block.type === "code") {
       const lang = block.lang || "text";
       const html = await highlight(block.content, lang);
+      const label = leadCommand ? (locale === "zh" ? "复制命令" : "Copy command") : undefined;
       rendered.push(
-        <figure key={j} className="code-frame">
-            <div className="code-bar">
-              <span>{lang}</span>
-              <CopyButton text={block.content} locale={locale} />
-            </div>
-            <div
-              className="code-content"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
+        <figure key={j} className={leadCommand ? "code-frame code-frame--lead" : "code-frame"}>
+          <div className="code-bar">
+            <span>{lang}</span>
+            <CopyButton text={block.content} locale={locale} label={label} />
+          </div>
+          <div
+            className="code-content"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
         </figure>,
       );
     } else if (block.type === "heading") {
@@ -236,8 +245,9 @@ function Inline({ text }: { text: string }) {
         </code>,
       );
     } else if (first.type === "link") {
+      const href = first.match[2];
       parts.push(
-        <a key={k++} href={first.match[2]}>
+        <a key={k++} href={agentReadinessLinks.get(href) ?? href}>
           {first.match[1]}
         </a>,
       );

@@ -55,16 +55,30 @@ export default async function DocPage({ params }: PageProps) {
   const prev = currentIndex > 0 ? allDocs[currentIndex - 1] : null;
   const next = currentIndex < allDocs.length - 1 ? allDocs[currentIndex + 1] : null;
   const blocks = parseDocBlocks(doc.content);
+  const installLeadEnd = doc.slug === "guides/agent-task"
+    ? blocks.findIndex((block) => block.type === "code") + 1
+    : 0;
   const headings = blocks.flatMap((block) => block.type === "heading"
     ? [{ id: block.id, text: block.content, level: block.level }]
     : []);
   const sectionLabels = getMessages(locale as Locale).docs.sidebar;
   const sectionLabel = sectionLabels[doc.section as keyof typeof sectionLabels] ?? doc.section;
+  const documentMeta = (
+    <div className="doc-meta">
+      {doc.author && <span>{doc.author}</span>}
+      {doc.updatedAt && (
+        <span>
+          {locale === "en" ? "Last updated: " : "最后更新："}
+          <time dateTime={doc.updatedAt}>{doc.updatedAt}</time>
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div className="doc-grid">
       <JsonLd data={pageJsonLd} />
-      <article className="doc-article">
+      <article className={installLeadEnd ? "doc-article doc-article--skill-guide" : "doc-article"}>
         <header className="doc-header">
           <div className="doc-toolbar">
             <nav className="doc-breadcrumb" aria-label={locale === "zh" ? "面包屑导航" : "Breadcrumb"}>
@@ -81,18 +95,16 @@ export default async function DocPage({ params }: PageProps) {
               {doc.summary}
             </p>
           )}
-          <div className="doc-meta">
-            {doc.author && <span>{doc.author}</span>}
-            {doc.updatedAt && (
-              <span>
-                {locale === "en" ? "Last updated: " : "最后更新："}
-                <time dateTime={doc.updatedAt}>{doc.updatedAt}</time>
-              </span>
-            )}
-          </div>
+          {!installLeadEnd && documentMeta}
         </header>
+        {installLeadEnd > 0 && (
+          <>
+            <MdxContent blocks={blocks.slice(0, installLeadEnd)} locale={locale as Locale} leadCommand />
+            {documentMeta}
+          </>
+        )}
         {headings.length > 0 && <details className="mobile-toc"><summary>{locale === "zh" ? "本页目录" : "On this page"}</summary><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ul></details>}
-        <MdxContent blocks={blocks} locale={locale as Locale} />
+        <MdxContent blocks={blocks.slice(installLeadEnd)} locale={locale as Locale} />
         <a className="doc-edit" href={`https://github.com/mustcanbedo/next-ai-ready/edit/main/examples/docs-site/content/${locale}/docs/${doc.slug}.mdx`}><SquarePen size={14} aria-hidden="true" />{locale === "zh" ? "在 GitHub 上编辑此页" : "Edit this page on GitHub"}</a>
 
         {/* Prev / Next */}

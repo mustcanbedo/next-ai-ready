@@ -17,6 +17,7 @@
 - [Architecture Decisions](https://nextaiready.com/en/docs/decisions/adr-index): Index of all Architecture Decision Records (ADRs) for next-ai-ready.
 - [Project Structure](https://nextaiready.com/en/docs/getting-started/project-structure): Understanding the files next-ai-ready creates and where they live.
 - [Actions](https://nextaiready.com/en/docs/guides/actions): How to define, expose, and secure AI-callable actions.
+- [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
 - [Analytics](https://nextaiready.com/en/docs/guides/analytics): Track which AI bots read your content and which actions agents invoke.
 - [Add llms.txt and Markdown endpoints to Fumadocs](https://nextaiready.com/en/docs/guides/fumadocs-ai-ready): Reuse a Fumadocs content collection for llms.txt and per-page Markdown. Compare native AI routes with next-ai-ready and verify the page mapping.
 - [i18n and AI-friendly URLs](https://nextaiready.com/en/docs/guides/i18n-ai-urls): Middleware, locale prefixes, and SemanticGraph routes for multilingual sites.
@@ -42,6 +43,7 @@
 - [架构决策](https://nextaiready.com/zh/docs/decisions/adr-index): next-ai-ready 所有架构决策记录（ADR）的索引。
 - [项目结构](https://nextaiready.com/zh/docs/getting-started/project-structure): 了解 next-ai-ready 创建的文件及其作用。
 - [Actions](https://nextaiready.com/zh/docs/guides/actions): 如何定义、暴露和保护 AI 可调用的 action。
+- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
 - [分析](https://nextaiready.com/zh/docs/guides/analytics): 追踪哪些 AI 爬虫读取了你的内容，哪些 agent 调用了你的 action。
 - [为 Fumadocs 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/fumadocs-ai-ready): 复用 Fumadocs 的 MDX 内容集合，生成 llms.txt 与逐页 Markdown。比较原生 AI 路由与 next-ai-ready，再验证页面映射。
 - [国际化与 AI 友好 URL](https://nextaiready.com/zh/docs/guides/i18n-ai-urls): 多语言站点的 middleware、locale 前缀与 SemanticGraph 路由策略。

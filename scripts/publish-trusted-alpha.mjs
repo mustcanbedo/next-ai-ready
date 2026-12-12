@@ -112,19 +112,25 @@ async function waitForPublic(packages) {
   return verified;
 }
 
+export function assertTokenlessNpm(env) {
+  for (const key of ['NPM_TOKEN', 'NODE_AUTH_TOKEN', 'NPM_ID_TOKEN']) {
+    assert(!env[key], `${key} must be absent`);
+  }
+}
+
 function assertOidcRunner() {
   assert.equal(process.env.GITHUB_ACTIONS, 'true');
   assert.ok(process.env.ACTIONS_ID_TOKEN_REQUEST_URL && process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, 'Missing GitHub OIDC permission');
-  for (const key of ['NPM_TOKEN', 'NODE_AUTH_TOKEN', 'NPM_ID_TOKEN']) {
-    assert(!process.env[key], `${key} must be absent`);
-  }
+}
+
+function assertNpmVersion() {
   const [major, minor, patch] = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim().split('.').map(Number);
   assert(major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
     'npm CLI 11.5.1 or newer required');
 }
 
 async function main([mode, location]) {
-  assert(location && ['pack', 'publish'].includes(mode), 'Expected pack|publish and an artifact directory');
+  assert(location && ['pack', 'preflight', 'publish'].includes(mode), 'Expected pack|preflight|publish and an artifact directory');
   const dir = resolve(location);
   const manifests = sourceManifests();
   if (mode === 'pack') {
@@ -142,11 +148,20 @@ async function main([mode, location]) {
     return;
   }
 
-  assertOidcRunner();
+  assertTokenlessNpm(process.env);
+  assertNpmVersion();
+  if (mode === 'publish') assertOidcRunner();
   const packed = readJson(join(dir, 'packages.json'));
   assert.deepEqual(packed.map(({ name, version }) => ({ name, version })), manifests.map(({ name, version }) => ({ name, version })));
   for (const item of packed) assert.deepEqual(readTarball(dir, item.filename), item);
   const plans = await Promise.all(packed.map(async (item) => ({ ...item, ...planPackage(item, await getPackument(item)) })));
+  if (mode === 'preflight') {
+    for (const item of plans) {
+      console.log(`${item.name}@${item.version}: ${item.publish ? 'would publish to alpha' : 'already on alpha'} (latest ${item.latest})`);
+    }
+    return;
+  }
+  assert.equal(mode, 'publish');
   const verified = [];
   for (const group of [plans.slice(0, 8), plans.slice(8, 9), plans.slice(9)]) {
     for (const item of group) {

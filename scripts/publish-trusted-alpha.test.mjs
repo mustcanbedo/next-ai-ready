@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { planPackage } from './publish-trusted-alpha.mjs';
+import { assertTokenlessNpm, planPackage } from './publish-trusted-alpha.mjs';
 
 const pack = (version) => ({ name: 'next-ai-ready', version, integrity: 'candidate' });
 const registry = {
@@ -11,6 +12,23 @@ const registry = {
     '0.1.0-alpha.26': { dist: { integrity: 'without-tag' } },
   },
 };
+
+test('refuses static credentials including the setup-node v6 placeholder', () => {
+  assert.doesNotThrow(() => assertTokenlessNpm({}));
+  for (const key of ['NODE_AUTH_TOKEN', 'NPM_TOKEN', 'NPM_ID_TOKEN']) {
+    assert.throws(() => assertTokenlessNpm({ [key]: 'XXXXX-XXXXX-XXXXX-XXXXX' }), new RegExp(key + ' must be absent'));
+  }
+});
+
+test('alpha workflow leaves npm authentication to OIDC and preflights before upload', () => {
+  const flow = readFileSync(new URL('../.github/workflows/release-alpha.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(flow, /^\s*(registry-url|NODE_AUTH_TOKEN|NPM_TOKEN|NPM_ID_TOKEN)\s*:/m);
+  const [prepare, publish] = flow.split(/^  publish:$/m);
+  assert.match(prepare, /publish-trusted-alpha\.mjs preflight [^\n]+[\s\S]+actions\/upload-artifact/);
+  assert.doesNotMatch(prepare, /id-token:\s*write|publish-trusted-alpha\.mjs publish /);
+  assert.match(publish, /if: inputs\.confirmation == 'publish-alpha'/);
+  assert.match(publish, /id-token:\s*write/);
+});
 
 test('publishes a fresh alpha and records the current latest', () => {
   assert.deepEqual(planPackage(pack('0.1.0-alpha.25'), registry), {

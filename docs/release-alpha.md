@@ -33,7 +33,9 @@ and rebuilds the committed documentation artifacts. Include those updates and
 a release summary in the pull request. Wait for CI to pass on `main`.
 
 1. Select `main` in **Actions → Release Alpha → Run workflow**.
-2. Choose `check-alpha` to build, validate and pack without publishing.
+2. Choose `check-alpha` to build and pack, then inspect the read-only registry
+   plan for every tarball. This checks the npm version and rejects token
+   variables. It does not request an OIDC credential or verify npm bindings.
 3. Choose `publish-alpha` to publish to the `alpha` tag.
 4. Review the package table and `npm-alpha-registry-receipt` artifact. The job
    checks exact versions, public tarball integrity, provenance for new uploads

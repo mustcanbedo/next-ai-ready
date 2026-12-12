@@ -41,6 +41,8 @@ jobs:
       - run: node --test scripts/publish-trusted-alpha.test.mjs
       - name: Pack release artifacts
         run: node scripts/publish-trusted-alpha.mjs pack "$RUNNER_TEMP/npm-alpha"
+      - name: Verify npm environment, tarballs and registry plan without publishing
+        run: node scripts/publish-trusted-alpha.mjs preflight "$RUNNER_TEMP/npm-alpha"
       - uses: actions/upload-artifact@v4
         with:
           name: npm-alpha
@@ -61,10 +63,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      # registry-url in setup-node v6 exports a placeholder NODE_AUTH_TOKEN.
+      # The publish command already pins the public npm registry.
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - uses: actions/download-artifact@v4
         with:

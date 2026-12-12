@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { dirname, join } from "node:path";
@@ -12,6 +13,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.DOCS_SITE_SMOKE_PORT ?? 3100);
 const ORIGIN = `http://${HOST}:${PORT}`;
+const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://next-ai-ready-agent.vercel.app";
+const agentPreviewQuery = process.env.NEXT_PUBLIC_AGENT_APP_QA === "1" ? "?qa=1" : "";
 const START_TIMEOUT_MS = 30_000;
 const NEXT_BIN = join(ROOT, "node_modules/next/dist/bin/next");
 const MCP_TOKEN = "next-ai-ready-docs-site-smoke-token";
@@ -89,6 +92,21 @@ async function expectResponse(
 
   console.log(`  ok ${path} (${response.status})`);
   return body;
+}
+
+function expectInstallationLead(path, html, markdown, copyLabel) {
+  const command = "npx --yes skills@1.10.1 add https://nextaiready.com/downloads/next-ai-ready-skill.tar.gz --skill next-ai-ready --agent codex claude-code --copy --yes";
+  const lead = html.indexOf('class="code-frame code-frame--lead"');
+  const order = ['class="doc-summary"', 'class="code-frame code-frame--lead"', 'class="doc-meta"', 'class="mobile-toc"'];
+  if (order.some((marker, index) => html.indexOf(marker) <= (index ? html.indexOf(order[index - 1]) : -1))) {
+    fail(`${path}: the summary, installation command, metadata and mobile contents are out of order`);
+  }
+  const figure = html.slice(lead, html.indexOf("</figure>", lead));
+  const code = figure.match(/<code>(.*?)<\/code>/s)?.[1].replace(/<[^>]+>/g, "").trim();
+  if (!figure.includes(`aria-label="${copyLabel}"`) || code !== command ||
+      !markdown.includes(`\`\`\`bash\n${command}\n\`\`\``)) {
+    fail(`${path}: HTML and Markdown must contain the same install command with a localized copy action in HTML`);
+  }
 }
 
 async function expectNextraScreenshots(path) {
@@ -173,24 +191,27 @@ async function callAction(name, input) {
 
 function assertDocPresentation(html, page) {
   let header;
+  let metadata;
   const orderedLists = [];
   const textContent = (node) => node.value ?? (node.childNodes ?? []).map(textContent).join("");
   function visit(node) {
     if (node.tagName === "article") {
       header = node.childNodes.find((child) => child.tagName === "header");
     }
+    if (node.attrs?.some(({ name, value }) => name === "class" && value === "doc-meta")) metadata = node;
     if (node.tagName === "ol") orderedLists.push(node);
     for (const child of node.childNodes ?? []) visit(child);
   }
   visit(parse(html));
   if (!header) fail(`${page.route}: missing documentation header`);
+  if (!metadata) fail(`${page.route}: missing documentation metadata`);
 
   const times = [];
   function collectTimes(node) {
     if (node.tagName === "time") times.push(node);
     for (const child of node.childNodes ?? []) collectTimes(child);
   }
-  collectTimes(header);
+  collectTimes(metadata);
   const expectedDate = page.updatedAt?.slice(0, 10);
   if (times.length !== (expectedDate ? 1 : 0) || (expectedDate && (
     times[0].attrs.find(({ name }) => name === "datetime")?.value !== expectedDate ||
@@ -198,7 +219,7 @@ function assertDocPresentation(html, page) {
   ))) {
     fail(`${page.route}: visible date must match maintained content, not build time`);
   }
-  if (page.author?.name && !textContent(header).includes(page.author.name)) {
+  if (page.author?.name && !textContent(metadata).includes(page.author.name)) {
     fail(`${page.route}: visible author must match the content source`);
   }
   if (page.route.endsWith("/guides/mdx-content")) {
@@ -303,7 +324,7 @@ async function main() {
   const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
   const expectedReleaseVersion = "0.1.0-alpha.25";
   for (const locale of ["en", "zh"]) {
-    for (const slug of ["installation", "guides/mcp-integration"]) {
+    for (const slug of ["installation", "guides/mcp-integration", "guides/agent-task"]) {
       const route = `/${locale}/docs/${slug}`;
       const page = pages.find((item) => item.route === route);
       if (!page?.updatedAt) fail(`${route}: missing update date in the content graph`);
@@ -340,9 +361,12 @@ async function main() {
   await expectResponse("/en", {
     contentType: "text/html",
     includes: [
-      'content="Add llms.txt, page Markdown, JSON-LD, MCP, and authenticated agent actions to a Next.js App Router site."',
+      'content="Make your website usable by AI agents. Install the Skill, verify a local MCP task, and add llms.txt and Markdown to Next.js."',
       'property="og:image"',
       'name="twitter:image"',
+      `href="${new URL("/agent" + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
+      'href="/en/docs/guides/agent-task"',
+      "Install the Skill",
       'href="/en/docs/guides/nextjs-llms-txt"',
       'href="/en/docs/guides/mdx-content"',
       "Add llms.txt to Next.js",
@@ -353,8 +377,11 @@ async function main() {
   await expectResponse("/zh", {
     contentType: "text/html",
     includes: [
-      'content="为 Next.js App Router 站点添加 llms.txt、逐页 Markdown、JSON-LD、MCP 与经过鉴权的 Agent Action。"',
+      'content="让 AI Agent 用得上你的网站。安装 Skill，验证本地 MCP 任务，并为 Next.js 添加 llms.txt 和 Markdown。"',
       '<link rel="canonical" href="https://nextaiready.com/zh"',
+      `href="${new URL("/zh/agent" + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
+      'href="/zh/docs/guides/agent-task"',
+      "安装 Skill",
       'href="/zh/docs/guides/nextjs-llms-txt"',
       'href="/zh/docs/guides/mdx-content"',
       "为 Next.js 添加 llms.txt",
@@ -372,6 +399,36 @@ async function main() {
     includes: "# next-ai-ready",
     requestHeaders: { "user-agent": "Vercel-Agent/1.0" },
   });
+  const checksums = await expectResponse("/downloads/SHA256SUMS.txt", { contentType: "text/plain" });
+  for (const name of ["next-ai-ready-skill.tar.gz", "next-ai-ready-catalog-demo.tar.gz"]) {
+    const response = await fetch(`${ORIGIN}/downloads/${name}`, { redirect: "error" });
+    if (!response.ok) fail(`${name}: HTTP ${response.status}`);
+    const digest = createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");
+    if (!checksums.split(/\r?\n/).includes(`${digest}  ${name}`)) fail(`${name}: SHA-256 mismatch`);
+  }
+  for (const [locale, title, demoAnchor, copyLabel] of [
+    ["en", "Install the Skill and verify an agent task", "run-the-local-demo", "Copy command"],
+    ["zh", "安装 Skill 并验证一项 Agent 任务", "运行本地演示", "复制命令"],
+  ]) {
+    const path = `/${locale}/docs/guides/agent-task`;
+    const html = await expectResponse(path, {
+      contentType: "text/html",
+      includes: [
+        title,
+        `id="${demoAnchor}"`,
+        'href="/downloads/next-ai-ready-skill.tar.gz"',
+        'href="/downloads/next-ai-ready-catalog-demo.tar.gz"',
+        'href="https://github.com/bestofjs/bestofjs/pull/568"',
+        `href="${new URL((locale === "zh" ? "/zh/agent" : "/agent") + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
+      ],
+    });
+    const markdown = await expectResponse(`${path}.md`, {
+      contentType: "text/markdown",
+      headerIncludes: { link: `<https://nextaiready.com${path}>; rel="canonical"` },
+      includes: [`# ${title}`, "corepack pnpm verify:agent-task", "catalog.search.v1 PASS"],
+    });
+    expectInstallationLead(path, html, markdown, copyLabel);
+  }
   await expectResponse("/en/docs/introduction.md", {
     contentType: "text/markdown",
     headerIncludes: {

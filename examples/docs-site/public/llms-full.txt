@@ -1258,6 +1258,134 @@ It tells agents when to invoke the action versus alternatives, improving tool se
 
 <!-- END /en/docs/guides/actions -->
 
+<!-- BEGIN /en/docs/guides/agent-task -->
+# Install the Skill and verify an agent task
+URL: https://nextaiready.com/en/docs/guides/agent-task
+Updated: 2026-12-12
+
+# Install the Skill and verify an agent task
+
+## Install the Skill
+
+From your project root, install the Skill for Codex and Claude Code with the following command. If you already have a local copy, review your changes before replacing it.
+
+```bash
+npx --yes skills@1.10.1 add https://nextaiready.com/downloads/next-ai-ready-skill.tar.gz --skill next-ai-ready --agent codex claude-code --copy --yes
+```
+
+To install for one client, keep just its name after `--agent`. The CLI records the download URL and content hash in `skills-lock.json`. For a manual install, [download the same archive](/downloads/next-ai-ready-skill.tar.gz), extract it, and copy the entire `next-ai-ready` folder into the matching project path below.
+
+| Client      | Project path                    | Invoke in a new session |
+| ----------- | ------------------------------- | ----------------------- |
+| Codex       | `.agents/skills/next-ai-ready/` | `$next-ai-ready`        |
+| Claude Code | `.claude/skills/next-ai-ready/` | `/next-ai-ready`        |
+
+To uninstall a CLI installation from both clients, run the command below. For a manual installation, remove the folder you copied. Reopen the client session after either change.
+
+```bash
+npx --yes skills@1.10.1 remove next-ai-ready --agent codex claude-code --yes
+```
+
+The Skill uses source revision `c3bbfd5`. The catalog demo uses `e80dad4`. [SHA-256 checksums](/downloads/SHA256SUMS.txt)
+
+### Start with a read-only request
+
+The Next AI Ready Skill guides your coding agent through one read-only task. Try it in your own project, or start with the demo below to see what a passing task looks like.
+
+> Analyze my public product catalog in this project. Support needs to look up product IDs and prices by tag. Find the existing query and permission checks, then propose a way to verify the task with an expected result.
+
+The Skill starts with analysis. It checks whether an existing API or MCP tool already serves the task. If the project needs an adapter, review the proposed files and dependencies before authorizing the change. Use a local fixture or an authorized test environment and verify the business result and permission checks.
+
+## Use a Repair Brief in your project
+
+Open [Agent Readiness](https://next-ai-ready-agent.vercel.app/agent), enter a public page URL, and describe one read-only task. Use the report to decide what to inspect locally.
+
+- **Page availability and text.** Check the HTTP status and redirects, then see whether the initial HTML contains the text your task needs before JavaScript runs. A robots.txt block can leave the page status and text unknown.
+- **Capability and content evidence.** For Markdown, llms.txt, OpenAPI, tools.json or MCP, the report identifies whether the evidence came from an HTML link, an HTTP Link header or the response metadata. A declaration alone cannot confirm the destination’s contents or a working tool. Use your local project to investigate an unknown result.
+- **Business task.** The public report records `task.business` as `not_tested`. Verify the task through a configured client against a known result and an approved fixture.
+
+Choose **Copy Markdown** and save the brief as `repair-brief.md`, or choose **Download JSON** to get `next-ai-ready-repair-brief.json`. The JSON has `schemaVersion: "1.0"`, `allowedEffects: ["read"]`, and `sourceAccess: "local-only"`. It records the site origin. If the exact page or test environment matters, provide the permitted target separately in your local session. Review the brief before passing it on and keep credentials and private data in the project's existing test setup.
+
+Open the project with the Skill installed and give your agent the file path. For Markdown, substitute `./repair-brief.md` in the same request.
+
+> $next-ai-ready Repair from ./next-ai-ready-repair-brief.json. Check the findings against this checkout and the approved local fixture. Identify an existing read-only API or tool and tell me what you would verify. Propose the smallest change if needed and wait for my approval before editing.
+
+In Claude Code, invoke `/next-ai-ready` with the same request. Agree on the exact query, expected result, and access rules before running the test. If the existing interface already meets them, the integration decision is `no_change_needed`. Record the result of the actual task run separately.
+
+## Run the local demo
+
+[Download the Demo Shop archive](/downloads/next-ai-ready-catalog-demo.tar.gz). Use Node.js 20.20.1 or a compatible version with Corepack available. The bundled workspace pins pnpm 9.12.0. Open a terminal in the download folder and run these commands.
+
+```bash
+tar -xzf next-ai-ready-catalog-demo.tar.gz
+cd next-ai-ready-catalog-demo
+corepack pnpm install --frozen-lockfile
+corepack pnpm --filter '@next-ai-ready/example-ecommerce...' -r build
+corepack pnpm verify:agent-task
+```
+
+The verifier starts the production build on loopback, calls `search_products` over MCP with `{"q":"merch"}`, and verifies the same rows through the HTTP action. It also checks alternate and empty queries and rejects missing or incorrect MCP credentials. A successful run exits with code 0 and includes these lines among its results.
+
+```text
+catalog.search.v1 PASS (local-fixture, MCP Streamable HTTP)
+  mug | LLM Mug | $18
+  stickers | Sticker Pack | $9
+```
+
+To compare with the storefront, start the built app, open [the local `merch` search](http://127.0.0.1:3043/?q=merch), and check both products and prices. Press Ctrl+C when finished.
+
+```bash
+corepack pnpm --filter @next-ai-ready/example-ecommerce start --hostname 127.0.0.1 --port 3043
+```
+
+### Try it with Codex
+
+After building, install the Skill into the extracted demo workspace using the Codex path above. From that workspace root, start an interactive session with the local MCP tool configured for this session.
+
+```bash
+codex -c 'mcp_servers.catalog.command="node"' \
+  -c 'mcp_servers.catalog.args=["../../packages/meta/dist/cli.js","mcp","--no-resources"]' \
+  -c "mcp_servers.catalog.cwd='$PWD/examples/ecommerce'"
+```
+
+> $next-ai-ready Verify the local catalog search. Use the catalog MCP tool to find public products tagged merch. Return their IDs and USD prices.
+
+Allow the local tool call if the client prompts you. Check that Codex called `search_products` and returned both expected rows. The scripted verifier also works on its own without a coding agent account.
+
+### Compare GUI and MCP on the same tasks
+
+In the formal comparison, the native Codex CLI ran 40 fresh sessions at fixture revision `6a37e29`, with the requested model `gpt-6.2-sol` at extra-high effort. Each task and interface had ten trials with identical limits of 300 seconds and eight fixture calls.
+
+| Task                 | GUI passed | MCP passed | GUI median | MCP median |
+| -------------------- | ---------- | ---------- | ---------- | ---------- |
+| Catalog search       | 10/10      | 10/10      | 130.0 s    | 126.8 s    |
+| Documentation lookup | 8/10       | 10/10      | 149.7 s    | 137.7 s    |
+
+Neither task reached the specified time target. MCP had to maintain the GUI success rate and reduce median elapsed time by at least 30%. Timing includes CLI startup and provider reconnects. Model charges are unknown. In 2 documentation GUI trials, the answer was correct but the agent exceeded the limit of eight fixture calls.
+
+The original 120-second pilot timed out on all four trials. A separate 300-second diagnostic passed all four. Open [Agent Readiness](https://next-ai-ready-agent.vercel.app/agent) and choose **Compare GUI and MCP on the same tasks** for all three cohorts, their receipts and the reproduction commands. The complete local receipt is `docs/evals/benchmark-ten-pairs.phase-5.json`.
+
+## Best of JS pilot
+
+We used the Skill to add a read-only `search_projects` MCP tool for Best of JS. A local test of the draft compared the React and Component results, sorted by weekly star gain, with the HTML results on the same data. The rankings matched. The maintainer’s independent rerun is pending. [Original request #559](https://github.com/bestofjs/bestofjs/issues/559) · [PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [Rerun instructions at the tested revision](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+
+## Connect your own site
+
+### Build on an existing read-only service
+
+1. Pick a public query your site already supports, such as finding product IDs and prices by tag. Trace it from the page or API to the server-side service. If a configured API or tool already serves the task, verify that interface first.
+2. If the task needs a tool in a Next.js App Router app, wrap the same service with `defineAction()`. Keep the input bounded and return only the fields the task needs. In Demo Shop, `examples/ecommerce/app/page.jsx` and `examples/ecommerce/actions/index.mjs` both call `searchProducts` in `examples/ecommerce/lib/catalog.mjs`. [Add a typed action to a Next.js app](/en/docs/guides/actions).
+3. Invoke the chosen interface in an approved test environment. Assert the exact records and values, an empty result, and rejection of invalid input. Keep private tools out of public discovery and preserve the existing authentication, role, and tenant checks on private records. Derive identity and tenant from verified server context. For protected paths, test unauthenticated, wrong-role, and wrong-tenant callers where applicable. Mark verification `blocked` if the chosen transport cannot supply the required caller context.
+
+### Choose the interface you need
+
+- **Public knowledge over HTTP** provides readable pages and discovery files such as Markdown and `llms.txt` through `GET`.
+- **An HTTP Action** accepts typed JSON input and runs a service call at a configured endpoint such as `POST /api/actions/search_products`.
+- **Server MCP** lets a configured client discover and call tools through Streamable HTTP or local stdio. A server bearer token controls access to the MCP endpoint. Verify that any protected action also receives the authenticated user and tenant context it needs. [Connect an MCP client](/en/docs/guides/mcp-integration).
+- **Browser WebMCP** is an experimental way for a webpage to expose tools to a browser. It is optional and outside this kit’s supported scope. [Chrome’s WebMCP guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp).
+
+<!-- END /en/docs/guides/agent-task -->
+
 <!-- BEGIN /en/docs/guides/analytics -->
 # Analytics
 URL: https://nextaiready.com/en/docs/guides/analytics
@@ -1931,6 +2059,8 @@ pnpm exec next-ai-ready audit https://docs.example.com --version 3
 ```
 
 Confirm that normal page URLs still return HTML, `.md` URLs return Markdown, and generated canonical URLs use the production domain.
+
+Return to the deployed HTML page and [run the free Agent Readiness Check](https://next-ai-ready-agent.vercel.app/agent?via=docs-mdx-10) on its URL to see whether the page declares links to `llms.txt` and its Markdown version.
 
 [Check a deployed HTML page with Index Triage](https://triage.nextaiready.com/?via=mdx-en#check) to confirm the canonical points to production and that the initial HTML includes the page text.
 
@@ -4514,6 +4644,134 @@ defineAction({
 
 <!-- END /zh/docs/guides/actions -->
 
+<!-- BEGIN /zh/docs/guides/agent-task -->
+# 安装 Skill 并验证一项 Agent 任务
+URL: https://nextaiready.com/zh/docs/guides/agent-task
+Updated: 2026-12-12
+
+# 安装 Skill 并验证一项 Agent 任务
+
+## 安装 Skill
+
+在项目根目录运行以下命令，即可为 Codex 和 Claude Code 安装 Skill。如果项目里已有本地副本，先核对改动再替换。
+
+```bash
+npx --yes skills@1.10.1 add https://nextaiready.com/downloads/next-ai-ready-skill.tar.gz --skill next-ai-ready --agent codex claude-code --copy --yes
+```
+
+只用一个客户端时，在 `--agent` 后保留对应名称即可。CLI 会将下载地址和内容哈希写入 `skills-lock.json`。也可以[下载同一压缩包](/downloads/next-ai-ready-skill.tar.gz)，解压后将整个 `next-ai-ready` 目录复制到下表对应的位置。
+
+| 客户端         | 项目内位置                           | 在新会话中调用          |
+| ----------- | ------------------------------- | ---------------- |
+| Codex       | `.agents/skills/next-ai-ready/` | `$next-ai-ready` |
+| Claude Code | `.claude/skills/next-ai-ready/` | `/next-ai-ready` |
+
+通过 CLI 安装的副本可用以下命令卸载。手动安装的副本可以直接删除本次复制的目录。完成后重新打开客户端会话。
+
+```bash
+npx --yes skills@1.10.1 remove next-ai-ready --agent codex claude-code --yes
+```
+
+Skill 的源码版本为 `c3bbfd5`，商品演示的源码版本为 `e80dad4`。[SHA-256 校验值](/downloads/SHA256SUMS.txt)
+
+### 从一条只读请求开始
+
+Next AI Ready Skill 会引导你的编程 Agent 处理一项只读任务。你可以直接用自己的项目试用，也可以先运行下面的演示，看看通过验收时会返回什么。
+
+> 分析这个项目里的公开商品目录。客服需要按标签查询商品 ID 和价格。找出已有查询和权限检查，再提出验收办法，写明预期结果。
+
+Skill 先分析现有项目，检查已有 API 或 MCP 工具能否完成任务。如果需要新增适配层，先审核拟修改的文件和依赖，再授权实施。在本地测试夹具或已获授权的测试环境中核对业务结果和权限检查。
+
+## 在项目中使用修复简报
+
+打开 [Agent Readiness](https://next-ai-ready-agent.vercel.app/zh/agent)，填写公开页面的网址和一项只读任务。根据报告决定要在本地检查哪些内容。
+
+- **页面可访问性和正文。** 查看 HTTP 状态及重定向，再看 JavaScript 运行前的初始 HTML 是否包含任务需要的正文。robots.txt 阻止检查时，页面状态和正文可能都显示为未知。
+- **内容与能力依据。** 查看 Markdown、llms.txt、OpenAPI、tools.json 或 MCP 的依据来自 HTML 链接、HTTP Link 响应头还是响应元数据。声明本身无法验证目标内容和工具执行结果。遇到 `unknown` 时，再到本地项目核对配置。
+- **业务任务。** 公开报告将 `task.business` 标记为 `not_tested`。在已批准的测试夹具中，用已配置的客户端调用工具，并核对已知结果。
+
+选择**复制 Markdown**，保存为 `repair-brief.md`，或选择**下载 JSON**，取得 `next-ai-ready-repair-brief.json`。JSON 记录 `schemaVersion: "1.0"`、`allowedEffects: ["read"]` 和 `sourceAccess: "local-only"`，网址保留到站点来源。如果验收需要精确的页面或测试环境，在本地会话中另外提供经批准的目标。交给 Agent 前先复核简报，凭据和私有数据继续使用项目现有的测试配置管理。
+
+打开已安装 Skill 的项目，把文件路径交给编程 Agent。使用 Markdown 时，把下方路径换成 `./repair-brief.md`。
+
+> $next-ai-ready 根据 ./next-ai-ready-repair-brief.json 发起 Repair。对照当前项目和已授权的本地测试夹具复核证据。找出已有的只读 API 或工具，并说明怎样验收。如需改动，先提出最小修改方案，等我确认后再编辑。
+
+在 Claude Code 中，使用 `/next-ai-ready` 并附上同样的请求。运行前确认具体查询、预期结果和访问规则。若现有接口已满足要求，将接入结论记为 `no_change_needed`，再单独记录任务的实际运行结果。
+
+## 运行本地演示
+
+[下载演示商店压缩包](/downloads/next-ai-ready-catalog-demo.tar.gz)。使用 Node.js 20.20.1 或兼容版本，并确保可用 Corepack。压缩包内的工作区固定使用 pnpm 9.12.0。在下载目录打开终端，依次运行以下命令。
+
+```bash
+tar -xzf next-ai-ready-catalog-demo.tar.gz
+cd next-ai-ready-catalog-demo
+corepack pnpm install --frozen-lockfile
+corepack pnpm --filter '@next-ai-ready/example-ecommerce...' -r build
+corepack pnpm verify:agent-task
+```
+
+验收脚本会在本机回环地址启动生产构建，通过 MCP 调用 `search_products`，输入 `{"q":"merch"}`，再通过 HTTP Action 核对相同的商品结果。脚本还会换用其他关键词、测试空查询，以及验证缺少或使用错误 MCP 凭据时会被拒绝。通过时退出码为 0，输出包含以下几行。
+
+```text
+catalog.search.v1 PASS (local-fixture, MCP Streamable HTTP)
+  mug | LLM Mug | $18
+  stickers | Sticker Pack | $9
+```
+
+如需核对网页，启动已构建的应用，打开[本地 `merch` 搜索](http://127.0.0.1:3043/?q=merch)，检查两件商品及价格。结束后按 Ctrl+C 关闭服务。
+
+```bash
+corepack pnpm --filter @next-ai-ready/example-ecommerce start --hostname 127.0.0.1 --port 3043
+```
+
+### 在 Codex 中试用
+
+构建完成后，按上表中的 Codex 路径，将 Skill 装到刚解压的演示工作区。在工作区根目录启动交互会话，这条命令只为本次会话配置本地 MCP 工具。
+
+```bash
+codex -c 'mcp_servers.catalog.command="node"' \
+  -c 'mcp_servers.catalog.args=["../../packages/meta/dist/cli.js","mcp","--no-resources"]' \
+  -c "mcp_servers.catalog.cwd='$PWD/examples/ecommerce'"
+```
+
+> $next-ai-ready 验证本地商品搜索。用 catalog MCP 工具查询标签为 merch 的公开商品，列出商品 ID 和美元价格。
+
+客户端提示时，确认允许本地工具调用。检查 Codex 是否调用了 `search_products` 并返回两条预期结果。验收脚本也可以单独运行，无需编程 Agent 账号。
+
+### 对照 GUI 与 MCP 完成同一任务
+
+正式实验使用夹具版本 `6a37e29`，原生 Codex CLI 配置 `gpt-6.2-sol` 极高推理，共启动 40 个全新会话。每项任务、每种方式各十次，每次限 300 秒、最多调用八次测试工具。
+
+| 任务   | GUI 通过 | MCP 通过 | GUI 耗时中位数 | MCP 耗时中位数 |
+| ---- | ------ | ------ | --------- | --------- |
+| 商品查询 | 10/10  | 10/10  | 130.0 秒   | 126.8 秒   |
+| 文档查询 | 8/10   | 10/10  | 149.7 秒   | 137.7 秒   |
+
+两项任务均未达到预设耗时门槛。门槛要求 MCP 成功率至少持平，且耗时中位数降低至少 30%。计时包括 CLI 启动和服务连接重试，模型费用未知。文档 GUI 有 2 次答对了配置，但因超过每次八次测试工具调用的上限而未通过。
+
+首轮 120 秒试跑四次均超时，另一次 300 秒诊断的四次均通过。从 [Agent Readiness](https://next-ai-ready-agent.vercel.app/zh/agent) 选择**查看 GUI 与 MCP 任务对比**，可查看三批回执及复现命令。正式实验的完整本地回执为 `docs/evals/benchmark-ten-pairs.phase-5.json`。
+
+## Best of JS 试点
+
+我们用 Skill 为 Best of JS 接入了只读 MCP 工具 `search_projects`。在本地试跑中，按 React 和 Component 标签筛选并按周涨星排序，工具和 HTML 页面在同一份数据上返回一致的排名。维护者的独立复跑仍在等待中。[原始需求 #559](https://github.com/bestofjs/bestofjs/issues/559) · [PR #568](https://github.com/bestofjs/bestofjs/pull/568) · [受测版本的复跑说明](https://github.com/mustcanbedo/bestofjs/blob/d3e69401b6a5b1246b28c4bcd2d035b74057a4a3/docs/features/markdown-for-agents.md#verify-project-search-over-mcp)
+
+## 接入自己的网站
+
+### 复用已有只读服务
+
+1. 选一项网站已支持的公开查询，例如按标签查商品 ID 和价格。从网页或 API 找到背后的服务端函数。如果已有配置好的 API 或工具能完成任务，先验收这个接口。
+2. 如果 Next.js App Router 应用需要新增工具，用 `defineAction()` 包装同一个服务。限制输入范围，仅返回任务需要的字段。演示商店的 `examples/ecommerce/app/page.jsx` 和 `examples/ecommerce/actions/index.mjs` 都调用 `examples/ecommerce/lib/catalog.mjs` 中的 `searchProducts`。[为 Next.js 应用添加类型安全的 Action](/zh/docs/guides/actions)。
+3. 在已授权的测试环境中通过所选接口实际调用，核对返回记录、字段值和空结果，并验证非法输入会被拒绝。私有工具不参与公开发现，私有记录继续受现有登录、角色与租户规则保护。服务端从已验证的身份上下文确定用户和租户。涉及受保护的接口时，验证未登录、角色错误和跨租户请求。所选传输无法提供所需身份上下文时，将验收记为 `blocked`。
+
+### 选择需要的接口
+
+- **通过 HTTP 读取公开知识**。用 `GET` 获取可读的页面与发现文件，例如 Markdown 和 `llms.txt`。
+- **HTTP Action**。向配置好的端点发送符合类型约束的 JSON 来调用服务，例如 `POST /api/actions/search_products`。
+- **服务端 MCP**。配置客户端，通过 Streamable HTTP 或本地 stdio 发现并调用工具。服务端 bearer token 控制 MCP 端点访问。受保护的 Action 还需要核实是否收到正确的用户和租户上下文。[连接 MCP 客户端](/zh/docs/guides/mcp-integration)。
+- **浏览器 WebMCP**。由网页向浏览器提供工具的实验性接入。这个可选项超出本工具包的支持范围。[Chrome 的 WebMCP 指南](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp)。
+
+<!-- END /zh/docs/guides/agent-task -->
+
 <!-- BEGIN /zh/docs/guides/analytics -->
 # 分析
 URL: https://nextaiready.com/zh/docs/guides/analytics
@@ -5170,6 +5428,8 @@ pnpm exec next-ai-ready audit https://docs.example.com --version 3
 ```
 
 确认普通页面仍返回 HTML、`.md` 地址返回 Markdown，并且所有 canonical URL 都使用生产域名。
+
+回到已部署的 HTML 页面，用它的地址[免费检测 Agent 可读性](https://next-ai-ready-agent.vercel.app/zh/agent?via=docs-mdx-10)，查看页面是否声明了指向 `llms.txt` 和本页 Markdown 版本的链接。
 
 ## 常见内容集合问题
 

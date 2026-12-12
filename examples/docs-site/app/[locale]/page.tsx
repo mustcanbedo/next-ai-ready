@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, CheckCircle2, CircleDot, Network, Plug, Search, Terminal, Unlock, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Network, Plug, Search, Terminal, Unlock, Zap } from "lucide-react";
 import { Header } from "./components/header";
 import { CopyButton } from "./components/copy-button";
 import { getMessages } from "@/messages";
 import { getAllDocs } from "@/lib/docs";
 import { locales, type Locale } from "@/lib/i18n";
 import { homeMetadata } from "@/lib/seo";
+import { getAgentReadinessUrl } from "@/lib/site";
 
 interface PageProps { params: Promise<{ locale: string }>; }
 
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 const featureIcons = { search: Search, zap: Zap, network: Network, plug: Plug, unlock: Unlock, terminal: Terminal };
+const demoCommand = "corepack pnpm verify:agent-task";
 
 export default async function HomePage({ params }: PageProps) {
   const { locale: value } = await params;
@@ -23,34 +25,43 @@ export default async function HomePage({ params }: PageProps) {
   const locale = value as Locale;
   const t = getMessages(locale);
   const docs = await getAllDocs(locale);
+  const agentGuide = `/${locale}/docs/guides/agent-task`;
+  const readinessUrl = getAgentReadinessUrl(locale);
 
   return <>
     <Header locale={locale} messages={t.nav} docs={docs} />
     <main id="main-content" tabIndex={-1}>
       <section className="home-hero">
         <div className="home-container">
-          <p className="release-note"><CircleDot aria-hidden="true" />{t.hero.badge}</p>
           <h1>{t.hero.title}</h1>
           <p className="hero-description">{t.hero.subtitle}</p>
           <div className="hero-actions">
-            <Link href={`/${locale}/docs/installation`} className="primary-link">{t.hero.cta}<ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link href={`/${locale}/docs/introduction`} className="text-link">{t.nav.docs}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <a href={readinessUrl} className="primary-link">{t.hero.checkWebsite}<ArrowUpRight size={16} aria-hidden="true" /></a>
+            <Link href={agentGuide} className="text-link">{t.hero.installSkill}<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
-      <section className="setup-section" aria-label={locale === "zh" ? "安装与验证" : "Install and verify"}>
+      <section className="setup-section" aria-labelledby="catalog-demo">
         <div className="home-container">
+          <div className="section-heading">
+            <div><h2 id="catalog-demo">{t.demo.title}</h2><p>{t.demo.description}</p></div>
+            <Link href={`${agentGuide}#${t.demo.anchor}`} className="text-link">{t.demo.link}<ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
           <div className="setup-terminal">
             <div className="terminal-bar">
-              <span className="terminal-caption"><Terminal size={14} aria-hidden="true" />{locale === "zh" ? "安装与验证" : "Install & verify"}</span>
-              <CopyButton text={t.hero.setup} locale={locale} />
+              <span className="terminal-caption"><Terminal size={14} aria-hidden="true" />{t.demo.terminal}</span>
+              <CopyButton text={demoCommand} locale={locale} />
             </div>
             <div className="terminal-body">
-              <pre className="terminal-prompt" aria-hidden="true">{t.hero.setup.split("\n").map(() => "$\n").join("").trim()}</pre>
-              <pre className="terminal-code"><code>{t.hero.setup}</code></pre>
+              <pre className="terminal-prompt" aria-hidden="true">$</pre>
+              <pre className="terminal-code"><code>{demoCommand}</code></pre>
             </div>
           </div>
-          <p className="hero-success"><CheckCircle2 aria-hidden="true" />{t.hero.success}</p>
+          <p className="hero-success"><CheckCircle2 aria-hidden="true" />{t.demo.expected}</p>
+          <p className="demo-pilot">
+            <a href="https://github.com/bestofjs/bestofjs/pull/568" className="text-link">{t.demo.pilot}<ArrowUpRight size={14} aria-hidden="true" /></a>
+            <span>{t.demo.pilotStatus}</span>
+          </p>
         </div>
       </section>
       <section className="audit-band">
@@ -105,12 +116,12 @@ export default async function HomePage({ params }: PageProps) {
       <section className="home-section">
         <div className="home-container">
           <div className="section-heading"><div><h2>{t.guides.heading}</h2><p>{t.guides.subheading}</p></div><Link href={`/${locale}/docs/guides/quickstart`} className="text-link">{t.nav.quickstart}<ArrowRight size={15} aria-hidden="true" /></Link></div>
-          <div className="guide-grid">{t.guides.items.map((guide, index) => <Link key={guide.href} href={guide.href} className="guide-link">
-            <span className="guide-number" aria-hidden="true">0{index + 1}</span><div><h3>{guide.title}</h3><p>{guide.description}</p></div><ArrowUpRight aria-hidden="true" />
+          <div className="guide-grid">{t.guides.items.map((guide) => <Link key={guide.href} href={guide.href} className="guide-link">
+            <div><h3>{guide.title}</h3><p>{guide.description}</p></div><ArrowUpRight aria-hidden="true" />
           </Link>)}</div>
         </div>
       </section>
-      <section className="closing-section"><div className="home-container closing-inner"><div><h2>{t.cta.title}</h2><p>{t.cta.subtitle}</p></div><Link href={`/${locale}/docs/installation`} className="primary-link">{t.cta.button}<ArrowRight size={16} aria-hidden="true" /></Link></div></section>
+      <section className="closing-section"><div className="home-container closing-inner"><div><h2>{t.cta.title}</h2><p>{t.cta.subtitle}</p><p>{t.cta.badge}</p></div><Link href={`/${locale}/docs/installation`} className="primary-link">{t.cta.button}<ArrowRight size={16} aria-hidden="true" /></Link></div></section>
     </main>
     <footer className="site-footer"><div className="home-container footer-inner"><div className="flex flex-wrap gap-5"><span>{t.footer.license}</span><span>{t.footer.builtWith}</span></div><div className="flex gap-6"><a href="https://github.com/mustcanbedo/next-ai-ready">GitHub</a><a href="https://www.npmjs.com/package/next-ai-ready">npm</a></div></div></footer>
   </>;

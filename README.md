@@ -2,7 +2,11 @@
 
 [中文文档](./README.zh-CN.md) | English
 
-**Live docs:** [English](https://nextaiready.com/en) · [中文](https://nextaiready.com/zh)
+`next-ai-ready` is [Luvattu](https://next-ai-ready-agent.vercel.app/)’s open-source SDK for Next.js.
+
+[Check a public webpage](https://next-ai-ready-agent.vercel.app/#check) · [Rerun the MCP stdio test locally across two SDK versions](https://next-ai-ready-agent.vercel.app/research/mcp-stdio#replay)
+
+[SDK documentation](https://nextaiready.com/en/docs/introduction) · SDK home ([English](https://nextaiready.com/en) · [中文](https://nextaiready.com/zh))
 
 **Support and services:** [support the open-source project or request a fixed-scope diagnostic](https://nextaiready.com/en/docs/support)
 

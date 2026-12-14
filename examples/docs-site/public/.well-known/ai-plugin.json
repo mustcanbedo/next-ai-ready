@@ -6,11 +6,11 @@
   "auth": {
     "type": "none"
   },
-  "description_for_human": "AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.",
-  "description_for_model": "AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.",
+  "description_for_human": "Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.",
+  "description_for_model": "Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.",
   "legal_info_url": "https://nextaiready.com",
   "logo_url": "https://nextaiready.com/icon.png",
-  "name_for_human": "next-ai-ready",
-  "name_for_model": "next_ai_ready",
+  "name_for_human": "Luvattu",
+  "name_for_model": "luvattu",
   "schema_version": "v1"
 }

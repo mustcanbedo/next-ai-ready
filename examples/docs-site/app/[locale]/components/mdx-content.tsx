@@ -1,4 +1,5 @@
 import React from "react";
+import { Terminal, CodeXml } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { codeToHtml } from "shiki";
 import { CopyButton } from "./copy-button";
@@ -24,6 +25,7 @@ const emailLink = /^\[([^\s\]@]+@[^\s\]]+)\]\((mailto:\1(?:\?[^\s)]*)?)\)$/;
 
 interface MdxContentProps {
   blocks: DocBlock[];
+  aliases?: ReadonlyMap<string, string>;
   locale?: Locale;
   leadCommand?: boolean;
 }
@@ -35,7 +37,7 @@ async function highlight(code: string, lang: string): Promise<string> {
   });
 }
 
-export async function MdxContent({ blocks, locale = "en", leadCommand = false }: MdxContentProps) {
+export async function MdxContent({ blocks, aliases, locale = "en", leadCommand = false }: MdxContentProps) {
   const rendered: React.ReactNode[] = [];
 
   for (let j = 0; j < blocks.length; j++) {
@@ -47,7 +49,7 @@ export async function MdxContent({ blocks, locale = "en", leadCommand = false }:
       rendered.push(
         <figure key={j} className={leadCommand ? "code-frame code-frame--lead" : "code-frame"}>
           <div className="code-bar">
-            <span>{lang}</span>
+            <span>{["bash", "sh", "shell"].includes(lang) ? <Terminal size={15} aria-hidden="true" /> : <CodeXml size={15} aria-hidden="true" />}{lang}</span>
             <CopyButton text={block.content} locale={locale} label={label} />
           </div>
           <div
@@ -58,7 +60,12 @@ export async function MdxContent({ blocks, locale = "en", leadCommand = false }:
       );
     } else if (block.type === "heading") {
       const Heading = block.level === 2 ? "h2" : "h3";
-      rendered.push(<Heading key={j} id={block.id}>{block.content}</Heading>);
+      const alias = aliases?.get(block.id);
+      rendered.push(
+        <Heading key={j} id={block.id}>
+          {alias ? <span id={alias}>{block.content}</span> : block.content}
+        </Heading>,
+      );
     } else {
       const line = block.content;
       if (!line.trim()) continue;

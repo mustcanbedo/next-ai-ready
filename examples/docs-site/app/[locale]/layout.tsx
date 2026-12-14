@@ -27,8 +27,14 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(getSiteBaseUrl()),
-    icons: { icon: "/icon.svg" },
-    title: { default: defaultTitle, template: "%s — next-ai-ready" },
+    icons: {
+      icon: [
+        { url: "/favicon.ico?v=luvattu-1", type: "image/x-icon" },
+        { url: "/icon.svg?v=luvattu-1", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: { url: "/apple-touch-icon.png?v=luvattu-1", sizes: "180x180", type: "image/png" },
+    },
+    title: { default: defaultTitle, template: `%s — ${SITE_NAME}` },
     description,
     verification: verification ? { google: verification } : undefined,
     openGraph: {

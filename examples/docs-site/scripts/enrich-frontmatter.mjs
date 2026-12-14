@@ -83,7 +83,7 @@ async function main() {
       }
 
       if (!data.author) {
-        data.author = locale === "zh" ? "next-ai-ready 团队" : "next-ai-ready team";
+        data.author = locale === "zh" ? "Luvattu 团队" : "Luvattu team";
         changed = true;
       }
 

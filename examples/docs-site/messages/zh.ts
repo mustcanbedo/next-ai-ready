@@ -9,7 +9,7 @@ const zh = {
   hero: {
     title: "让 AI Agent 用得上你的网站",
     subtitle:
-      "用自己的编程 Agent 开放一项只读任务，例如搜索商品，并验证工具返回的业务结果。",
+      "用 Luvattu 的开源 SDK next-ai-ready 接入一项只读任务，比如搜索商品，再核对 AI Agent 拿到的商品和价格。",
     checkWebsite: "检查我的网站",
     installSkill: "安装 Skill",
   },
@@ -149,7 +149,7 @@ const zh = {
   },
   footer: {
     license: "MIT 许可证",
-    builtWith: "基于 Next.js 构建",
+    builtWith: "Luvattu · 基于 Next.js 构建",
   },
   docs: {
     sidebar: {

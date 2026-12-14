@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, FileText, SquarePen } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, FileText, SquarePen, CalendarDays, UserRound } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getPageJsonLd } from "next-ai-ready/json-ld";
 import { JsonLd } from "../../../components/json-ld";
 import { getDoc, getAllDocs } from "@/lib/docs";
+import { legacyAnchors } from "@/lib/legacy-anchors";
 import { parseDocBlocks } from "@/lib/doc-content";
+import { Citations } from "../../components/citations";
 import { MdxContent } from "../../components/mdx-content";
-import { TableOfContents } from "../../components/toc";
+import { MobileContents, TableOfContents } from "../../components/toc";
 import { locales, type Locale } from "@/lib/i18n";
 import { docPageMetadata, graphRoute } from "@/lib/seo";
 import { getMessages } from "@/messages";
@@ -61,14 +63,16 @@ export default async function DocPage({ params }: PageProps) {
   const headings = blocks.flatMap((block) => block.type === "heading"
     ? [{ id: block.id, text: block.content, level: block.level }]
     : []);
+  const aliases = legacyAnchors(graphRoute(locale as Locale, doc.slug), headings);
+  const titleAlias = aliases.get("doc-title");
   const sectionLabels = getMessages(locale as Locale).docs.sidebar;
   const sectionLabel = sectionLabels[doc.section as keyof typeof sectionLabels] ?? doc.section;
   const documentMeta = (
     <div className="doc-meta">
-      {doc.author && <span>{doc.author}</span>}
+      {doc.author && <span><UserRound size={14} aria-hidden="true" />{doc.author}</span>}
       {doc.updatedAt && (
         <span>
-          {locale === "en" ? "Last updated: " : "最后更新："}
+          <CalendarDays size={14} aria-hidden="true" />{locale === "en" ? "Last updated " : "更新于 "}
           <time dateTime={doc.updatedAt}>{doc.updatedAt}</time>
         </span>
       )}
@@ -85,10 +89,10 @@ export default async function DocPage({ params }: PageProps) {
               <Link href={`/${locale}/docs/introduction`}>{locale === "zh" ? "文档" : "Docs"}</Link>
               <ChevronRight aria-hidden="true" /><span>{sectionLabel}</span>
             </nav>
-            <a href={`/${locale}/docs/${doc.slug}.md`} className="doc-markdown"><FileText size={13} aria-hidden="true" />Markdown</a>
+            <a href={`/${locale}/docs/${doc.slug}.md`} className="doc-markdown"><FileText size={15} aria-hidden="true" />Markdown</a>
           </div>
-          <h1>
-            {doc.title}
+          <h1 id="doc-title">
+            {titleAlias ? <span id={titleAlias}>{doc.title}</span> : doc.title}
           </h1>
           {doc.summary && (
             <p className="doc-summary">
@@ -99,12 +103,13 @@ export default async function DocPage({ params }: PageProps) {
         </header>
         {installLeadEnd > 0 && (
           <>
-            <MdxContent blocks={blocks.slice(0, installLeadEnd)} locale={locale as Locale} leadCommand />
+            <MdxContent aliases={aliases} blocks={blocks.slice(0, installLeadEnd)} locale={locale as Locale} leadCommand />
             {documentMeta}
           </>
         )}
-        {headings.length > 0 && <details className="mobile-toc"><summary>{locale === "zh" ? "本页目录" : "On this page"}</summary><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ul></details>}
-        <MdxContent blocks={blocks.slice(installLeadEnd)} locale={locale as Locale} />
+        {headings.length > 0 && <MobileContents headings={headings} locale={locale as Locale} />}
+        <MdxContent aliases={aliases} blocks={blocks.slice(installLeadEnd)} locale={locale as Locale} />
+        <Citations locale={locale as Locale} route={graphRoute(locale as Locale, doc.slug)} />
         <a className="doc-edit" href={`https://github.com/mustcanbedo/next-ai-ready/edit/main/examples/docs-site/content/${locale}/docs/${doc.slug}.mdx`}><SquarePen size={14} aria-hidden="true" />{locale === "zh" ? "在 GitHub 上编辑此页" : "Edit this page on GitHub"}</a>
 
         {/* Prev / Next */}

@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Braces, CodeXml, FileText, Menu, Search, X } from "lucide-react";
+import { ArrowUpRight, CornerDownLeft, CodeXml, FileText, Menu, Search, X } from "lucide-react";
 import type { Messages } from "@/messages";
 import type { Locale } from "@/lib/i18n";
 import type { DocMeta } from "@/lib/docs";
 import { searchDocs, type DocSearchIndex } from "@/lib/doc-search";
+import { SITE_NAME } from "@/lib/site";
 import { ThemeSelect } from "./theme-select";
 
 interface HeaderProps {
@@ -26,6 +27,8 @@ export function Header({ locale, messages, docs }: HeaderProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const [shortcut, setShortcut] = useState("⌘ K");
   const chinese = locale === "zh";
   const searchLabel = chinese ? "搜索文档" : "Search documentation";
   const closeLabel = chinese ? "关闭搜索" : "Close search";
@@ -45,13 +48,17 @@ export function Header({ locale, messages, docs }: HeaderProps) {
 
   const openSearch = useCallback(() => {
     setMenuOpen(false);
-    dialog.current?.showModal();
+    if (!dialog.current?.open) {
+      setQuery("");
+      setIndexError(false);
+      dialog.current?.showModal();
+    }
     searchInput.current?.focus();
     setSearchOpen(true);
   }, []);
 
   useEffect(() => {
-    if (!searchOpen || index) return;
+    if (!searchOpen || index || indexError) return;
     const controller = new AbortController();
 
     async function loadIndex() {
@@ -67,10 +74,15 @@ export function Header({ locale, messages, docs }: HeaderProps) {
 
     void loadIndex();
     return () => controller.abort();
-  }, [index, locale, searchOpen]);
+  }, [index, indexError, locale, searchOpen]);
 
   useEffect(() => {
+    setShortcut(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K");
+    function outside(event: Event) {
+      if (menuOpen && !header.current?.contains(event.target as Node)) setMenuOpen(false);
+    }
     function shortcut(event: KeyboardEvent) {
+      if (event.isComposing) return;
       if (event.key === "Escape" && dialog.current?.open) {
         event.preventDefault();
         dialog.current.close();
@@ -86,7 +98,13 @@ export function Header({ locale, messages, docs }: HeaderProps) {
       }
     }
     document.addEventListener("keydown", shortcut);
-    return () => document.removeEventListener("keydown", shortcut);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("keydown", shortcut);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
   }, [menuOpen, openSearch]);
 
   useEffect(() => {
@@ -112,18 +130,22 @@ export function Header({ locale, messages, docs }: HeaderProps) {
 
   return <>
     <a className="skip-link" href="#main-content">{chinese ? "跳到正文" : "Skip to content"}</a>
-    <header className="site-header">
+    <header className="site-header" ref={header}>
       <div className="header-inner">
-        <Link href={`/${locale}`} className="brand" aria-label="next-ai-ready">
-          <span className="brand-mark"><Braces size={17} aria-hidden="true" /></span>
-          <span>next-ai-ready</span>
+        <Link href={`/${locale}`} className="brand" aria-label={SITE_NAME}>
+          <svg className="brand-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M2 4H17V29A16 16 0 0 0 33 45H60L48.75 60H29A27 27 0 0 1 2 33Z" />
+            <path d="M22 14L33 24 48 4H63L36 40H33A11 11 0 0 1 22 29Z" />
+          </svg>
+          <span>{SITE_NAME}</span>
+          <span className="brand-docs">{chinese ? "SDK 文档" : "SDK Docs"}</span>
         </Link>
         <nav className="header-nav" aria-label={chinese ? "主导航" : "Main navigation"}>{navLinks}</nav>
         <div className="header-actions">
           <button type="button" className="search-trigger" onClick={openSearch} aria-label={searchLabel} title={searchLabel} aria-haspopup="dialog">
-            <Search aria-hidden="true" /><span>{chinese ? "搜索文档…" : "Search docs…"}</span><kbd aria-hidden="true">⌘ K</kbd>
+            <Search aria-hidden="true" /><span>{chinese ? "搜索文档…" : "Search docs…"}</span><kbd aria-hidden="true">{shortcut}</kbd>
           </button>
-          <a className="icon-button header-github" href="https://github.com/mustcanbedo/next-ai-ready" aria-label="GitHub" title="GitHub"><CodeXml aria-hidden="true" /></a>
+          <a className="icon-button header-github" href="https://github.com/mustcanbedo/next-ai-ready" aria-label="GitHub" title="GitHub"><CodeXml aria-hidden="true" />GitHub</a>
           <ThemeSelect locale={locale} />
           <Link href={switchPath} className="locale-link" hrefLang={chinese ? "en" : "zh"} aria-label={chinese ? "Switch to English" : "切换到中文"}>{chinese ? "EN" : "中文"}</Link>
           <button ref={menuButton} type="button" className="icon-button mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={chinese ? "主菜单" : "Main menu"} aria-controls="mobile-main-nav" aria-expanded={menuOpen} title={chinese ? "主菜单" : "Main menu"}>
@@ -136,7 +158,25 @@ export function Header({ locale, messages, docs }: HeaderProps) {
         <a href="https://github.com/mustcanbedo/next-ai-ready">GitHub</a>
       </nav>
     </header>
-    <dialog ref={dialog} className="search-dialog" aria-label={searchLabel} onClose={() => {
+    <dialog onKeyDown={(event) => {
+      if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+      const items = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>(".search-result"));
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (event.key === "Enter" && event.target === searchInput.current) {
+        event.preventDefault();
+        items[0].click();
+      }
+      if ((event.key === "ArrowDown" || event.key === "ArrowUp") &&
+          (index >= 0 || event.target === searchInput.current)) {
+        event.preventDefault();
+        const next = index + (event.key === "ArrowDown" ? 1 : -1);
+        if (next === -1 || next === items.length) searchInput.current?.focus();
+        else items[next < 0 ? items.length - 1 : next].focus();
+      }
+    }} ref={dialog} className="search-dialog" aria-label={searchLabel} onClose={(event) => {
+      // A queued close event can arrive after the next search has opened.
+      if (event.currentTarget.open) return;
       setSearchOpen(false);
       setQuery("");
       setIndexError(false);
@@ -160,6 +200,7 @@ export function Header({ locale, messages, docs }: HeaderProps) {
         </Link>)}
         {results.length === 0 && (index || indexError) && <p className="p-5 text-sm text-text-secondary">{chinese ? "没有找到对应文档。" : "No matching documentation."}</p>}
       </div>
+      <div className="search-help" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd>{chinese ? "浏览" : "Move"}<kbd><CornerDownLeft size={12} /></kbd>{chinese ? "打开" : "Open"}<kbd>Esc</kbd>{chinese ? "关闭" : "Close"}</div>
     </dialog>
   </>;
 }

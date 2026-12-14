@@ -48,13 +48,17 @@ export function Header({ locale, messages, docs }: HeaderProps) {
 
   const openSearch = useCallback(() => {
     setMenuOpen(false);
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current?.open) {
+      setQuery("");
+      setIndexError(false);
+      dialog.current?.showModal();
+    }
     searchInput.current?.focus();
     setSearchOpen(true);
   }, []);
 
   useEffect(() => {
-    if (!searchOpen || index) return;
+    if (!searchOpen || index || indexError) return;
     const controller = new AbortController();
 
     async function loadIndex() {
@@ -70,7 +74,7 @@ export function Header({ locale, messages, docs }: HeaderProps) {
 
     void loadIndex();
     return () => controller.abort();
-  }, [index, locale, searchOpen]);
+  }, [index, indexError, locale, searchOpen]);
 
   useEffect(() => {
     setShortcut(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K");
@@ -170,7 +174,9 @@ export function Header({ locale, messages, docs }: HeaderProps) {
         if (next === -1 || next === items.length) searchInput.current?.focus();
         else items[next < 0 ? items.length - 1 : next].focus();
       }
-    }} ref={dialog} className="search-dialog" aria-label={searchLabel} onClose={() => {
+    }} ref={dialog} className="search-dialog" aria-label={searchLabel} onClose={(event) => {
+      // A queued close event can arrive after the next search has opened.
+      if (event.currentTarget.open) return;
       setSearchOpen(false);
       setQuery("");
       setIndexError(false);

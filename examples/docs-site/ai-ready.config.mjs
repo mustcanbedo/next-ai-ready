@@ -12,12 +12,12 @@ function siteBaseUrl() {
 
 export default defineConfig({
   site: {
-    name: "next-ai-ready",
+    name: "Luvattu",
     baseUrl: siteBaseUrl(),
     description:
-      "AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.",
+      "Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.",
     organization: {
-      name: "next-ai-ready",
+      name: "Luvattu",
       url: siteBaseUrl(),
       logo: `${siteBaseUrl()}/icon.svg`,
     },

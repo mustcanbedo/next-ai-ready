@@ -1,7 +1,7 @@
 {
   "info": {
-    "description": "AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.",
-    "title": "next-ai-ready — AI Actions",
+    "description": "Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.",
+    "title": "Luvattu — AI Actions",
     "version": "1.0.0"
   },
   "openapi": "3.1.0",
@@ -496,7 +496,7 @@
   },
   "servers": [
     {
-      "description": "next-ai-ready",
+      "description": "Luvattu",
       "url": "https://nextaiready.com"
     }
   ]

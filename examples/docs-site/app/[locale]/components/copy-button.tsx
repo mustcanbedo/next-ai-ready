@@ -27,11 +27,11 @@ export function CopyButton({ text, locale, label }: { text: string; locale: Loca
   }
 
   return <>
-    <button type="button" className={label ? "icon-button copy-text-button" : "icon-button"} onClick={copy} aria-label={buttonText ?? message} title={message}>
+    <button type="button" data-copy={status} className={label ? "icon-button copy-text-button" : "icon-button"} onClick={copy} aria-label={message} title={message}>
       {status === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       {buttonText}
     </button>
-    <span role="status" className={label && status === "error" ? "copy-error" : "sr-only"}>
+    <span role="status" className={status === "error" ? "copy-error" : "sr-only"}>
       {status !== "idle" ? message : ""}
     </span>
   </>;

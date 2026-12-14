@@ -75,7 +75,10 @@ async function main() {
   }
   if (!llms.includes("## Introduction")) fail("llms.txt missing Introduction section");
   if (llms.includes("next-ai-ready.dev")) fail("llms.txt still references next-ai-ready.dev");
-  ok("llms.txt URLs and sections");
+  if (!llms.startsWith("# Luvattu\n") || !llms.includes("next-ai-ready SDK")) {
+    fail("llms.txt must identify the Luvattu site and the next-ai-ready SDK");
+  }
+  ok("llms.txt URLs, brand, SDK and sections");
 
   const graph = JSON.parse(
     await readFile(join(ROOT, ".next-ai-ready/graph.json"), "utf8"),
@@ -98,7 +101,7 @@ async function main() {
   if (!sitemapMd.includes("[Introduction](https://nextaiready.com/en/docs/introduction)")) {
     fail("sitemap.md missing canonical introduction URL");
   }
-  if (!sitemapMd.includes("[next-ai-ready](https://nextaiready.com/en)")) {
+  if (!sitemapMd.includes("[Luvattu](https://nextaiready.com/en)")) {
     fail("sitemap.md missing canonical English homepage URL");
   }
   ok("sitemap.md canonical page directory");

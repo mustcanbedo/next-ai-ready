@@ -14,6 +14,12 @@ export function docPageMetadata(input: {
   const path = `/${input.locale}/docs/${input.slug}`;
   const url = `${base}${path}`;
   const description = input.summary || getSiteDescription(input.locale);
+  const shareImage = (route: "opengraph-image" | "twitter-image") => ({
+    url: `${base}/${input.locale}/${route}?v=luvattu-1`,
+    alt: `${SITE_NAME} · next-ai-ready SDK`,
+    width: 1200,
+    height: 630,
+  });
 
   const languages: Record<string, string> = {
     "x-default": `${base}/en/docs/${input.slug}`,
@@ -48,9 +54,11 @@ export function docPageMetadata(input: {
       siteName: SITE_NAME,
       locale: input.locale === "zh" ? "zh_CN" : "en_US",
       modifiedTime: input.updatedAt,
+      images: [shareImage("opengraph-image")],
     },
     twitter: {
       card: "summary_large_image",
+      images: [shareImage("twitter-image")],
       title: `${input.title} — ${SITE_NAME}`,
       description,
     },
@@ -71,7 +79,7 @@ export function homeMetadata(locale: Locale): Metadata {
   }
 
   return {
-    title,
+    title: { absolute: title },
     description,
     applicationName: SITE_NAME,
     category: "developer tools",

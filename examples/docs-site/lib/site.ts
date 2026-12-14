@@ -14,8 +14,8 @@ export function getSiteBaseUrl(): string {
   return "https://nextaiready.com";
 }
 
-export const SITE_NAME = "next-ai-ready";
-export const AGENT_APP_ORIGIN = "https://next-ai-ready-agent.vercel.app";
+export const SITE_NAME = "Luvattu";
+export const AGENT_APP_ORIGIN = "https://luvattu.com";
 
 export function getAgentReadinessUrl(locale: Locale): string {
   const origin = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || AGENT_APP_ORIGIN;
@@ -26,8 +26,8 @@ export function getAgentReadinessUrl(locale: Locale): string {
 
 export function getSiteTitle(locale: Locale): string {
   return locale === "zh"
-    ? "next-ai-ready — 让 AI Agent 用得上你的网站"
-    : "next-ai-ready — Make your website usable by AI agents";
+    ? `${SITE_NAME} — 验证 AI Agent 的任务结果`
+    : `${SITE_NAME} — Verify what AI agents deliver`;
 }
 
 export const SITE_DESCRIPTIONS = {

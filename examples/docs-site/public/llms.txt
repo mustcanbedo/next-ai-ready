@@ -1,13 +1,13 @@
-# next-ai-ready
+# Luvattu
 
-> AEO + Agent-API layer for Next.js App Router. Make your site readable by AI and callable by agents.
+> Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.
 
-<!-- Last updated: 2026-12-12 -->
+<!-- Last updated: 2026-12-13 -->
 
 ## Home
 
-- [next-ai-ready](https://nextaiready.com/en): Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes.
-- [next-ai-ready](https://nextaiready.com/zh): 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。
+- [Luvattu](https://nextaiready.com/en): Use Luvattu’s open-source next-ai-ready SDK to connect and verify AI agent tasks on your website.
+- [Luvattu](https://nextaiready.com/zh): 用 Luvattu 的开源 SDK next-ai-ready 接入网站任务，验证 AI Agent 拿到的业务结果。
 
 ## Introduction
 

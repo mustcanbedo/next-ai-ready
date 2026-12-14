@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, ListTree } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 
 interface Heading {
@@ -14,51 +15,66 @@ interface TableOfContentsProps {
   locale: Locale;
 }
 
+export function MobileContents({ headings, locale }: TableOfContentsProps) {
+  const box = useRef<HTMLDetailsElement>(null);
+  return <details className="mobile-toc" ref={box}>
+    <summary><ListTree size={16} aria-hidden="true" />{locale === "zh" ? "本页目录" : "On this page"}</summary>
+    <ul>{headings.map(heading => <li key={heading.id}>
+      <a href={`#${heading.id}`} className={heading.level === 3 ? "toc-nested" : undefined}
+        onClick={() => { if (box.current) box.current.open = false; }}>{heading.text}</a>
+    </li>)}</ul>
+  </details>;
+}
+
 export function TableOfContents({ headings, locale }: TableOfContentsProps) {
-  const [activeId, setActiveId] = useState<string>("");
+  const [activeId, setActiveId] = useState("");
+  const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
-    );
-
-    for (const heading of headings) {
-      const el = document.getElementById(heading.id);
-      if (el) observer.observe(el);
+    const elements = headings.map(h => document.getElementById(h.id));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (!panel.current?.clientHeight) return;
+      const offset = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 96) + 16;
+      let id = "";
+      for (const h of elements) {
+        if (h && h.getBoundingClientRect().top <= offset) id = h.id;
+      }
+      setActiveId(id);
     }
-
-    return () => observer.disconnect();
+    function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [headings]);
 
-  if (headings.length === 0) return null;
+  useEffect(() => {
+    const link = panel.current?.querySelector('[aria-current="location"]');
+    if (!link || !panel.current) return;
+    const rect = link.getBoundingClientRect();
+    const bounds = panel.current.getBoundingClientRect();
+    if (rect.top < bounds.top || rect.bottom > bounds.bottom)
+      panel.current.scrollTop += rect.top - bounds.top - bounds.height / 3;
+  }, [activeId]);
 
   return (
-    <aside className="doc-toc" aria-label={locale === "en" ? "On this page" : "本页目录"}>
-      <div>
-        <h5>
-          {locale === "en" ? "On this page" : "本页目录"}
-        </h5>
-        <ul>
-          {headings.map((heading) => (
-            <li key={heading.id}>
-              <a
-                href={`#${heading.id}`}
-                className={heading.level === 3 ? "toc-nested" : undefined}
-                aria-current={activeId === heading.id ? "location" : undefined}
-              >
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <aside ref={panel} className="doc-toc" aria-label={locale === "en" ? "On this page" : "本页目录"}>
+      <h5><ListTree size={16} aria-hidden="true" />{locale === "en" ? "On this page" : "本页目录"}</h5>
+      <ul>
+        {headings.map(heading => (
+          <li key={heading.id}>
+            <a href={`#${heading.id}`} className={heading.level === 3 ? "toc-nested" : undefined}
+              aria-current={activeId === heading.id ? "location" : undefined}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+      <a href="#doc-title" className="doc-top"><ArrowUp size={14} aria-hidden="true" />{locale === "zh" ? "回到顶部" : "Back to top"}</a>
     </aside>
   );
 }

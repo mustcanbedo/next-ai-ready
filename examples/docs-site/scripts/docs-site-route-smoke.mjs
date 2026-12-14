@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.DOCS_SITE_SMOKE_PORT ?? 3100);
 const ORIGIN = `http://${HOST}:${PORT}`;
-const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://next-ai-ready-agent.vercel.app";
+const AGENT_APP_ORIGIN = process.env.NEXT_PUBLIC_AGENT_APP_ORIGIN || "https://luvattu.com";
 const agentPreviewQuery = process.env.NEXT_PUBLIC_AGENT_APP_QA === "1" ? "?qa=1" : "";
 const START_TIMEOUT_MS = 30_000;
 const NEXT_BIN = join(ROOT, "node_modules/next/dist/bin/next");
@@ -306,11 +306,11 @@ async function main() {
 
   await expectResponse("/llms.txt", {
     contentType: "text/plain",
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
   });
   await expectResponse("/sitemap.md", {
     contentType: "text/markdown",
-    includes: "# next-ai-ready Sitemap",
+    includes: "# Luvattu Sitemap",
   });
   const sitemap = await expectResponse("/sitemap.xml", {
     contentType: "application/xml",
@@ -345,22 +345,25 @@ async function main() {
   }
   await expectResponse("/_ai-ready/llms-txt", {
     contentType: "text/plain",
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
   });
   await expectResponse("/en.md", {
     contentType: "text/markdown",
     headerIncludes: {
       link: '<https://nextaiready.com/en>; rel="canonical"',
     },
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
   });
   await expectResponse("/zh.md", {
     contentType: "text/markdown",
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
   });
   await expectResponse("/en", {
     contentType: "text/html",
     includes: [
+      'property="og:site_name" content="Luvattu"',
+      'aria-label="Luvattu"',
+      'href="https://github.com/mustcanbedo/next-ai-ready"',
       'content="Make your website usable by AI agents. Install the Skill, verify a local MCP task, and add llms.txt and Markdown to Next.js."',
       'property="og:image"',
       'name="twitter:image"',
@@ -377,6 +380,9 @@ async function main() {
   await expectResponse("/zh", {
     contentType: "text/html",
     includes: [
+      'property="og:site_name" content="Luvattu"',
+      'aria-label="Luvattu"',
+      'href="https://github.com/mustcanbedo/next-ai-ready"',
       'content="让 AI Agent 用得上你的网站。安装 Skill，验证本地 MCP 任务，并为 Next.js 添加 llms.txt 和 Markdown。"',
       '<link rel="canonical" href="https://nextaiready.com/zh"',
       `href="${new URL("/zh/agent" + agentPreviewQuery, AGENT_APP_ORIGIN).href}"`,
@@ -391,12 +397,12 @@ async function main() {
   });
   await expectResponse("/en", {
     contentType: "text/markdown",
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
     requestHeaders: { accept: "text/markdown" },
   });
   await expectResponse("/en", {
     contentType: "text/markdown",
-    includes: "# next-ai-ready",
+    includes: "# Luvattu",
     requestHeaders: { "user-agent": "Vercel-Agent/1.0" },
   });
   const checksums = await expectResponse("/downloads/SHA256SUMS.txt", { contentType: "text/plain" });

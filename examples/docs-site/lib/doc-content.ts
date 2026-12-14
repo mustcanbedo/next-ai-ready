@@ -1,3 +1,5 @@
+import { headingId } from "./heading-id.mjs";
+
 export type DocBlock = { content: string } & (
   | { type: "text" }
   | { type: "code"; lang: string }
@@ -23,7 +25,7 @@ export function parseDocBlocks(content: string): DocBlock[] {
     const heading = line.match(/^(#{2,3}) +(.+)$/);
     if (heading) {
       const [, marker, text] = heading;
-      const id = text.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-").replace(/(^-|-$)/g, "");
+      const id = headingId(text);
       blocks.push({ type: "heading", content: text, id, level: marker === "##" ? 2 : 3 });
     } else {
       blocks.push({ type: "text", content: line });

@@ -9,7 +9,7 @@ const en = {
   hero: {
     title: "Make your website usable by AI agents",
     subtitle:
-      "Use your coding agent to expose one read-only task, such as searching a catalog, and verify what the tool returns.",
+      "Use Luvattu’s open-source next-ai-ready SDK to connect a read-only task, such as a catalog search, and verify the products and prices an AI agent receives.",
     checkWebsite: "Check my website",
     installSkill: "Install the Skill",
   },
@@ -152,7 +152,7 @@ const en = {
   },
   footer: {
     license: "MIT License",
-    builtWith: "Built with Next.js",
+    builtWith: "Luvattu · Built with Next.js",
   },
   docs: {
     sidebar: {

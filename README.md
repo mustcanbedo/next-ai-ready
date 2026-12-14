@@ -2,7 +2,11 @@
 
 [中文文档](./README.zh-CN.md) | English
 
-**Live docs:** [English](https://nextaiready.com/en) · [中文](https://nextaiready.com/zh)
+`next-ai-ready` is [Luvattu](https://luvattu.com/)’s open-source SDK for Next.js.
+
+[Check a public webpage](https://luvattu.com/#check) · [Rerun the MCP stdio test locally across two SDK versions](https://luvattu.com/research/mcp-stdio#replay)
+
+[SDK documentation](https://nextaiready.com/en/docs/introduction) · SDK home ([English](https://nextaiready.com/en) · [中文](https://nextaiready.com/zh))
 
 **Support and services:** [support the open-source project or request a fixed-scope diagnostic](https://nextaiready.com/en/docs/support)
 

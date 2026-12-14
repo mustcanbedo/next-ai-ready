@@ -1,8 +1,12 @@
 # next-ai-ready
 
-English | [中文文档](./README.zh-CN.md)
+[English](./README.md) | 中文
 
-**在线文档：** [中文](https://nextaiready.com/zh) · [English](https://nextaiready.com/en)
+`next-ai-ready` 是 [Luvattu](https://luvattu.com/zh) 为 Next.js 提供的开源 SDK。
+
+[检测公开网页](https://luvattu.com/zh#check) · [在本机复跑两版 MCP stdio 对照测试](https://luvattu.com/zh/research/mcp-stdio#replay)
+
+[SDK 文档](https://nextaiready.com/zh/docs/introduction) · SDK 首页（[中文](https://nextaiready.com/zh) · [English](https://nextaiready.com/en)）
 
 **支持与服务：** [支持开源项目，或申请固定范围诊断](https://nextaiready.com/zh/docs/support)
 

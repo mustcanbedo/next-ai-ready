@@ -2,9 +2,9 @@
 
 [English](./README.md) | 中文
 
-`next-ai-ready` 是 [Luvattu](https://next-ai-ready-agent.vercel.app/zh) 为 Next.js 提供的开源 SDK。
+`next-ai-ready` 是 [Luvattu](https://luvattu.com/zh) 为 Next.js 提供的开源 SDK。
 
-[检测公开网页](https://next-ai-ready-agent.vercel.app/zh#check) · [在本机复跑两版 MCP stdio 对照测试](https://next-ai-ready-agent.vercel.app/zh/research/mcp-stdio#replay)
+[检测公开网页](https://luvattu.com/zh#check) · [在本机复跑两版 MCP stdio 对照测试](https://luvattu.com/zh/research/mcp-stdio#replay)
 
 [SDK 文档](https://nextaiready.com/zh/docs/introduction) · SDK 首页（[中文](https://nextaiready.com/zh) · [English](https://nextaiready.com/en)）
 

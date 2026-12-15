@@ -56,7 +56,9 @@ pnpm exec next-ai-ready doctor --score
 
 [2026 年 12 月 12 日的发布](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)将主包的 `alpha` 更新至 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。默认的 `init` 只配置知识平面。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
-如果项目根目录的 `app/` 使用旧版生成的 `md/[...path]` 路由，升级后重新运行 `pnpm exec next-ai-ready init`，即可补上首页处理器。该命令默认保留现有配置和处理器。如果自定义的 `md/[[...path]]` 已覆盖首页，则无需再加一条路由。
+**升级已有应用。** 如果已有生成的 `app/%5Fai-ready/md/[...path]`，先查看刚生成的 `.next-ai-ready/graph.json`，确认 `routes` 中是否有 `/`，再决定是否为 `/.md` 补处理器。若只有分语言首页，请用对应地址（如 `/en.md`、`/zh.md`）。新增处理器不会生成缺失的正文。已有根处理器或可选路由 `md/[[...path]]` 覆盖首页时跳过此步。
+
+确需补齐时，升级后先在临时副本执行 `pnpm exec next-ai-ready init`，检查差异后再采用。若找不到本地命令，先核对安装和编译状态。即使 `prebuild` 已生成内容图，`init` 仍可能在 `build` 中再加一次生成。保留现有钩子和后处理。正常构建确实已生成内容图时，只取新增的 `app/%5Fai-ready/md/route.ts`。JavaScript 应用改用 `route.js` 并移除 `: Request` 类型标注。重新构建，确认只生成一次，且 Markdown 返回预期正文而非恢复提示。
 
 ## 包导出说明
 
@@ -112,7 +114,7 @@ npx next-ai-ready init
 
 升级到 `0.1.0-alpha.26` 前，请将[旧 SSE 客户端](./guides/mcp-integration)迁移到 Streamable HTTP，连接 `/api/mcp/mcp`。本地 stdio 和 REST 保持不变。使用 HTTP 示例前，请先在 npm 和锁文件中确认 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 都是 `0.1.0-alpha.26`。请勿将示例依赖组合用于原版 `0.1.0-alpha.25` 路由。
 
-`%5F` 是 `_` 的 URL 编码。Next.js 会把字面量目录 `app/_ai-ready/` 当作私有目录并排除在路由系统之外；`app/%5Fai-ready/` 才会正确提供 `/_ai-ready/*` URL。请勿重命名生成的目录。从 alpha.10 或更早版本升级时，请重新运行 `npx next-ai-ready init`，确认没有本地定制后再删除旧的 `app/_ai-ready/` 目录。
+`%5F` 是 `_` 的 URL 编码。Next.js 会把字面量目录 `app/_ai-ready/` 当作私有目录并排除在路由系统之外；`app/%5Fai-ready/` 才会正确提供 `/_ai-ready/*` URL。请勿重命名生成的目录。从 alpha.10 或更早版本升级时，请重新运行 `npx next-ai-ready init`，确认没有本地定制后再删除旧的 `app/_ai-ready/` 目录。请先在副本中执行这次迁移，并按上文检查构建脚本。
 
 ## 配置
 

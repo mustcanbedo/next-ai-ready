@@ -118,28 +118,52 @@ export const CURATED_FAQ = {
     ],
     "guides/robots-txt": [
       {
-        q: "How do I allow AI crawlers explicitly?",
-        a: "next-ai-ready build can emit robots.txt with GPTBot, ClaudeBot, and other AI bots allowed, or use app/robots.ts with aiRobots().",
+        q: "Can I allow AI search crawlers while blocking training crawlers?",
+        a: "Yes. Use a purpose-based aiBots policy that allows search and user access while disallowing training crawlers.",
       },
       {
-        q: "Should I advertise llms.txt in robots.txt?",
-        a: "Yes. The build adds comments pointing crawlers to /llms.txt and /llms-full.txt when configured.",
+        q: "Are OAI-SearchBot and GPTBot the same?",
+        a: "No. OAI-SearchBot controls visibility in ChatGPT search, while GPTBot is used for content that may contribute to model training.",
+      },
+      {
+        q: "Which Anthropic bots affect search visibility?",
+        a: "Claude-SearchBot supports search indexing and Claude-User fetches pages at a user's direction; ClaudeBot is the model-training crawler.",
+      },
+      {
+        q: "Do llms.txt comments in robots.txt make crawlers read llms.txt?",
+        a: "No. They are human-readable pointers, not standardized robots.txt directives, and they do not guarantee discovery or citation.",
+      },
+      {
+        q: "Does Google-Extended control normal Google Search indexing?",
+        a: "No. Google-Extended controls certain Gemini training and grounding uses; it does not affect Google Search inclusion or ranking.",
       },
     ],
     "guides/mcp-integration": [
       {
         q: "How do MCP clients connect to my site?",
-        a: "Use /api/mcp/mcp for Streamable HTTP. For local stdio, install next-ai-ready@alpha and run pnpm exec next-ai-ready mcp from your project root.",
+        a: "For 0.1.0-alpha.26, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.",
       },
       {
         q: "How do I secure MCP in production?",
         a: "Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This grants endpoint access. Verify user identity separately.",
       },
+      {
+        q: "Can an MCP server search my Next.js documentation?",
+        a: "Yes. next-ai-ready exposes list_pages, search_pages, and get_page over the same pre-built SemanticGraph used for Markdown and llms.txt.",
+      },
+      {
+        q: "Do I need a vector database for MCP page search?",
+        a: "No. The default search is deterministic local lexical search over the build-time graph and requires no database, embeddings, or external API.",
+      },
     ],
     "guides/i18n-ai-urls": [
       {
         q: "How do locale prefixes affect AI routes?",
-        a: "Each locale path (e.g. /en/docs/page) becomes a separate route in the semantic graph.",
+        a: "Each recognized locale path becomes a separate route, and the graph adds locale metadata plus a routesByLocale index.",
+      },
+      {
+        q: "Can MCP page tools filter by locale?",
+        a: "Yes. search_pages accepts an optional locale filter; list_pages remains a locale-annotated global index.",
       },
       {
         q: "Should middleware redirect AI artifact URLs?",
@@ -148,12 +172,20 @@ export const CURATED_FAQ = {
     ],
     "guides/mdx-content": [
       {
-        q: "Which frontmatter fields help AI extraction?",
-        a: "summary, questions, tags, updatedAt, and author improve llms.txt, FAQ nodes, and JSON-LD quality.",
+        q: "How do I create an MDX content collection in Next.js?",
+        a: "Initialize the Next.js integration, keep Markdown or MDX files in a source directory, match that directory with the content globs in ai-ready.config.*, and run next-ai-ready build.",
       },
       {
-        q: "Does the docs-site UI execute MDX exports?",
-        a: "No. This site uses a simplified Markdown renderer for UI; the build pipeline runs the full semantic compiler.",
+        q: "Does next-ai-ready replace my MDX renderer or content collection library?",
+        a: "No. It reads the same source files to build machine-readable outputs while your existing Next.js, Fumadocs, Nextra, or MDX renderer continues to serve the human interface.",
+      },
+      {
+        q: "Which MDX frontmatter fields should I add?",
+        a: "Start with title and summary, then add updatedAt, author, tags, and questions when the page can support them.",
+      },
+      {
+        q: "Does the content compiler call an LLM?",
+        a: "No. File scanning, metadata extraction, chunking, and output generation are deterministic and run locally.",
       },
     ],
     "api-reference/config": [
@@ -163,13 +195,13 @@ export const CURATED_FAQ = {
       },
       {
         q: "Can I use TypeScript for config?",
-        a: "Yes. ai-ready.config.ts is supported via jiti loading.",
+        a: "Yes. ai-ready.config.ts is supported via the bundled jiti runtime dependency; no separate install is needed.",
       },
     ],
     "api-reference/cli": [
       {
         q: "What CLI commands does next-ai-ready provide?",
-        a: "init scaffolds a project; build compiles artifacts; doctor validates wiring; dev watches content; mcp runs stdio MCP.",
+        a: "init scaffolds a project; build compiles artifacts; doctor validates local wiring; audit verifies a deployed page; dev watches content; mcp runs stdio MCP.",
       },
       {
         q: "Which package provides the CLI binary?",
@@ -332,28 +364,52 @@ export const CURATED_FAQ = {
     ],
     "guides/robots-txt": [
       {
-        q: "如何显式允许 AI 爬虫？",
-        a: "build 可生成含 GPTBot、ClaudeBot 等规则的 robots.txt，或在 app/robots.ts 使用 aiRobots()。",
+        q: "可以允许 AI 搜索爬虫，同时阻止训练爬虫吗？",
+        a: "可以。使用按用途分类的 aiBots 策略，允许 search 与 user，同时将 training 设为 disallow。",
       },
       {
-        q: "是否应在 robots.txt 中声明 llms.txt？",
-        a: "建议声明。构建时可通过注释指向 /llms.txt 与 /llms-full.txt。",
+        q: "OAI-SearchBot 和 GPTBot 是同一种爬虫吗？",
+        a: "不是。OAI-SearchBot 决定内容能否进入 ChatGPT 搜索；GPTBot 用于可能参与模型训练的内容抓取。",
+      },
+      {
+        q: "Anthropic 的哪些爬虫会影响搜索可见性？",
+        a: "Claude-SearchBot 用于搜索索引，Claude-User 按用户要求读取页面，ClaudeBot 则是模型训练爬虫。",
+      },
+      {
+        q: "robots.txt 中的 llms.txt 注释会让爬虫读取 llms.txt 吗？",
+        a: "不会。它只是方便人类查看的提示，不是标准 robots.txt 指令，也不能保证发现或引用。",
+      },
+      {
+        q: "Google-Extended 会控制普通 Google 搜索收录吗？",
+        a: "不会。Google-Extended 控制部分 Gemini 训练与 grounding 用途，不影响 Google 搜索收录或排名。",
       },
     ],
     "guides/mcp-integration": [
       {
         q: "MCP 客户端如何连接我的站点？",
-        a: "Streamable HTTP 客户端连接 /api/mcp/mcp。本地 stdio 使用项目中安装的 next-ai-ready@alpha，运行 pnpm exec next-ai-ready mcp。",
+        a: "0.1.0-alpha.26 的网络连接请使用 Streamable HTTP，地址为 /api/mcp/mcp。本地 stdio 需安装 next-ai-ready@alpha 和 @modelcontextprotocol/sdk，在含有 init 生成配置的项目根目录运行 pnpm exec next-ai-ready mcp。只有 HTTP 需要 mcp-handler。",
       },
       {
         q: "生产环境如何保护 MCP？",
         a: "设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。此令牌授予端点访问权限，用户身份须另行验证。",
       },
+      {
+        q: "MCP Server 可以搜索 Next.js 文档吗？",
+        a: "可以。next-ai-ready 通过同一个预构建 SemanticGraph 提供 list_pages、search_pages 和 get_page。",
+      },
+      {
+        q: "MCP 页面搜索需要向量数据库吗？",
+        a: "不需要。默认使用构建期图谱上的确定性本地词法搜索，不依赖数据库、Embedding 或外部 API。",
+      },
     ],
     "guides/i18n-ai-urls": [
       {
         q: "locale 前缀如何影响 AI 路由？",
-        a: "每个 locale 路径（如 /zh/docs/page）在语义图谱中是独立路由。",
+        a: "每个已识别的 locale 路径都是独立路由，graph 同时写入 locale 元数据和 routesByLocale 索引。",
+      },
+      {
+        q: "MCP 页面工具可以按 locale 过滤吗？",
+        a: "可以。search_pages 支持可选的 locale 过滤；list_pages 仍是带 locale 元数据的全站索引。",
       },
       {
         q: "middleware 应 redirect AI 产物 URL 吗？",
@@ -362,12 +418,20 @@ export const CURATED_FAQ = {
     ],
     "guides/mdx-content": [
       {
-        q: "哪些 frontmatter 有助于 AI 提取？",
-        a: "summary、questions、tags、updatedAt、author 可提升 llms.txt、FAQ 节点与 JSON-LD 质量。",
+        q: "如何在 Next.js 中创建 MDX 内容集合？",
+        a: "先初始化 Next.js 接入，将 Markdown 或 MDX 源文件放在固定目录，用 ai-ready.config.* 的 content glob 匹配该目录，然后运行 next-ai-ready build。",
       },
       {
-        q: "docs-site 的 UI 会执行 MDX export 吗？",
-        a: "不会。UI 使用简化 Markdown 渲染；完整语义编译由 build 管线完成。",
+        q: "next-ai-ready 会替换现有 MDX 渲染器或内容集合工具吗？",
+        a: "不会。它读取同一批源文件生成机器可读产物，现有 Next.js、Fumadocs、Nextra 或 MDX 渲染流程继续负责网页 UI。",
+      },
+      {
+        q: "MDX frontmatter 应该包含哪些字段？",
+        a: "先写 title 和 summary，再根据页面真实内容增加 updatedAt、author、tags 与 questions。",
+      },
+      {
+        q: "内容编译过程会调用大模型吗？",
+        a: "不会。文件扫描、元数据提取、分块和产物生成均在本地确定性执行。",
       },
     ],
     "api-reference/config": [
@@ -377,13 +441,13 @@ export const CURATED_FAQ = {
       },
       {
         q: "可以用 TypeScript 写配置吗？",
-        a: "可以。支持 ai-ready.config.ts，通过 jiti 加载。",
+        a: "可以。ai-ready.config.ts 通过随运行时依赖提供的 jiti 加载，无需单独安装。",
       },
     ],
     "api-reference/cli": [
       {
         q: "next-ai-ready 有哪些 CLI 命令？",
-        a: "init 脚手架、build 编译产物、doctor 校验、dev 监听内容、mcp 启动 stdio 服务。",
+        a: "init 脚手架、build 编译产物、doctor 校验本地接线、audit 验证线上页面、dev 监听内容、mcp 启动 stdio 服务。",
       },
       {
         q: "CLI 来自哪个包？",

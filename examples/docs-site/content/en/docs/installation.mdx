@@ -61,7 +61,9 @@ follow the [Next.js App Router llms.txt walkthrough](./guides/nextjs-llms-txt).
 
 The [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) moved `next-ai-ready@alpha` to `0.1.0-alpha.25` and left `latest` at `0.1.0-alpha.22`. The default `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
-If your project uses the generated `md/[...path]` route in the top-level `app/` directory, rerun `pnpm exec next-ai-ready init` after upgrading to add the homepage handler. By default, the command preserves your config and existing handlers. A custom optional `md/[[...path]]` route already handles the homepage.
+**Upgrading an existing app.** With a generated `app/%5Fai-ready/md/[...path]`, check whether `routes` in a freshly built `.next-ai-ready/graph.json` includes `/` before adding a handler for `/.md`. If it lists only localized homepages, use their paths (for example, `/en.md` and `/zh.md`). A new handler cannot create missing content. Skip this step if a root handler or optional `md/[[...path]]` already covers the homepage.
+
+If you need the handler, try `pnpm exec next-ai-ready init` in a disposable copy after upgrading. Review the diff before applying it. If the local CLI is unavailable, check its installation and build first. Even with a working `prebuild`, `init` can insert a second generation step into `build`. Keep your hooks and post-processing intact. If your normal build already generates the graph, take only the new `app/%5Fai-ready/md/route.ts`. For a JavaScript app, use `route.js` instead and remove the `: Request` type annotation. Rebuild and verify that generation runs once and the Markdown contains the expected page, not a recovery document.
 
 ## Package exports
 
@@ -117,7 +119,7 @@ This creates:
 
 Before upgrading to `0.1.0-alpha.26`, [migrate legacy SSE clients](./guides/mcp-integration) to Streamable HTTP at `/api/mcp/mcp`. Local stdio and REST stay the same. For the HTTP example, check npm and your lockfile for version `0.1.0-alpha.26` of both `next-ai-ready` and its dependency `@next-ai-ready/next`. Do not use that dependency pair with the original `0.1.0-alpha.25` route.
 
-`%5F` is the URL-encoded form of `_`. Next.js treats a literal `app/_ai-ready/` folder as private and excludes it from routing, while `app/%5Fai-ready/` correctly serves the `/_ai-ready/*` URL namespace. Do not rename the generated folder. When upgrading from alpha.10 or earlier, rerun `npx next-ai-ready init` and remove the obsolete `app/_ai-ready/` directory after reviewing local customizations.
+`%5F` is the URL-encoded form of `_`. Next.js treats a literal `app/_ai-ready/` folder as private and excludes it from routing, while `app/%5Fai-ready/` correctly serves the `/_ai-ready/*` URL namespace. Do not rename the generated folder. When upgrading from alpha.10 or earlier, rerun `npx next-ai-ready init` and remove the obsolete `app/_ai-ready/` directory after reviewing local customizations. Run this migration in a copy first and review the build scripts as described above.
 
 ## Configure
 

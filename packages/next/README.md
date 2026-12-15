@@ -14,10 +14,17 @@ Discard the old `sessionId` and message URL. Reconnect, find the expected tool w
 
 ## Homepage Markdown
 
-After upgrading, rerun `npx next-ai-ready init` to add the homepage handler to a
-required catch-all scaffold generated under the project-root `app/` directory.
-The command keeps existing handlers by default and skips the new route if a
-custom optional Markdown catch-all already serves the homepage.
+For a generated `app/%5Fai-ready/md/[...path]`, first check `routes` in a
+fresh `.next-ai-ready/graph.json`. If only localized homepages exist, use
+their Markdown URLs (for example, `/en.md`). A handler cannot add content for
+`/`. Skip this step if a root handler or optional catch-all already serves it.
+
+If `/` exists and needs a handler, try `pnpm exec next-ai-ready init` in
+a disposable copy after upgrading. Review the diff. If your normal build
+already generates the graph, keep your hooks and post-processing and take
+only the new `app/%5Fai-ready/md/route.ts`. For JavaScript, use `route.js`
+and remove the `: Request` annotation. Check that generation runs once and
+`/.md` returns the expected page.
 
 For a custom scaffold under `src/app/`, add the following handler next to the
 existing required Markdown catch-all at `src/app/%5Fai-ready/md/route.ts`.

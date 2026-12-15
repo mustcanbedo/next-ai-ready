@@ -13,7 +13,7 @@ tags:
   - installation
   - next.js
   - zod
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
 author: Luvattu 团队
 ---
 
@@ -32,7 +32,7 @@ author: Luvattu 团队
 pnpm add next-ai-ready
 ```
 
-如需首页 Markdown（`/.md`）和 MCP stdio，请将上面的安装命令换成 `pnpm add next-ai-ready@alpha`。要复现 12 月 12 日的发布版本，请固定安装 `next-ai-ready@0.1.0-alpha.25`。
+如需首页 Markdown（`/.md`）和 MCP stdio，请将上面的安装命令换成 `pnpm add next-ai-ready@alpha`。本地 stdio 还需执行 `pnpm add @modelcontextprotocol/sdk@^1`。只有 HTTP 需要 `mcp-handler`。要复现 12 月 12 日的发布版本，请固定安装 `next-ai-ready@0.1.0-alpha.25`。
 
 这会安装 meta 包，重新导出全部 API 并提供 CLI。
 
@@ -52,7 +52,7 @@ pnpm exec next-ai-ready doctor --score
 如需了解完整方案选择、生成端点、生产证据和部署检查，请继续阅读
 [Next.js App Router llms.txt 实战教程](./guides/nextjs-llms-txt)。
 
-> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。用 `npm view next-ai-ready dist-tags --json` 确认实时标签。
+> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.26`。用 `npm view next-ai-ready dist-tags --json` 确认实时标签。
 
 [2026 年 12 月 12 日的发布](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)将主包的 `alpha` 更新至 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。默认的 `init` 只配置知识平面。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
@@ -77,7 +77,8 @@ pnpm exec next-ai-ready doctor --score
 | 包 | 场景 |
 |----|------|
 | `zod@^4` | Actions（实际项目必需） |
-| `mcp-handler`、`@modelcontextprotocol/sdk` | MCP |
+| `@modelcontextprotocol/sdk` | MCP stdio 和 HTTP |
+| `mcp-handler` | 仅 MCP HTTP |
 | `next` | 仅 route handler — CLI 不需要 |
 
 消费者应用请只使用 **`next-ai-ready`** 的 CLI；`@next-ai-ready/next` 的 bin 供 monorepo 开发（C-01）。
@@ -107,12 +108,9 @@ npx next-ai-ready init
 - `app/%5Fai-ready/` — `llms.txt`、全文、页面 Markdown 与 AI JSON 路由 handler
 - 使用 `agentReadable: true` 的 `next.config` 接线；浏览器继续获得 HTML，Agent 可请求 Markdown
 
-`init` 还会在缺失时将 `next-ai-ready build` 加入 build 脚本。需要可调用 Actions、MCP、OpenAPI/工具路由与观测钩子时，再安装 Zod 并显式启用：
+`init` 还会在缺失时将 `next-ai-ready build` 加入 build 脚本。需要可调用的 Actions、MCP、OpenAPI 工具路由与观测钩子时，安装 Zod 并运行 `pnpm exec next-ai-ready init --with-capabilities`。
 
-```bash
-pnpm add zod@^4 @modelcontextprotocol/sdk mcp-handler
-pnpm exec next-ai-ready init --with-capabilities
-```
+升级到 `0.1.0-alpha.26` 前，请将[旧 SSE 客户端](./guides/mcp-integration)迁移到 Streamable HTTP，连接 `/api/mcp/mcp`。本地 stdio 和 REST 保持不变。使用 HTTP 示例前，请先在 npm 和锁文件中确认 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 都是 `0.1.0-alpha.26`。请勿将示例依赖组合用于原版 `0.1.0-alpha.25` 路由。
 
 `%5F` 是 `_` 的 URL 编码。Next.js 会把字面量目录 `app/_ai-ready/` 当作私有目录并排除在路由系统之外；`app/%5Fai-ready/` 才会正确提供 `/_ai-ready/*` URL。请勿重命名生成的目录。从 alpha.10 或更早版本升级时，请重新运行 `npx next-ai-ready init`，确认没有本地定制后再删除旧的 `app/_ai-ready/` 目录。
 

@@ -2,7 +2,7 @@
 
 > Luvattu helps developers verify AI agent tasks with the open-source next-ai-ready SDK, MCP tools and reproducible tests.
 
-<!-- Last updated: 2026-12-13 -->
+<!-- Last updated: 2026-12-15 -->
 
 ## Home
 
@@ -42,14 +42,14 @@
 
 ## Guides
 
-- [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
 - [How to add an MCP server to Next.js App Router](https://nextaiready.com/en/docs/guides/mcp-integration): Add local stdio and authenticated Streamable HTTP MCP endpoints to Next.js, then expose page search and explicitly public actions as tools.
-- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
-- [如何为 Next.js App Router 添加 MCP Server](https://nextaiready.com/zh/docs/guides/mcp-integration): 为 Next.js 添加本地 stdio 与经过鉴权的 Streamable HTTP MCP 端点，并将页面搜索和显式公开的 Action 暴露为工具。
-- [Next.js MDX content collections for AI-readable docs](https://nextaiready.com/en/docs/guides/mdx-content): Configure a local MDX content collection in Next.js, map files to routes, add useful frontmatter, and generate llms.txt, page Markdown, and JSON-LD.
 - [Add llms.txt and Markdown endpoints to Next.js App Router](https://nextaiready.com/en/docs/guides/nextjs-llms-txt): Add llms.txt and per-page Markdown to an existing Next.js App Router site. Keep the browser UI and verify all three public responses with curl.
-- [Nextra llms.txt and Markdown endpoint setup](https://nextaiready.com/en/docs/guides/nextra-ai-ready): Integrate next-ai-ready with a Nextra 4 App Router documentation site without replacing Nextra navigation, search, themes, or MDX rendering.
+- [如何为 Next.js App Router 添加 MCP Server](https://nextaiready.com/zh/docs/guides/mcp-integration): 为 Next.js 添加本地 stdio 与经过鉴权的 Streamable HTTP MCP 端点，并将页面搜索和显式公开的 Action 暴露为工具。
 - [为 Next.js App Router 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/nextjs-llms-txt): 为现有 Next.js App Router 站点添加 llms.txt 和逐页 Markdown，保留原有界面，并用 curl 验证三类公开响应。
+- [Install the Skill and verify an agent task](https://nextaiready.com/en/docs/guides/agent-task): Install the Next AI Ready Skill in Codex or Claude Code, then verify a read-only catalog search through HTTP and MCP in the local Demo Shop.
+- [安装 Skill 并验证一项 Agent 任务](https://nextaiready.com/zh/docs/guides/agent-task): 在 Codex 或 Claude Code 中安装 Next AI Ready Skill，并通过 HTTP 和 MCP 验证本地演示商店的只读商品搜索。
+- [Next.js MDX content collections for AI-readable docs](https://nextaiready.com/en/docs/guides/mdx-content): Configure a local MDX content collection in Next.js, map files to routes, add useful frontmatter, and generate llms.txt, page Markdown, and JSON-LD.
+- [Nextra llms.txt and Markdown endpoint setup](https://nextaiready.com/en/docs/guides/nextra-ai-ready): Integrate next-ai-ready with a Nextra 4 App Router documentation site without replacing Nextra navigation, search, themes, or MDX rendering.
 - [Add llms.txt and Markdown endpoints to Fumadocs](https://nextaiready.com/en/docs/guides/fumadocs-ai-ready): Reuse a Fumadocs content collection for llms.txt and per-page Markdown. Compare native AI routes with next-ai-ready and verify the page mapping.
 - [为 Fumadocs 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/fumadocs-ai-ready): 复用 Fumadocs 的 MDX 内容集合，生成 llms.txt 与逐页 Markdown。比较原生 AI 路由与 next-ai-ready，再验证页面映射。
 - [为 Nextra 4 添加 llms.txt 与 Markdown 端点](https://nextaiready.com/zh/docs/guides/nextra-ai-ready): 在不替换 Nextra 导航、搜索、主题和 MDX 渲染的前提下，将 next-ai-ready 接入 Nextra 4 App Router 文档站。

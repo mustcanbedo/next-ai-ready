@@ -27,6 +27,7 @@ export interface TacticsContext {
   cwd: string;
   config: AiReadyConfig | null;
   graphRaw: string | null;
+  emptyContent?: boolean;
 }
 
 async function fileExists(p: string): Promise<boolean> {
@@ -147,7 +148,9 @@ export async function evaluateTactics(ctx: TacticsContext): Promise<TacticResult
   }
 
   // K12 MDX pipeline
-  if (ctx.graphRaw) {
+  if (ctx.emptyContent) {
+    results.push(warn("K12", "K", "MDX → Markdown", "No indexed pages. Check content sources and rebuild."));
+  } else if (ctx.graphRaw) {
     results.push(pass("K12", "K", "MDX → Markdown", "Build compiled content into graph."));
   } else {
     results.push(fail("K12", "K", "MDX → Markdown", "No graph — content pipeline not run."));

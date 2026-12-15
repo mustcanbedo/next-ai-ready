@@ -4,6 +4,16 @@ Generate `llms.txt`, per-page Markdown and structured data from existing content
 
 Currently alpha. The default setup is Knowledge-only; agent actions and MCP are opt-in.
 
+## MCP transport migration / MCP 传输迁移
+
+**This version supports only Streamable HTTP for network MCP.** Local stdio and REST stay unchanged. If you use legacy SSE, upgrade to a client that supports Streamable HTTP, select that transport and keep your authentication settings. Replace `/api/mcp/sse` and `/api/mcp/message` with one URL on the same origin, `/api/mcp/mcp` by default or `<basePath>/mcp` for a custom prefix.
+
+Discard the old `sessionId` and message URL. Reconnect, find the expected tool with `tools/list`, then verify the output of a side-effect-free `tools/call` with known input. After authentication, old paths return HTTP 410 with `legacy_sse_removed` and the new path in `endpoint`. Some clients hide this response. The published `0.1.0-alpha.25` lacks this notice. A `text/event-stream` response is still valid with Streamable HTTP.
+
+**此版本的 MCP 网络入口只支持 Streamable HTTP。** stdio 和 REST 用法不变。旧 SSE 用户请升级到支持 Streamable HTTP 的客户端，切换传输方式并保留鉴权设置。将旧地址 `/api/mcp/sse` 和 `/api/mcp/message` 改为同一站点的单一地址，默认使用 `/api/mcp/mcp`，自定义前缀使用 `<basePath>/mcp`。
+
+丢弃旧 `sessionId` 和消息地址。重新连接，用 `tools/list` 核对工具名，再用 `tools/call` 给无副作用的测试工具传入已知输入，核对实际返回值。鉴权通过后，旧地址返回 HTTP 410，错误码为 `legacy_sse_removed`，`endpoint` 给出新路径。部分客户端不会显示错误正文。已发布的 `0.1.0-alpha.25` 不含这项提示。Streamable HTTP 仍可返回 `text/event-stream`。
+
 ```bash
 pnpm add next-ai-ready@alpha
 npx next-ai-ready init

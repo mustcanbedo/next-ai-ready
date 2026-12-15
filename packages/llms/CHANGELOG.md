@@ -1,5 +1,11 @@
 # @next-ai-ready/llms
 
+## 0.1.0-alpha.22
+
+### Patch Changes
+
+- e2d6ec4: Hide absolute build paths and unsafe source identifiers in public page AI JSON. Preserve relative source paths, citations and the private graph. Update the MCP package to depend on the patched renderer.
+
 ## 0.1.0-alpha.21
 
 ### Patch Changes

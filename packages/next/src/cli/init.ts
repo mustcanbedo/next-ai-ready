@@ -1,5 +1,7 @@
-import { mkdir, writeFile, readFile, access, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { lstat, mkdir, writeFile, readFile, access, readdir, realpath, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { AiReadyError } from "./errors.js";
 import { findConfigFile } from "./load-config.js";
 
 /**
@@ -21,16 +23,23 @@ interface FileSpec {
   contents: string;
 }
 
+const ACTION_ROUTE = "app/api/actions/[name]/route.ts";
+const MCP_ROUTE = "app/api/mcp/[transport]/route.ts";
 const ACTIONS_REGISTER = "../../../../actions/index";
 const MARKDOWN_DIRECTORY = "app/%5Fai-ready/md";
 const NESTED_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/[...path]/route.ts`;
 const ROOT_MARKDOWN_ROUTE = `${MARKDOWN_DIRECTORY}/route.ts`;
 const ROUTE_EXTENSIONS = ["ts", "js", "jsx", "tsx"];
 
-function buildFileSpecs(useTypeScript: boolean, withCapabilities: boolean, configRel: string): FileSpec[] {
+function buildFileSpecs(
+  useTypeScript: boolean,
+  withCapabilities: boolean,
+  configRel: string,
+  registeredExt?: "ts" | "mjs",
+): FileSpec[] {
   const actionsExt = useTypeScript ? "ts" : "mjs";
   const actionsRel = `actions/index.${actionsExt}`;
-  const registerImport = `import "${ACTIONS_REGISTER}.${actionsExt}";\n`;
+  const registerImport = `import "${ACTIONS_REGISTER}.${registeredExt ?? actionsExt}";\n`;
 
   const knowledgeFiles: FileSpec[] = [
     {
@@ -129,7 +138,7 @@ export const runtime = "nodejs";
 `,
     },
     {
-      relPath: "app/api/actions/[name]/route.ts",
+      relPath: ACTION_ROUTE,
       contents: `${registerImport}import { POST as handleAction } from "next-ai-ready/handlers/action";
 
 export async function POST(request: Request, context: any) {
@@ -140,7 +149,7 @@ export const runtime = "nodejs";
 `,
     },
     {
-      relPath: "app/api/mcp/[transport]/route.ts",
+      relPath: MCP_ROUTE,
       contents: `${registerImport}import { createAiReadyMcpHandler } from "next-ai-ready/handlers/mcp";
 
 let handlerPromise: ReturnType<typeof createAiReadyMcpHandler> | undefined;
@@ -157,7 +166,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return (await getHandler())(request);
+  // mcp-handler 1.0.6 attaches SSE cleanup to the first handler it creates.
+  const shared = await getHandler();
+  if (new URL(request.url).pathname === "/api/mcp/mcp") {
+    // A stateless Streamable HTTP transport can only handle one request.
+    return (await createAiReadyMcpHandler())(request);
+  }
+  return shared(request);
 }
 
 export async function DELETE(request: Request) {
@@ -212,6 +227,43 @@ export default defineActions([
   ];
 }
 
+// Compare only the generated layout. Permit edited double-quoted site fields and
+// content globs, but never ignore the actions line or evaluate a project config.
+function normalizeGeneratedSettings(source: string): string {
+  return source
+    .replace(/^ {4}(name|baseUrl|description): "(?:[^"\\\r\n]|\\.)*",$/gm, '    $1: "",')
+    .replace(/^ {2}content: \[\n(?: {4}"(?:[^"\\\r\n]|\\.)*",\n)* {2}\],$/m, '  content: [],');
+}
+
+// Full SHA-256 of the two MCP scaffolds shipped in 0.1.0-alpha.25.
+// A matching import alone cannot identify an unmodified route.
+const LEGACY_MCP_SHA256 = {
+  mjs: "bc51e91d35c3990e2639acd4b4c334606165a1b9dbe3a6136b72c1b29ccf2211",
+  ts: "e227a45c176ebc4b7864aff02199feb3229d905345bf9e195983627dffa897b9",
+};
+
+async function checkGeneratedRoutes(cwd: string, config: string, expected: "ts" | "mjs"): Promise<void> {
+  const other = expected === "ts" ? "mjs" : "ts";
+  const conflicts: string[] = [];
+  for (const { relPath, contents } of buildFileSpecs(other === "ts", true, config)) {
+    if (relPath !== ACTION_ROUTE && relPath !== MCP_ROUTE) continue;
+    const path = join(cwd, relPath);
+    const file = await lstat(path).catch(() => null);
+    if (!file?.isFile() || file.size > Buffer.byteLength(contents)) continue;
+    if (await hasRouteFile(dirname(path), ROUTE_EXTENSIONS.slice(1))) continue;
+    const source = await readFile(path, "utf8").catch(() => null);
+    if (source === contents || (relPath === MCP_ROUTE && source &&
+        createHash("sha256").update(source).digest("hex") === LEGACY_MCP_SHA256[other])) {
+      conflicts.push(relPath);
+    }
+  }
+  if (conflicts.length) {
+    throw new AiReadyError("action_route_mismatch",
+      `${config} expects actions/index.${expected}. Generated routes importing actions/index.${other}: ${conflicts.join(", ")}.`,
+      ["Review the intended action source and align the listed imports with the config before running init --with-capabilities again."]);
+  }
+}
+
 async function prefersTypeScript(cwd: string): Promise<boolean> {
   for (const name of ["next.config.ts", "tsconfig.json"]) {
     try {
@@ -240,9 +292,41 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   const skipped: string[] = [];
   const patched: string[] = [];
 
-  const useTypeScript = await prefersTypeScript(cwd);
+  let useTypeScript = await prefersTypeScript(cwd);
   const configFile = await findConfigFile(cwd) ?? (useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs");
-  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile);
+  // A first Next build can add tsconfig.json after a JS capability scaffold.
+  // Match static templates without loading project code, before writing any files.
+  let registeredExt: "ts" | "mjs" | undefined;
+  if (opts.withCapabilities && !opts.force && (configFile === "ai-ready.config.mjs" || configFile === "ai-ready.config.ts")) {
+    const current = await readFile(join(cwd, configFile), "utf8").catch(() => null);
+    const normalized = current && normalizeGeneratedSettings(current);
+    const matches = (ts: boolean) =>
+      normalized === normalizeGeneratedSettings(buildFileSpecs(ts, true, configFile)[0]!.contents);
+    const alternate = useTypeScript ? "mjs" : "ts";
+    const preferredExt = useTypeScript ? "ts" : "mjs";
+    const useAlternate = matches(!useTypeScript);
+    if (useAlternate || matches(useTypeScript)) {
+      const expected = useAlternate ? alternate : preferredExt;
+      const action = `actions/index.${expected}`;
+      const target = await stat(join(cwd, action)).catch(() => null);
+      if (!target?.isFile()) {
+        throw new AiReadyError("missing_action_source", `${configFile} requires ${action} to resolve to a regular file.`, [
+          `Restore ${action} from version control or a backup before running init --with-capabilities again.`,
+        ]);
+      }
+      await checkGeneratedRoutes(cwd, configFile, expected);
+    }
+    if (useAlternate) {
+      if (await exists(join(cwd, `actions/index.${preferredExt}`))) {
+        // Both entries exist. Change only imports in newly written routes.
+        registeredExt = alternate;
+      } else {
+        // A single bound entry also decides which scaffold to skip.
+        useTypeScript = !useTypeScript;
+      }
+    }
+  }
+  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile, registeredExt);
   const markdownDirectory = join(cwd, MARKDOWN_DIRECTORY);
   const existingMarkdownRoutes = await markdownCatchAlls(markdownDirectory);
 
@@ -390,6 +474,19 @@ function uniqueConfigBinding(source: string): string {
 // N-02: Patch package.json build scripts
 // ---------------------------------------------------------------------------
 
+// Workspace examples can call the CLI directly before pnpm has linked its bin.
+// Only accept a standalone invocation of the same installed entry point.
+async function runsLocalCli(cwd: string, build: string): Promise<boolean> {
+  const match = /^node[ \t]+(\.{1,2}\/[\w./@-]+\/dist\/cli\.js)[ \t]+build$/.exec(build.trim());
+  if (!match) return false;
+  try {
+    const entry = await realpath(join(cwd, "node_modules/next-ai-ready/dist/cli.js"));
+    return (await stat(entry)).isFile() && (await realpath(resolve(cwd, match[1]!))) === entry;
+  } catch {
+    return false;
+  }
+}
+
 async function patchPackageJson(cwd: string): Promise<string | null> {
   const pkgPath = join(cwd, "package.json");
   if (!(await exists(pkgPath))) return null;
@@ -401,7 +498,7 @@ async function patchPackageJson(cwd: string): Promise<string | null> {
 
   // Ensure `next-ai-ready build` runs before `next build`.
   const build = scripts.build ?? "";
-  if (!build.includes("next-ai-ready build")) {
+  if (!build.includes("next-ai-ready build") && !(await runsLocalCli(cwd, build))) {
     scripts.build = `next-ai-ready build && ${build || "next build"}`.trim();
     changed = true;
   }

@@ -322,7 +322,7 @@ async function main() {
     excludes: ["/llms.txt", "/llms-full.txt", "/openapi.json", "/tools.json"],
   });
   const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-  const expectedReleaseVersion = "0.1.0-alpha.25";
+  const expectedReleaseVersion = "0.1.0-alpha.26";
   for (const locale of ["en", "zh"]) {
     for (const slug of ["installation", "guides/mcp-integration", "guides/agent-task"]) {
       const route = `/${locale}/docs/${slug}`;

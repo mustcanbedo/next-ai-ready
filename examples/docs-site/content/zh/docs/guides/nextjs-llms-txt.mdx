@@ -20,7 +20,7 @@ tags:
   - llms.txt
   - markdown
   - tutorial
-updatedAt: '2026-12-03'
+updatedAt: '2026-12-15'
 author: Luvattu 团队
 ---
 
@@ -302,10 +302,12 @@ curl -i http://localhost:3000/about.md
 `llms.txt` 和 Markdown 首先解决 AI 系统发现、读取内容的问题。可调用 Action 是另一项生产
 决策。只有当 Agent 确实需要执行具体操作时再添加，并同时配置鉴权、输入校验和审计日志。
 
-在已经初始化的项目中显式启用：
+如果只生成 `llms.txt` 和 Markdown，可以跳过 MCP。示例 Action 需要 `zod@^4`。
+本地 stdio 除 CLI 外需要兼容的 `@modelcontextprotocol/sdk`，生成的 HTTP 路由还需要
+`mcp-handler`。先检查锁文件和版本约束，再补齐缺少的依赖。
+[MCP 接入指南](./mcp-integration) 中的 HTTP 依赖组合已在 `0.1.0-alpha.26` 验证。请先在 npm 和锁文件中确认 `next-ai-ready` 和它依赖的 `@next-ai-ready/next` 均为该版本。只更换 `@modelcontextprotocol/sdk` 和 `mcp-handler` 无法修复旧版 HTTP 路由。
 
 ```bash
-pnpm add zod@^4 @modelcontextprotocol/sdk mcp-handler
 pnpm exec next-ai-ready init --with-capabilities
 ```
 
@@ -330,8 +332,16 @@ curl -i http://localhost:3000/openapi.json
 curl -i http://localhost:3000/tools.json
 ```
 
-两个端点都应返回 `200` 和包含生成的公开 `ping` action 的 JSON。MCP 读取与调用验证请继续查看
-[MCP 接入指南](./mcp-integration)。
+两个端点都应返回 `200` 和包含生成的公开 `ping` action 的 JSON。
+
+MCP 需单独验证。实测已发布的 `0.1.0-alpha.25` 搭配 `@modelcontextprotocol/sdk@1.32.2`
+和 `mcp-handler@1.0.6` 时，`initialize` 返回 200，但 `notifications/initialized` 返回 500。
+`0.1.0-alpha.26` 仅支持 Streamable HTTP 网络连接。请升级旧 SSE 客户端，保留原鉴权设置，
+重新连接同站的默认路径 `/api/mcp/mcp`。
+
+该通知应返回 202。在同一端点用 `tools/list` 找到 `ping`，再用 `tools/call` 传入
+`{"name":"ping","arguments":{}}`，核对结果为 `{"ok":true,"echo":"pong"}`，且没有协议或工具错误。
+若已自定义 Action，请选自己的无副作用工具，用已知输入核对预期输出。
 
 ## 它不能保证什么
 

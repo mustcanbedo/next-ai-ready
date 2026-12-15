@@ -57,7 +57,10 @@ async function makeReadyDoctorProject(config = CONFIG) {
   const project = await makeProject(config);
   const { dir } = project;
   await mkdir(dirname(graphPath(dir)), { recursive: true });
-  await writeFile(graphPath(dir), JSON.stringify({ routes: {}, nodes: {} }), "utf8");
+  const page = { kind: "page", updatedAt: "2026-01-01", author: { name: "Doc" } };
+  await writeFile(graphPath(dir), JSON.stringify({ routes: { "/guide": "p" }, nodes: { p: page } }), "utf8");
+  await mkdir(join(dir, "app"), { recursive: true });
+  await writeFile(join(dir, "app", "page.tsx"), '<script type="application/ld+json" />', "utf8");
   await mkdir(dirname(publicRobotsTxtPath(dir)), { recursive: true });
   await writeFile(publicRobotsTxtPath(dir), "User-agent: *\nAllow: /\n", "utf8");
   for (const route of [ROUTE_STUBS.LLMS_TXT, ROUTE_STUBS.PAGE_MD]) {
@@ -104,6 +107,81 @@ describe("runDoctor()", () => {
           (diagnostic) => diagnostic.level === "ok" && diagnostic.message.includes("valid Knowledge-only setup"),
         ),
       ).toBe(true);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("warns about an empty content build until a matching page is indexed", async () => {
+    const { dir, cleanup } = await makeReadyDoctorProject();
+    try {
+      expect((await runBuild({ cwd: dir, silent: true })).routes).toBe(0);
+      const empty = await runDoctor({ cwd: dir, json: true });
+      expect(empty.errors).toBe(0);
+      expect(empty.warnings).toBe(1);
+      expect(empty.score).toBeLessThan(100);
+      expect(empty.report?.version).toBe("1");
+      expect(empty.report?.checks.filter((c) => c.id === "build-graph")).toEqual([
+        expect.objectContaining({ level: "warn", message: expect.stringMatching(/0 pages.*content.*build/) }),
+      ]);
+      expect(empty.report?.tactics?.find((t) => t.id === "K12")?.level).toBe("warn");
+      expect(empty.actionItems?.[0]).toContain("content");
+      await mkdir(join(dir, "content"));
+      await writeFile(join(dir, "content", "guide.mdx"), "# Guide\n\nStart here.");
+      expect((await runBuild({ cwd: dir, silent: true })).routes).toBe(1);
+      const built = await runDoctor({ cwd: dir, json: true });
+      expect(built.report?.checks.find((c) => c.id === "build-graph")?.level).toBe("ok");
+      expect(built.report?.tactics?.find((t) => t.id === "K12")?.level).toBe("pass");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([
+    ["default discovery", "", "warn"],
+    ["empty content list", "content: []", "ok"],
+    ["capabilities only", "actions: []", "ok"],
+    ["explicit content alongside capabilities", 'actions: [], content: ["docs/**/*.mdx"]', "warn"],
+    ["custom source without a rescan", 'contentSource: { scan() { throw Error("unexpected scan") } }', "warn"],
+    ["all static indexes disabled", "emit: { llmsTxt: false, llmsFullTxt: false, sitemapMd: false }", "ok"],
+    ["one static index disabled", "emit: { llmsTxt: false }", "warn"],
+  ])("checks empty graphs for %s", async (_name, options, expected) => {
+    const config = `export default { site: { name: "Doc", baseUrl: "https://doc.test" }, ${options} };`;
+    const { dir, cleanup } = await makeReadyDoctorProject(config);
+    try {
+      await writeFile(graphPath(dir), JSON.stringify({ routes: {}, nodes: {} }));
+      const result = await runDoctor({ cwd: dir, json: true });
+      expect(result.report?.checks.find((c) => c.id === "build-graph")?.level).toBe(expected);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("permits a capability route without configured content or actions", async () => {
+    const { dir, cleanup } = await makeReadyDoctorProject(
+      'export default { site: { name: "Tools", baseUrl: "https://tools.test" } };',
+    );
+    try {
+      await mkdir(dirname(join(dir, ROUTE_STUBS.TOOLS)), { recursive: true });
+      await writeFile(join(dir, ROUTE_STUBS.TOOLS), "export const runtime = 'nodejs';");
+      await writeFile(graphPath(dir), JSON.stringify({ routes: {}, nodes: {} }));
+      const result = await runDoctor({ cwd: dir, json: true });
+      expect(result.report?.checks.find((c) => c.id === "build-graph")?.level).toBe("ok");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each(["{", '{"routes":[],"nodes":{}}'])("distinguishes a malformed graph from a valid empty build (%s)", async (raw) => {
+    const { dir, cleanup } = await makeReadyDoctorProject();
+    try {
+      await writeFile(graphPath(dir), raw);
+      const result = await runDoctor({ cwd: dir, json: true });
+      expect(result.report?.checks.find((c) => c.id === "build-graph")).toMatchObject({
+        level: "warn",
+        message: expect.stringContaining("Invalid graph.json"),
+      });
+      expect(result.report?.tactics).toHaveLength(24);
     } finally {
       await cleanup();
     }
@@ -330,6 +408,25 @@ describe("runDoctor()", () => {
     try {
       const r = await runDoctor({ cwd: dir });
       expect(r.diagnostics.some((d) => d.level === "ok" && d.message.includes("withAiReady"))).toBe(true);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("checks for build text without predicting deployment or recommending a duplicate step", async () => {
+    const { dir, cleanup } = await makeReadyDoctorProject();
+    try {
+      await writeFile(join(dir, "package.json"), JSON.stringify({
+        scripts: { build: "node ../../packages/meta/dist/cli.js build" },
+      }));
+      const r = await runDoctor({ cwd: dir, json: true });
+      expect(r.report?.checks.find((c) => c.id === "build-script")).toMatchObject({
+        level: "warn",
+        message: expect.stringContaining("Check for a custom script or CI step"),
+      });
+      expect(r.report?.actionItems).toContain(
+        "Add `next-ai-ready build` only if no existing step generates AI artifacts.",
+      );
     } finally {
       await cleanup();
     }

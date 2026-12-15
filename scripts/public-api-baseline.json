@@ -287,7 +287,7 @@
         "./handlers/openapi": "44e1c66e536e6dbe116a505043237d9cda9716fd75160e6b3458e97f801592b8",
         "./handlers/tools": "ae579d4293ffef7ed2c3f666625776164d56f3df774c780bd5aa99b7cb7b65d5",
         "./handlers/action": "6ec5b9a918b385e734fcbec876ab8d1fa66b16e4ab91ee42a25a32142a50058f",
-        "./handlers/mcp": "b085f8a2a496f9fa0289266c16c678f944c9bbccc5d06ebf159e2e88c6e6719a",
+        "./handlers/mcp": "5c6217a597ec2c78c52506941c80f60adb69715046f51571a4fce7b400f31380",
         "./handlers/ai-plugin": "776adab9f0c18770da87dc30e6a69f31e13633abbc20fb5097cf9302bd75309d",
         "./hooks": "83a62872585b56c662d4c07882dd7546af0f5433e141d8a95360ad64cd75b251"
       }

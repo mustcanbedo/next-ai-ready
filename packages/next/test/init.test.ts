@@ -1,5 +1,6 @@
+import { createJiti } from "jiti";
 import { describe, expect, it } from "vitest";
-import { mkdtemp, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, mkdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInit } from "../src/cli/init.js";
@@ -108,6 +109,43 @@ describe("runInit()", () => {
     }
   });
 
+  it("reserves the first handler for SSE and isolates Streamable HTTP POSTs", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      await runInit({ cwd: dir, withCapabilities: true, silent: true });
+      await writeFile(join(dir, "actions/index.mjs"), "");
+      const stub = join(dir, "mcp.mjs");
+      await writeFile(stub, `
+let started = 0;
+let ready = 0;
+export async function createAiReadyMcpHandler() {
+  // Let competing factories finish first if the route skips awaiting the shared handler.
+  if (++started === 1) await Promise.resolve();
+  const id = String(++ready);
+  return () => new Response(id);
+}
+`);
+      const jiti = createJiti(import.meta.url, { alias: { "next-ai-ready/handlers/mcp": stub } });
+      const route = await jiti.import<Record<"GET" | "POST" | "DELETE", (request: Request) => Promise<Response>>>(
+        join(dir, "app/api/mcp/[transport]/route.ts"),
+      );
+      const invoke = async (method: keyof typeof route, target: string) =>
+        (await route[method](new Request(`http://localhost/api/mcp/${target}`, { method }))).text();
+
+      const [first, second] = await Promise.all([invoke("POST", "mcp"), invoke("POST", "mcp")]);
+      expect(first).not.toBe(second);
+      const sse = await invoke("GET", "sse");
+      expect(sse).toBe("1");
+      expect([first, second]).not.toContain(sse);
+      const later = await invoke("POST", "mcp?client=2");
+      expect([first, second, sse]).not.toContain(later);
+      expect(await invoke("POST", "message?sessionId=one")).toBe(sse);
+      expect(await invoke("DELETE", "mcp")).toBe(sse);
+    } finally {
+      await cleanup();
+    }
+  });
+
   it("upgrades an existing Knowledge-only config when capabilities are added later", async () => {
     const { dir, cleanup } = await makeTempProject();
     try {
@@ -144,6 +182,322 @@ describe("runInit()", () => {
       expect(enabled.patched).toContain("ai-ready.config.mjs (capabilities)");
       expect(await readFile(oldConfig, "utf8")).toContain('actions: "./actions/index.ts"');
       await expect(readFile(join(dir, "ai-ready.config.ts"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("keeps a generated JS action binding after Next adds tsconfig.json", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const action = join(dir, "actions/index.mjs");
+      const custom = "// user-defined action\n";
+      await writeFile(action, custom);
+      const repeated = await runInit(options);
+      expect(repeated.written).toEqual([]);
+      expect(repeated.patched).toEqual([]);
+      expect(repeated.skipped).toContain("actions/index.mjs");
+      await expect(readFile(join(dir, "actions/index.ts"))).rejects.toMatchObject({ code: "ENOENT" });
+      expect(await readFile(action, "utf8")).toBe(custom);
+
+      const route = "app/api/mcp/[transport]/route.ts";
+      await rm(join(dir, route));
+      expect((await runInit(options)).written).toEqual([route]);
+      expect(await readFile(join(dir, route), "utf8")).toContain("../../../../actions/index.mjs");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("keeps the generated binding when only literal site and content data change", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const config = join(dir, "ai-ready.config.mjs");
+      const original = await readFile(config, "utf8");
+      const renamed = original.replace("My Site", "Example Docs");
+      const updated = renamed.replace("https://example.com", "https://docs.example.org")
+        .replace("Replace this with a short description for AI search.", "SDK guide")
+        .replace(/ {2}content: \[[\s\S]*?\n {2}\],/, '  content: [\n    "docs/**/*.md",\n  ],');
+      for (const source of [renamed, updated]) {
+        await writeFile(config, source);
+        const result = await runInit(options);
+        expect(result.written).toEqual([]);
+        expect(result.patched).toEqual([]);
+        expect(result.skipped).toContain("actions/index.mjs");
+        expect(await readFile(config, "utf8")).toBe(source);
+        await expect(readFile(join(dir, "actions/index.ts"))).rejects.toMatchObject({ code: "ENOENT" });
+      }
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("does not interpret dynamic action bindings or execute project configuration", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const config = join(dir, "ai-ready.config.mjs");
+      const source = (await readFile(config, "utf8")).replace(
+        'actions: "./actions/index.mjs"', 'actions: (() => { throw new Error("never run"); })()',
+      );
+      await writeFile(config, source);
+      const result = await runInit(options);
+      expect(result.written).toEqual(["actions/index.ts"]);
+      expect(await readFile(config, "utf8")).toBe(source);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("still generates TypeScript capabilities for a new TS project", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const result = await runInit({ cwd: dir, withCapabilities: true, silent: true });
+      expect(result.written).toContain("actions/index.ts");
+      expect(result.written).not.toContain("actions/index.mjs");
+      expect(await readFile(join(dir, "ai-ready.config.ts"), "utf8")).toContain('actions: "./actions/index.ts"');
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("does not infer a JS binding from a custom config or an unrelated index.mjs", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const config = 'export default { actions: "./actions/index.ts" };\n';
+      await writeFile(join(dir, "ai-ready.config.mjs"), config);
+      await mkdir(join(dir, "actions"));
+      await writeFile(join(dir, "actions/index.mjs"), "// unrelated\n");
+      const result = await runInit({ cwd: dir, withCapabilities: true, silent: true });
+      expect(result.written).toContain("actions/index.ts");
+      expect(await readFile(join(dir, "actions/index.mjs"), "utf8")).toBe("// unrelated\n");
+      expect(await readFile(join(dir, "ai-ready.config.mjs"), "utf8")).toBe(config);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each(["mjs", "ts"])("uses the configured .%s entry to restore both routes when both actions exist", async (ext) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      const tsconfig = join(dir, "tsconfig.json");
+      if (ext === "ts") await writeFile(tsconfig, "{}");
+      await runInit(options);
+      if (ext === "ts") await rm(tsconfig);
+      else await writeFile(tsconfig, "{}");
+      const config = join(dir, `ai-ready.config.${ext}`);
+      const settings = (await readFile(config, "utf8")).replace("My Site", "Example Docs");
+      await writeFile(config, settings);
+      const js = join(dir, "actions/index.mjs");
+      const ts = join(dir, "actions/index.ts");
+      await writeFile(js, "// existing JS\n");
+      await writeFile(ts, "// existing TS\n");
+      const routes = ["app/api/actions/[name]/route.ts", "app/api/mcp/[transport]/route.ts"];
+      for (const route of routes) await rm(join(dir, route));
+      const result = await runInit(options);
+      expect(result.written).toEqual(routes);
+      expect(result.patched).toEqual([]);
+      for (const route of routes) {
+        expect(await readFile(join(dir, route), "utf8")).toContain(`import "../../../../actions/index.${ext}";`);
+      }
+      expect(await readFile(config, "utf8")).toBe(settings);
+      expect(await readFile(js, "utf8")).toBe("// existing JS\n");
+      expect(await readFile(ts, "utf8")).toBe("// existing TS\n");
+      expect((await runInit(options)).written).toEqual([]);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([
+    ["mjs", "mjs"], ["ts", "ts"], ["mjs", "ts"], ["ts", "mjs"],
+  ])("restores routes for the only bound action in a .%s config using .%s", async (configExt, ext) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      const marker = join(dir, "tsconfig.json");
+      const setHint = (ts: boolean) => ts ? writeFile(marker, "{}") : rm(marker, { force: true });
+      await setHint(configExt === "ts");
+      await runInit({ cwd: dir, silent: true });
+      await setHint(ext === "ts");
+      await runInit(options);
+      const config = join(dir, `ai-ready.config.${configExt}`);
+      const settings = await readFile(config, "utf8");
+      expect(settings).toContain(`actions: "./actions/index.${ext}"`);
+      const bound = join(dir, `actions/index.${ext}`);
+      await writeFile(bound, "// existing action\n");
+      await setHint(ext !== "ts");
+      const routes = ["app/api/actions/[name]/route.ts", "app/api/mcp/[transport]/route.ts"];
+      for (const route of routes) await rm(join(dir, route));
+      const result = await runInit(options);
+      expect(result.written).toEqual(routes);
+      expect(result.patched).toEqual([]);
+      for (const route of routes) {
+        expect(await readFile(join(dir, route), "utf8")).toContain(`import "../../../../actions/index.${ext}";`);
+      }
+      expect(await readFile(config, "utf8")).toBe(settings);
+      expect(await readFile(bound, "utf8")).toBe("// existing action\n");
+      const other = join(dir, ext === "ts" ? "actions/index.mjs" : "actions/index.ts");
+      await expect(readFile(other)).rejects.toMatchObject({ code: "ENOENT" });
+      expect((await runInit(options)).written).toEqual([]);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([
+    ["mjs", "actions/[name]", false], ["ts", "actions/[name]", false],
+    ["mjs", "mcp/[transport]", false], ["ts", "mcp/[transport]", false],
+    ["mjs", "mcp/[transport]", true], ["ts", "mcp/[transport]", true],
+  ] as const)("rejects mismatched .%s binding in %s (legacy %s) before writes", async (ext, route, legacy) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      if (ext === "ts") await writeFile(join(dir, "tsconfig.json"), "{}");
+      await runInit(options);
+      const other = ext === "ts" ? "mjs" : "ts";
+      await writeFile(join(dir, `actions/index.${other}`), "// unrelated entry\n");
+      const first = join(dir, "app/%5Fai-ready/llms-txt/route.ts");
+      await rm(first);
+      const path = join(dir, "app/api", route, "route.ts");
+      const correct = await readFile(path, "utf8");
+      let wrong = correct.replace(`actions/index.${ext}`, `actions/index.${other}`);
+      if (legacy) {
+        wrong = wrong.replace(/ {2}\/\/ mcp-handler[\s\S]*? {2}return shared\(request\);/, "  return (await getHandler())(request);");
+      }
+      await writeFile(path, wrong);
+      await expect(runInit(options)).rejects.toMatchObject({
+        code: "action_route_mismatch",
+        message: expect.stringContaining(`app/api/${route}/route.ts`),
+      });
+      await expect(readFile(first)).rejects.toMatchObject({ code: "ENOENT" });
+      expect(await readFile(path, "utf8")).toBe(wrong);
+      await writeFile(path, correct);
+      expect((await runInit(options)).written).toEqual(["app/%5Fai-ready/llms-txt/route.ts"]);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("leaves customized action registration routes for manual review", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      const route = join(dir, "app/api/mcp/[transport]/route.ts");
+      const custom = (await readFile(route, "utf8")).replace("actions/index.mjs", "actions/index.ts") + "// custom\n";
+      await writeFile(route, custom);
+      expect((await runInit(options)).written).toEqual([]);
+      expect(await readFile(route, "utf8")).toBe(custom);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([
+    ["mjs", "mjs", false], ["ts", "ts", false], ["mjs", "ts", true], ["ts", "mjs", true],
+  ] as const)("refuses to replace missing .%s action with .%s hint (other entry %s)", async (ext, hint, other) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const marker = join(dir, "tsconfig.json");
+      if (ext === "ts") await writeFile(marker, "{}");
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      const bound = join(dir, `actions/index.${ext}`);
+      const unrelated = join(dir, ext === "ts" ? "actions/index.mjs" : "actions/index.ts");
+      const route = join(dir, "app/api/mcp/[transport]/route.ts");
+      const first = join(dir, "app/%5Fai-ready/llms-txt/route.ts");
+      await rm(bound);
+      await rm(first);
+      await rm(route);
+      if (hint === "ts") await writeFile(marker, "{}");
+      else await rm(marker, { force: true });
+      if (other) await writeFile(unrelated, "// unrelated\n");
+
+      await expect(runInit(options)).rejects.toMatchObject({
+        code: "missing_action_source",
+        message: expect.stringContaining(`actions/index.${ext}`),
+        actionItems: [expect.stringContaining("version control or a backup")],
+      });
+      for (const file of [bound, first, route]) {
+        await expect(readFile(file)).rejects.toMatchObject({ code: "ENOENT" });
+      }
+      if (other) expect(await readFile(unrelated, "utf8")).toBe("// unrelated\n");
+      else await expect(readFile(unrelated)).rejects.toMatchObject({ code: "ENOENT" });
+
+      await writeFile(bound, "// recovered\n");
+      expect((await runInit(options)).written).toHaveLength(2);
+      expect(await readFile(route, "utf8")).toContain(`actions/index.${ext}`);
+      expect(await readFile(bound, "utf8")).toBe("// recovered\n");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each(["directory", "directory-link", "broken-link", "file-link"])(
+    "checks the generated action target before restoring routes (%s)",
+    async (kind) => {
+      const { dir, cleanup } = await makeTempProject();
+      try {
+        const options = { cwd: dir, withCapabilities: true, silent: true };
+        await runInit(options);
+        const bound = join(dir, "actions/index.mjs");
+        const route = join(dir, "app/api/mcp/[transport]/route.ts");
+        await writeFile(join(dir, "tsconfig.json"), "{}");
+        await writeFile(join(dir, "actions/index.ts"), "// unrelated\n");
+        await rm(bound);
+        await rm(route);
+        if (kind === "directory") {
+          await mkdir(bound);
+        } else if (kind === "directory-link") {
+          await mkdir(join(dir, "target"));
+          await symlink(join(dir, "target"), bound, "junction");
+        } else {
+          const target = join(dir, "source.mjs");
+          if (kind === "file-link") await writeFile(target, "// real source\n");
+          await symlink(target, bound, "file");
+        }
+        if (kind === "file-link") {
+          expect((await runInit(options)).written).toEqual(["app/api/mcp/[transport]/route.ts"]);
+          expect(await readFile(route, "utf8")).toContain("actions/index.mjs");
+          expect(await readFile(bound, "utf8")).toBe("// real source\n");
+        } else {
+          await expect(runInit(options)).rejects.toMatchObject({ code: "missing_action_source" });
+          await expect(readFile(route)).rejects.toMatchObject({ code: "ENOENT" });
+        }
+      } finally {
+        await cleanup();
+      }
+    },
+  );
+
+  it("leaves both existing entries alone when they conflict", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const options = { cwd: dir, withCapabilities: true, silent: true };
+      await runInit(options);
+      await writeFile(join(dir, "tsconfig.json"), "{}\n");
+      const js = join(dir, "actions/index.mjs");
+      const ts = join(dir, "actions/index.ts");
+      await writeFile(js, "// existing JS\n");
+      await writeFile(ts, "// existing TS\n");
+      const result = await runInit(options);
+      expect(result.written).toEqual([]);
+      expect(result.patched).toEqual([]);
+      expect(result.skipped).toContain("actions/index.ts");
+      expect(await readFile(js, "utf8")).toBe("// existing JS\n");
+      expect(await readFile(ts, "utf8")).toBe("// existing TS\n");
     } finally {
       await cleanup();
     }
@@ -287,6 +641,43 @@ describe("runInit()", () => {
       await cleanup();
     }
   });
+
+  it("preserves a direct build via the installed workspace CLI across repeated init", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const cwd = join(dir, "examples/ecommerce");
+      const meta = join(dir, "packages/meta");
+      await mkdir(join(cwd, "node_modules"), { recursive: true });
+      await mkdir(join(meta, "dist"), { recursive: true });
+      await writeFile(join(meta, "dist/cli.js"), "");
+      await symlink(meta, join(cwd, "node_modules/next-ai-ready"), "junction");
+      const build = "node ../../packages/meta/dist/cli.js build";
+      const file = join(cwd, "package.json");
+      await writeFile(file, JSON.stringify({ scripts: { build } }));
+      await runInit({ cwd, silent: true });
+      expect(JSON.parse(await readFile(file, "utf8")).scripts).toEqual({ build, typecheck: "tsc --noEmit" });
+      expect((await runInit({ cwd, silent: true })).patched).not.toContain("package.json");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each(["node ./other/dist/cli.js build", "echo node ./other/dist/cli.js build", "next build # node ./other/dist/cli.js build"])(
+    "does not treat a similar script as the installed CLI: %s",
+    async (build) => {
+      const { dir, cleanup } = await makeTempProject();
+      try {
+        await mkdir(join(dir, "other/dist"), { recursive: true });
+        await writeFile(join(dir, "other/dist/cli.js"), "");
+        const file = join(dir, "package.json");
+        await writeFile(file, JSON.stringify({ scripts: { build } }));
+        await runInit({ cwd: dir, silent: true });
+        expect(JSON.parse(await readFile(file, "utf8")).scripts.build).toBe("next-ai-ready build && " + build);
+      } finally {
+        await cleanup();
+      }
+    },
+  );
 
   it("does not double-patch package.json build script", async () => {
     const { dir, cleanup } = await makeTempProject();

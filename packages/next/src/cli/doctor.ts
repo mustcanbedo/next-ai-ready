@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { AI_BOTS, scanContent } from "@next-ai-ready/core";
+import { AI_BOTS, scanContent, type SemanticGraph, type SemanticNode } from "@next-ai-ready/core";
 import {
   buildActionsManifest,
 } from "@next-ai-ready/actions";
@@ -180,10 +180,27 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   }
 
   // 3. Build artifacts.
-  if (await fileExists(graphPath(cwd))) {
-    add(CHECK.BUILD_GRAPH, "ok", "Build artifact .next-ai-ready/graph.json present.", "Graph artifact");
-  } else {
+  const graphRaw = await readTextFile(graphPath(cwd));
+  const pageNodes = readGraphPages(graphRaw);
+  // Omitted globs use build's defaults, but a capability-only project need not index pages.
+  const expectsPages = config.content?.length !== 0 &&
+    (!hasCapabilityPlane || config.content !== undefined || config.contentSource !== undefined) &&
+    (config.emit?.llmsTxt !== false || config.emit?.llmsFullTxt !== false || config.emit?.sitemapMd !== false);
+  const emptyContent = expectsPages && pageNodes?.length === 0;
+
+  if (graphRaw === null) {
     add(CHECK.BUILD_GRAPH, "warn", "No graph.json yet. Run `next-ai-ready build` before deploying.", "Graph artifact");
+  } else if (pageNodes === null) {
+    add(CHECK.BUILD_GRAPH, "warn", "Invalid graph.json. Run `next-ai-ready build` again.", "Graph artifact");
+  } else if (emptyContent) {
+    add(
+      CHECK.BUILD_GRAPH,
+      "warn",
+      "graph.json indexes 0 pages. Check `content` globs or `contentSource`, then run `next-ai-ready build`.",
+      "Graph artifact",
+    );
+  } else {
+    add(CHECK.BUILD_GRAPH, "ok", "Build artifact .next-ai-ready/graph.json present.", "Graph artifact");
   }
 
   if (await fileExists(publicOpenApiPath(cwd))) {
@@ -244,12 +261,17 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
     const buildCmd = pkgJson.scripts?.build ?? "";
     const prebuildCmd = pkgJson.scripts?.prebuild ?? "";
     if (buildCmd.includes("next-ai-ready build") || prebuildCmd.includes("next-ai-ready build")) {
-      add(CHECK.BUILD_SCRIPT, "ok", "package.json build script includes next-ai-ready build.", "Build script");
+      add(
+        CHECK.BUILD_SCRIPT,
+        "ok",
+        'Found "next-ai-ready build" in build or prebuild text. Execution is not verified.',
+        "Build script",
+      );
     } else {
       add(
         CHECK.BUILD_SCRIPT,
         "warn",
-        'package.json build script does not include "next-ai-ready build" — AI artifacts won\'t be emitted on deploy.',
+        'No literal "next-ai-ready build" in build or prebuild. Check for a custom script or CI step that generates AI artifacts.',
         "Build script",
       );
     }
@@ -358,91 +380,89 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   }
 
   // 9. T-01 / T-06: Graph metadata quality (updatedAt, author).
-  const graphRaw = await readTextFile(graphPath(cwd));
-  if (graphRaw !== null) {
-    try {
-      const graph = JSON.parse(graphRaw) as {
-        routes?: Record<string, string>;
-        nodes?: Record<string, { kind?: string; updatedAt?: string; author?: { name: string } }>;
-      };
-      const pageNodeIds = Object.values(graph.routes ?? {});
-      const pageNodes = pageNodeIds
-        .map((id) => graph.nodes?.[id])
-        .filter((n): n is NonNullable<typeof n> => n?.kind === "page");
+  if (pageNodes && pageNodes.length > 0) {
+    const withUpdatedAt = pageNodes.filter((n) => n.updatedAt).length;
+    const withAuthor = pageNodes.filter((n) => n.author?.name).length;
+    const pctUpdated = Math.round((withUpdatedAt / pageNodes.length) * 100);
+    const pctAuthor = Math.round((withAuthor / pageNodes.length) * 100);
 
-      if (pageNodes.length > 0) {
-        const withUpdatedAt = pageNodes.filter((n) => n.updatedAt).length;
-        const withAuthor = pageNodes.filter((n) => n.author?.name).length;
-        const pctUpdated = Math.round((withUpdatedAt / pageNodes.length) * 100);
-        const pctAuthor = Math.round((withAuthor / pageNodes.length) * 100);
+    if (pctUpdated === 100) {
+      add(CHECK.GRAPH_UPDATED_AT, "ok", `All ${pageNodes.length} pages have updatedAt.`, "Page updatedAt");
+    } else if (pctUpdated > 0) {
+      add(
+        CHECK.GRAPH_UPDATED_AT,
+        "warn",
+        `${withUpdatedAt}/${pageNodes.length} pages (${pctUpdated}%) have updatedAt — missing pages reduce AI freshness signals (K6).`,
+        "Page updatedAt",
+      );
+    } else {
+      add(
+        CHECK.GRAPH_UPDATED_AT,
+        "warn",
+        `No pages have updatedAt — add it to frontmatter for better AI freshness signals (K6).`,
+        "Page updatedAt",
+      );
+    }
 
-        if (pctUpdated === 100) {
-          add(CHECK.GRAPH_UPDATED_AT, "ok", `All ${pageNodes.length} pages have updatedAt.`, "Page updatedAt");
-        } else if (pctUpdated > 0) {
-          add(
-            CHECK.GRAPH_UPDATED_AT,
-            "warn",
-            `${withUpdatedAt}/${pageNodes.length} pages (${pctUpdated}%) have updatedAt — missing pages reduce AI freshness signals (K6).`,
-            "Page updatedAt",
-          );
-        } else {
-          add(
-            CHECK.GRAPH_UPDATED_AT,
-            "warn",
-            `No pages have updatedAt — add it to frontmatter for better AI freshness signals (K6).`,
-            "Page updatedAt",
-          );
-        }
+    if (pctAuthor === 100) {
+      add(CHECK.GRAPH_AUTHOR, "ok", `All ${pageNodes.length} pages have author.`, "Page author");
+    } else if (pctAuthor > 0) {
+      add(
+        CHECK.GRAPH_AUTHOR,
+        "warn",
+        `${withAuthor}/${pageNodes.length} pages (${pctAuthor}%) have author — missing author reduces E-E-A-T signals (K6).`,
+        "Page author",
+      );
+    } else {
+      add(
+        CHECK.GRAPH_AUTHOR,
+        "warn",
+        "No pages have author — add it to frontmatter for better E-E-A-T signals (K6).",
+        "Page author",
+      );
+    }
 
-        if (pctAuthor === 100) {
-          add(CHECK.GRAPH_AUTHOR, "ok", `All ${pageNodes.length} pages have author.`, "Page author");
-        } else if (pctAuthor > 0) {
-          add(
-            CHECK.GRAPH_AUTHOR,
-            "warn",
-            `${withAuthor}/${pageNodes.length} pages (${pctAuthor}%) have author — missing author reduces E-E-A-T signals (K6).`,
-            "Page author",
-          );
-        } else {
-          add(
-            CHECK.GRAPH_AUTHOR,
-            "warn",
-            "No pages have author — add it to frontmatter for better E-E-A-T signals (K6).",
-            "Page author",
-          );
-        }
-
-        // T-02: JSON-LD helpers in app routes (R-03).
-        const usesJsonLd = await appUsesJsonLd(cwd);
-        if (usesJsonLd) {
-          add(
-            CHECK.JSON_LD,
-            "ok",
-            "App routes reference JSON-LD helpers (getPageJsonLd / pageJsonLd).",
-            "JSON-LD",
-          );
-        } else if (pageNodes.length > 0) {
-          add(
-            CHECK.JSON_LD,
-            "warn",
-            `${pageNodes.length} graph page(s) but no getPageJsonLd() / pageJsonLd usage in app/. Add structured data for AI search (K10).`,
-            "JSON-LD",
-          );
-        }
-      }
-    } catch {
-      // graph.json is malformed — the build-graph check already warns.
+    // T-02: JSON-LD helpers in app routes (R-03).
+    const usesJsonLd = await appUsesJsonLd(cwd);
+    if (usesJsonLd) {
+      add(
+        CHECK.JSON_LD,
+        "ok",
+        "App routes reference JSON-LD helpers (getPageJsonLd / pageJsonLd).",
+        "JSON-LD",
+      );
+    } else {
+      add(
+        CHECK.JSON_LD,
+        "warn",
+        `${pageNodes.length} graph page(s) but no getPageJsonLd() / pageJsonLd usage in app/. Add structured data for AI search (K10).`,
+        "JSON-LD",
+      );
     }
   }
 
   let tacticResults: TacticResult[] | undefined;
   let tacticScore: number | undefined;
   if (opts.score || opts.json) {
-    tacticResults = await evaluateTactics({ cwd, config, graphRaw });
+    tacticResults = await evaluateTactics({ cwd, config, graphRaw: pageNodes ? graphRaw : null, emptyContent });
     tacticScore = tacticsScore(tacticResults);
   }
 
   return finalize(diagnostics, checks, opts, config, tacticResults, tacticScore);
+}
+
+function readGraphPages(raw: string | null): SemanticNode[] | null {
+  if (raw === null) return null;
+  try {
+    const graph = JSON.parse(raw) as SemanticGraph;
+    if (!graph.routes || typeof graph.routes !== "object" || Array.isArray(graph.routes) ||
+        !graph.nodes || typeof graph.nodes !== "object" || Array.isArray(graph.nodes)) return null;
+    return Object.values(graph.routes)
+      .map((id) => graph.nodes[id])
+      .filter((node): node is SemanticNode => node?.kind === "page");
+  } catch {
+    return null;
+  }
 }
 
 function isBotExplicitlyBlocked(robotsTxt: string, botId: string): boolean {
@@ -544,11 +564,11 @@ const CHECK_FIXES: Partial<Record<string, string>> = {
   [CHECK.ACTIONS_LOAD]: "Fix `actions` path in config or register at least one `defineAction`.",
   [CHECK.ACTIONS_PUBLIC]: "Set `public: true` only on actions you intend agents to call.",
   [CHECK.ACTIONS_WHEN_TO_USE]: "Add `whenToUse` to every public action so agents pick the right tool.",
-  [CHECK.BUILD_GRAPH]: "Run `npx next-ai-ready build` before deploy.",
+  [CHECK.BUILD_GRAPH]: "Check `content` or `contentSource` and run `npx next-ai-ready build` before deploy.",
   [CHECK.BUILD_OPENAPI]: "Run `npx next-ai-ready build` to emit openapi.json.",
   [CHECK.ROUTE_STUBS]: "Run `npx next-ai-ready init` to scaffold app/%5Fai-ready handler stubs.",
   [CHECK.NEXT_CONFIG]: "Wrap next.config with `withAiReady()` from next-ai-ready (or @next-ai-ready/next).",
-  [CHECK.BUILD_SCRIPT]: 'Add `"prebuild": "next-ai-ready build"` (or include build in `build` script).',
+  [CHECK.BUILD_SCRIPT]: "Add `next-ai-ready build` only if no existing step generates AI artifacts.",
   [CHECK.ROBOTS_AI_BOTS]:
     "Run `next-ai-ready build`, or use `app/robots.ts` + `aiRobots()` and set `emit.robots: false`.",
   [CHECK.ROBOTS_STRATEGY]:

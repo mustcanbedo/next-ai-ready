@@ -15,6 +15,8 @@ export interface InitOptions {
   force?: boolean;
   /** Also scaffold Actions, MCP, capability routes, and observability hooks. */
   withCapabilities?: boolean;
+  /** Confirm no workflow requires a standalone SDK prebuild. */
+  mergePrebuild?: boolean;
   silent?: boolean;
 }
 
@@ -284,6 +286,8 @@ export interface InitResult {
 
 export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   const cwd = resolve(opts.cwd ?? process.cwd());
+  // Resolve script conflicts before writing any scaffold or config.
+  const writePackage = await planPackageJson(cwd, opts.mergePrebuild === true);
   const log = (msg: string) => {
     if (!opts.silent) console.log(`[next-ai-ready] ${msg}`);
   };
@@ -359,8 +363,10 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   // Patch existing project files (N-01, N-02).
   const configPatch = await patchNextConfig(cwd);
   if (configPatch) patched.push(configPatch);
-  const pkgPatch = await patchPackageJson(cwd);
-  if (pkgPatch) patched.push(pkgPatch);
+  if (writePackage) {
+    await writePackage();
+    patched.push("package.json");
+  }
 
   log(`wrote ${written.length} files, skipped ${skipped.length} existing`);
   if (skipped.length > 0) log(`(use --force to overwrite)`);
@@ -477,7 +483,7 @@ function uniqueConfigBinding(source: string): string {
 // Workspace examples can call the CLI directly before pnpm has linked its bin.
 // Only accept a standalone invocation of the same installed entry point.
 async function runsLocalCli(cwd: string, build: string): Promise<boolean> {
-  const match = /^node[ \t]+(\.{1,2}\/[\w./@-]+\/dist\/cli\.js)[ \t]+build$/.exec(build.trim());
+  const match = /^node[ \t]+((?![/-])(?:[\w./@-]+\/)?dist\/cli\.js)[ \t]+build(?:[ \t]+--silent)?$/.exec(build.trim());
   if (!match) return false;
   try {
     const entry = await realpath(join(cwd, "node_modules/next-ai-ready/dist/cli.js"));
@@ -487,9 +493,12 @@ async function runsLocalCli(cwd: string, build: string): Promise<boolean> {
   }
 }
 
-async function patchPackageJson(cwd: string): Promise<string | null> {
+async function planPackageJson(cwd: string, merge: boolean) {
   const pkgPath = join(cwd, "package.json");
-  if (!(await exists(pkgPath))) return null;
+  if (!(await exists(pkgPath))) {
+    if (merge) throw new AiReadyError("PREBUILD_CONFLICT", "Migration requires a package.json with an SDK prebuild.");
+    return null;
+  }
 
   const raw = await readFile(pkgPath, "utf8");
   const pkg = JSON.parse(raw) as Record<string, unknown>;
@@ -498,6 +507,32 @@ async function patchPackageJson(cwd: string): Promise<string | null> {
 
   // Ensure `next-ai-ready build` runs before `next build`.
   const build = scripts.build ?? "";
+  const command = "next-ai-ready build";
+  if (scripts.prebuild === command || merge) {
+    const post = scripts.postbuild ?? "";
+    if (typeof post !== "string" || /\bnext-ai-ready\s+build\b/.test(post) || await runsLocalCli(cwd, post)) {
+      throw new AiReadyError("PREBUILD_CONFLICT",
+        "Review postbuild before migrating. Another SDK build may run after the main command.",
+        ["Resolve the duplicate manually. No hooks were changed."]);
+    }
+    const prefix = command + " && ";
+    const inline = typeof build === "string" && build.startsWith(prefix);
+    const main = inline ? build.slice(prefix.length) : build;
+    const supported = typeof main === "string" && (main === "next build" || /^node \w[\w-]*\.[cm]?js$/.test(main));
+    const standalone = Object.entries(scripts).some(([name, value]) =>
+      name !== "prebuild" && (name === "preprebuild" || name === "postprebuild" || /\bprebuild\b/.test(value)));
+    if (!merge || !supported || standalone ||
+        (scripts.prebuild !== command && !(scripts.prebuild === undefined && inline))) {
+      throw new AiReadyError("PREBUILD_CONFLICT",
+        "Cannot safely merge prebuild. Hooks may be disabled, or the SDK may already run twice.",
+        ["Keep exactly one next-ai-ready build before the main build command.",
+         "Review CI first. Only if nothing requires prebuild separately, run init --merge-prebuild for an exact SDK hook with next build or a single local Node script. Otherwise reconcile manually."]);
+    }
+    if (scripts.prebuild === command) {
+      delete scripts.prebuild;
+      changed = true;
+    }
+  }
   if (!build.includes("next-ai-ready build") && !(await runsLocalCli(cwd, build))) {
     scripts.build = `next-ai-ready build && ${build || "next build"}`.trim();
     changed = true;
@@ -512,6 +547,5 @@ async function patchPackageJson(cwd: string): Promise<string | null> {
   if (!changed) return null;
 
   pkg.scripts = scripts;
-  await writeFile(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
-  return "package.json";
+  return () => writeFile(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
 }

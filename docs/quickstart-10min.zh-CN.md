@@ -108,7 +108,9 @@ OpenAPI 是可选能力，无需为消除此告警启用。
 
 ### 自愿反馈
 
-成功或失败都可以回原讨论，遇阻也可以到 [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a) 提问。发帖需登录，内容公开，无需申请接入协助。
+有原讨论时，成功或失败都可优先回原帖。有疑问可到 [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a) 提问。
+没有原讨论也没有疑问？如果你亲自跑完这些步骤，doctor 退出码为 0 且零错误，第 5 步四项响应均符合预期，可在 [General](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/general) 自愿分享结果。
+发帖需登录，内容公开。不会自动上传结果，无需申请接入协助。
 只写 SDK、Next.js 和包管理器版本、步骤、预期与实得。勿贴网址、路径、输入原文、
 命令日志、报告、密钥或个人与客户资料。不便公开就只留在本机。
 
@@ -127,6 +129,12 @@ OpenAPI 是可选能力，无需为消除此告警启用。
 详见 [MCP 说明](../packages/next/README.md)。
 
 ## 已有应用
+
+**只有 `src/app`、没有根目录 `app`？请先停下。** 确认所用 SDK 版本能保留原路由之前，不要运行 `init`。实测 `next-ai-ready@0.1.0-alpha.26` 会新建根目录 `app`，可能遮住原有路由。关闭静态 robots 输出也无法避免。
+
+**自行管理 robots.txt？** 安装或接入 SDK 前，先备份 `public/robots.txt` 和已有的 robots 路由。默认构建可能覆盖 `public/robots.txt` 或遮住路由。两者并存时，备份两处后只保留一个来源。
+
+自管规则时，接线后在已有的 `ai-ready.config.*` 中将 `emit.robots` 设为 `false`。没有 `emit` 时添加 `emit: { robots: false }`。首次运行 `next-ai-ready dev`、`next-ai-ready build` 或触发 SDK 的项目构建前，务必完成这一步。关闭写入不会删除已有文件。构建后，请核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
 
 适用于 Next.js 14.2+ 的 App Router，路由使用 Node.js 运行时，需要服务端。
 不支持静态导出或 Pages Router。先在干净副本里检查变更，保留原有命令和配置。

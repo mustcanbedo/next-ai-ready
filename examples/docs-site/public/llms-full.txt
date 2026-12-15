@@ -2800,7 +2800,15 @@ npx next-ai-ready init
 
 The scaffold supplies a runnable minimal App Router TypeScript app and starter MDX content. It does not pre-generate AI-ready config or handlers; the explicit `init` step adds that wiring after installation.
 
-**Option B — existing Next.js app:** run these commands from its root. Do not create a second app.
+**Option B — existing Next.js app:**
+
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` until you verify that your SDK version preserves your routes. In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that can hide existing routes. Disabling static robots output cannot prevent this.
+
+**Manage your own robots.txt?** Before installing or wiring the SDK, back up `public/robots.txt` and any robots route. The default build can overwrite `public/robots.txt` or mask a route. If both exist, keep one source after backing up both.
+
+For self-managed rules, once `ai-ready.config.*` exists, set `emit.robots` to `false` before the first `next-ai-ready dev`, `next-ai-ready build` or project build that runs the SDK. If `emit` is absent, add `emit: { robots: false }`. This does not remove existing files. After building, check the live `/robots.txt` response for your original rules and Sitemap directives.
+
+If safe to proceed, run these commands from the project root. Do not create a second app.
 
 ```bash
 pnpm add next-ai-ready
@@ -2889,7 +2897,7 @@ The setup is verified when:
 - `/docs/quickstart.md` returns `200` and `Content-Type: text/markdown`, with the `Quickstart Check`
   title and dependency-installation instructions. A recovery response containing `document_status: "not_found"`
   is not a successful page check, even when its status is `200`.
-- The normal browser request to `/` still returns your app's HTML, not Markdown.
+- Check that `/` returns `200` and `text/html` with the original homepage content. Stop immediately if you get a `404` or the original content is missing.
 
 If the Markdown page is missing, check its source file, content glob, graph route, handlers, and
 `withAiReady()` wiring. If links use the wrong hostname, correct `site.baseUrl` and rebuild.
@@ -6174,7 +6182,13 @@ npx next-ai-ready init
 
 **已有 Next.js App Router 项目：**
 
-在现有项目根目录执行，不需要重新创建应用：
+**只有 `src/app`、没有根目录 `app`？请先停下。** 确认所用 SDK 版本能保留原路由之前，不要运行 `init`。实测 `next-ai-ready@0.1.0-alpha.26` 会新建根目录 `app`，可能遮住原有路由。关闭静态 robots 输出也无法避免。
+
+**自行管理 robots.txt？** 安装或接入 SDK 前，先备份 `public/robots.txt` 和已有的 robots 路由。默认构建可能覆盖 `public/robots.txt` 或遮住路由。两者并存时，备份两处后只保留一个来源。
+
+自管规则时，接线后在已有的 `ai-ready.config.*` 中将 `emit.robots` 设为 `false`。没有 `emit` 时添加 `emit: { robots: false }`。首次运行 `next-ai-ready dev`、`next-ai-ready build` 或触发 SDK 的项目构建前，务必完成这一步。关闭写入不会删除已有文件。构建后，请核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
+
+确认可以继续后，在现有项目根目录执行，无需重新创建应用。
 
 ```bash
 pnpm add next-ai-ready
@@ -6204,7 +6218,7 @@ summary: 安装项目依赖并验证逐页 Markdown 输出。
 
 按 `ai-ready.config.mjs`、`ai-ready.config.js`、`ai-ready.config.ts` 的顺序，编辑第一个实际存在的文件。alpha.26 的 doctor 可能把脚手架生成的 `.ts` 显示为 `.mjs`，请以实际文件为准，不要另建第二份配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
 
-下面展示默认配置结构；`https://docs.example.com` 只是占位，必须替换：
+请按项编辑，不要整份替换配置。自管规则时保留 `emit.robots: false`。下面展示默认配置结构，`https://docs.example.com` 只是占位，必须替换：
 
 ```js
 import { defineConfig } from "next-ai-ready";
@@ -6269,7 +6283,7 @@ curl -i -H 'Accept: text/html' http://localhost:3000/
 
 - `/llms.txt` 返回 `200`，索引包含“快速接入检查”及生产域名下的正确页面链接。
 - `/docs/quickstart.md` 返回 `200`、`Content-Type: text/markdown`，正文包含“快速接入检查”和 `pnpm install`，而不是 `not_found` 恢复文档。仅有 `200` 不足以说明找到了内容。
-- 普通首页 `/` 仍返回原有 HTML，`Content-Type` 为 `text/html`。接入不会替换原有浏览器页面。
+- 确认首页 `/` 返回 `200` 和 `text/html`，并包含原页面正文。若返回 `404` 或原正文丢失，请立即停止。
 
 还可检查 `/llms-full.txt` 是否包含完整内容。部署后，参考 [生产站 HTTP 验证示例](./nextjs-llms-txt#查看生产案例)，用你的生产域名重复检查端点及链接。
 

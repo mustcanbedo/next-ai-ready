@@ -119,9 +119,13 @@ Do not enable capabilities just to silence this warning.
 
 ### Optional feedback
 
-You can reply in the original discussion with a success or failure, or ask a
-question in [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a).
-Posts are public and require sign-in. No support application is needed.
+If you have an original discussion, you can share success or failure there first.
+For questions, use [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a).
+No existing thread and no questions? If you ran the steps yourself, doctor exited 0 with
+no errors and all four responses matched step 5, you can share the result
+in [General](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/general).
+Posting is optional, public and requires sign-in. Your result is not posted automatically.
+No support application is needed.
 Share only the SDK, Next.js and package manager versions, step, expected result
 and actual result. Omit URLs, paths, raw input, command logs, reports, keys and
 personal or customer information. Keep anything private on your machine.
@@ -141,6 +145,12 @@ with bearer authentication. Verify initialization, the initialized notification
 (202), then `tools/list` and a read-only `ping` call. See the [MCP guide](../packages/next/README.md).
 
 ## Existing apps
+
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` until you verify that your SDK version preserves your routes. In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that can hide existing routes. Disabling static robots output cannot prevent this.
+
+**Manage your own robots.txt?** Before installing or wiring the SDK, back up `public/robots.txt` and any robots route. The default build can overwrite `public/robots.txt` or mask a route. If both exist, keep one source after backing up both.
+
+For self-managed rules, once `ai-ready.config.*` exists, set `emit.robots` to `false` before the first `next-ai-ready dev`, `next-ai-ready build` or project build that runs the SDK. If `emit` is absent, add `emit: { robots: false }`. This does not remove existing files. After building, check the live `/robots.txt` response for your original rules and Sitemap directives.
 
 Use an App Router project (Next.js 14.2+), Node.js route handlers and a server
 runtime. Static export and the Pages Router are unsupported. Review changes in

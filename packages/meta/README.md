@@ -36,25 +36,41 @@ Consumer apps should install only this package. Use focused subpaths in Next.js 
 import { withAiReady } from "next-ai-ready/config"
 ```
 
-```ts
-// app/robots.ts
-import { aiRobots } from "next-ai-ready/robots"
-```
+Choose one source for `/robots.txt`. The default SDK build writes
+`public/robots.txt` and can overwrite your own file. Back up existing rules and
+sitemap directives before making changes. `next-ai-ready init` sets up the
+build step without writing robots.txt.
+
+If you manage a static file or a dynamic route, disable SDK output **before
+the first SDK or project build, or before starting a development command
+that generates files**. `next-ai-ready dev` runs a build immediately. Set `robots: false` in the existing `emit`
+object or add `emit: { robots: false }` to the SDK config. This preserves an
+existing file. Keep your current source if you cannot migrate every directive.
+
+For the optional dynamic route below, adapt and verify the policy separately.
+The example does not merge your rules or sitemap directives. Move the backed-up
+static file out of `public/` before enabling the route. Never serve both at
+the same path.
 
 Keep AI search visible while opting out of model-training crawlers:
 
 ```ts
-export default aiRobots(
-  { name: "Acme", baseUrl: "https://acme.com" },
-  {
-    aiBots: {
-      search: "allow",
-      training: "disallow",
-      user: "allow",
-      other: "disallow",
+// app/robots.ts
+import { aiRobots } from "next-ai-ready/robots"
+
+export default function robots() {
+  return aiRobots(
+    { name: "Acme", baseUrl: "https://acme.com" },
+    {
+      aiBots: {
+        search: "allow",
+        training: "disallow",
+        user: "allow",
+        other: "disallow",
+      },
     },
-  },
-)
+  )
+}
 ```
 
 - `next-ai-ready` — authoring and build-time helpers

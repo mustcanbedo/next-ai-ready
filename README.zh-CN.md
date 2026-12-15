@@ -21,9 +21,18 @@
 
 默认流程只接入内容，不启动 MCP。需要用 12 月 12 日的发行版生成首页 Markdown（`/.md`）时，将第一行替换为 `pnpm add -E next-ai-ready@0.1.0-alpha.25`。已安装的项目跳过安装步骤，先核对锁定版本。
 
+**只有 `src/app`、没有根目录 `app`？请停在这里。** 不要运行 `next-ai-ready@0.1.0-alpha.26` 的 `init`。它会新建根目录 `app`，Next.js 可能因此忽略原路由，包括 `src/app/robots.ts` 或 `src/app/robots.js`。关闭静态 robots 生成也无法避免这个问题。
+
+**自行管理 robots.txt？** 先备份已有的 `public/robots.txt` 和动态路由（`app/robots.ts` 或 `app/robots.js`）。默认构建可能覆盖静态文件或遮住动态路由。两者并存时，两处都要备份，选定唯一来源，构建后核对 `/robots.txt` 的实际响应。
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
+```
+
+**自管 robots.txt 时**，在 `init` 后、首次运行 `next-ai-ready dev`、`next-ai-ready build` 或触发 SDK 的项目构建前，修改现有 `ai-ready.config.*`。没有 `emit` 时添加 `emit: { robots: false }`，已有时只将 `emit.robots` 设为 `false`。这不会删除已有静态文件。
+
+```bash
 # 添加或更新 content/**/*.mdx，然后执行：
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score

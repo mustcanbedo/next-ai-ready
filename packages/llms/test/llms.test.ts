@@ -292,6 +292,61 @@ describe("renderPageMarkdownRecovery()", () => {
 });
 
 describe("renderPageAiJson()", () => {
+  it("hides machine paths on every node without changing the graph or citations", async () => {
+    const graph = await makeGraph();
+    const route = "/docs/install";
+    const page = graph.nodes[graph.routes[route]!]!;
+    const nodes = [page, ...page.children!.map((id) => graph.nodes[id]!)];
+    expect(nodes.length).toBeGreaterThan(1);
+    for (const file of [
+      "/build/private/page.mdx", "  /build/private/page.mdx", "C:\\private\\page.mdx",
+      "d:/private/page.mdx", "C:private\\page.mdx", "\\\\server\\private\\page.mdx",
+      "\\\\?\\D:\\private\\page.mdx", "//server/private/page.mdx", "file:///private/page.mdx",
+      "FiLe:/private/page.mdx", "~/private/page.mdx", "../private/page.mdx",
+      "content/..\\private/page.mdx", "%2Fprivate%2Fpage.mdx", "content/%252e%252e/private",
+    ]) {
+      for (const node of nodes) node.source = { file, line: 7 };
+      const original = structuredClone(graph);
+      const data = renderPageAiJson(graph, route)!;
+      expect([data.page, ...data.children]).toEqual(
+        nodes.map((node) => ({ ...node, source: { file: "[redacted]", line: 7 } })),
+      );
+      expect(graph).toEqual(original);
+    }
+  });
+
+  it("redacts raw and escaped C0, DEL and C1 controls inside paths without blocking Unicode", async () => {
+    const graph = await makeGraph();
+    const route = "/docs/install";
+    const page = graph.nodes[graph.routes[route]!]!;
+    const child = graph.nodes[page.children![0]!]!;
+    for (let code = 0; code <= 0x9f; code++) {
+      if (code > 0x1f && code < 0x7f) continue;
+      const control = String.fromCharCode(code);
+      page.source.file = "docs/a" + control + "b.mdx";
+      child.source.file = "docs/a" + encodeURIComponent(control) + "b.mdx";
+      const data = renderPageAiJson(graph, route)!;
+      expect(data.page.source.file).toBe("[redacted]");
+      expect(data.children[0]!.source.file).toBe("[redacted]");
+    }
+    for (const file of ["docs/中文/mañana🌍.mdx", "docs/a\u00a0b.mdx", "docs/%E4%B8%AD%E6%96%87.mdx"]) {
+      page.source.file = file;
+      expect(renderPageAiJson(graph, route)!.page.source.file).toBe(file);
+    }
+  });
+
+  it("preserves safe project paths, including relative Windows paths", async () => {
+    const graph = await makeGraph();
+    const route = "/docs/install";
+    const page = graph.nodes[graph.routes[route]!]!;
+    page.source.file = "./content/指南/getting started.mdx";
+    for (const id of page.children!) graph.nodes[id]!.source.file = "content\\guide.mdx";
+    expect(renderPageAiJson(graph, route)).toEqual({
+      route, page, children: page.children!.map((id) => graph.nodes[id]),
+    });
+    expect(renderPageAiJson(graph, "/missing")).toBeNull();
+  });
+
   it("returns the page node plus all descendants", async () => {
     const graph = await makeGraph();
     const data = renderPageAiJson(graph, "/docs/install");

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { stagedMcpOverrides } from './first-call/http.mjs';
 import { assertTokenlessNpm, planPackage, writeFirstCallPlan } from './publish-trusted-alpha.mjs';
 
 const pack = (version) => ({ name: 'next-ai-ready', version, integrity: 'candidate' });
@@ -100,4 +101,19 @@ test('a skipped package uses the registry digest even when a same-version local 
   packed[1].version = '0.1.0-alpha.26';
   writeFileSync(join(dir, 'packages.json'), JSON.stringify(packed));
   await assert.rejects(select(), /Stale plan for @next-ai-ready\/next/);
+});
+
+test('scope the prerelease caret override to an unpublished MCP and LLMS pair', () => {
+  const mcp = { version: '0.1.0-alpha.33', source: 'file' };
+  const llms = { version: '0.1.0-alpha.22', filename: 'renderer.tgz', source: 'file' };
+  const pair = new Map([['@next-ai-ready/mcp', mcp], ['@next-ai-ready/llms', llms]]);
+  const dir = join(tmpdir(), 'staged');
+  assert.deepEqual(stagedMcpOverrides(pair, dir), {
+    '@next-ai-ready/mcp@0.1.0-alpha.33>@next-ai-ready/llms@^0.1.0-alpha.22': 'file:' + join(dir, llms.filename),
+  });
+  for (const [a, b] of [['registry', 'registry'], ['registry', 'file'], ['file', 'registry']]) {
+    mcp.source = a;
+    llms.source = b;
+    assert.deepEqual(stagedMcpOverrides(pair, dir), {});
+  }
 });

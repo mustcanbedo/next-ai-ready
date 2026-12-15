@@ -73,6 +73,17 @@ function inspect(cwd, dir, packed) {
   return { sdk: observed, cliSha256: sha(cli), generatorSha256: sha(files[0]), handlerSha256: sha(files[1]) };
 }
 
+// pnpm 9 treats MCP's workspace:^ edge separately from the exact LLMS
+// pins in the plugin and meta package. Scope it to the two staged archives.
+export function stagedMcpOverrides(packed, dir) {
+  const mcp = packed.get("@next-ai-ready/mcp");
+  const llms = packed.get("@next-ai-ready/llms");
+  if (mcp?.source !== "file" || llms?.source !== "file") return {};
+  return {
+    [`@next-ai-ready/mcp@${mcp.version}>@next-ai-ready/llms@^${llms.version}`]: "file:" + resolve(dir, llms.filename),
+  };
+}
+
 export async function prepare(cwd, args, report) {
   report.stage = "plan";
   assert(args[0] === "--planned" && args.length === 2, "Usage: node http.mjs --planned <pack directory>");
@@ -91,6 +102,7 @@ export async function prepare(cwd, args, report) {
     if (name === meta) install.dependencies[name] = spec;
     else install.pnpm.overrides[name + "@" + version] = spec;
   }
+  Object.assign(install.pnpm.overrides, stagedMcpOverrides(packed, dir));
   report.stage = "install";
   writeFileSync(join(cwd, "package.json"), JSON.stringify(install), { flag: "wx" });
   run(cwd, "pnpm", ["install", "--ignore-scripts", "--strict-peer-dependencies", "--no-frozen-lockfile",

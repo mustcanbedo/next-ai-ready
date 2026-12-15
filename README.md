@@ -19,6 +19,8 @@
 
 ## Start in 10 minutes
 
+The default setup generates content files without starting MCP. For homepage Markdown (`/.md`) on the December 12 release, replace the first line with `pnpm add -E next-ai-ready@0.1.0-alpha.25`. If already installed, skip the add step and check your locked version.
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
@@ -26,8 +28,6 @@ pnpm exec next-ai-ready init
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
-
-For homepage Markdown (`/.md`) and MCP over stdio, use `pnpm add next-ai-ready@alpha` in place of the untagged install. To reproduce the December 12 release, pin `next-ai-ready@0.1.0-alpha.25`.
 
 The basic setup is complete when `doctor` reports **0 errors** and `public/llms.txt` lists your content. The generated discovery and Markdown endpoints run alongside your existing UI.
 
@@ -85,7 +85,7 @@ From the same Next.js app, with zero changes to your UI, you get:
 | `/<route>.md`, `/<route>.ai.json` | Retrieval, RAG, AI ingestion |
 | JSON-LD (`Article`, `FAQPage`, `WebPage`, `BreadcrumbList`) | Search engines, AI search |
 | `/openapi.json`, `/tools.json`, `/.well-known/ai-plugin.json` | Agents, OpenAPI consumers |
-| `/api/mcp/mcp` (MCP server)         | MCP clients (Claude Desktop, Cursor, agents) |
+| `/api/mcp/mcp` (opt-in HTTP route)         | MCP clients (Claude Desktop, Cursor, agents) |
 | `/robots.txt` (explicit AI-bot policy) | AI crawlers |
 
 ### Keep AI search visible without opting into training
@@ -166,25 +166,19 @@ export default defineAction({
 })
 ```
 
-```bash
-pnpm add next-ai-ready
-npx next-ai-ready init     # scaffold the Knowledge Plane
-npx next-ai-ready build    # emit llms.txt, sitemap.md, graph, OpenAPI, tools, robots
-npx next-ai-ready doctor   # validate config, action exposure, route wiring (CI-friendly)
-npx next-ai-ready audit https://example.com/about  # verify the deployed page agents receive
-npx next-ai-ready audit https://example.com/about --version 2 --json  # five-dimensional report
-npx next-ai-ready audit https://example.com/about --version 3 --json  # three-plane strict preflight
-npx next-ai-ready mcp      # run an MCP server over stdio (Claude Desktop / Cursor)
-```
-
-When you need Actions and MCP, install their runtime peers and opt in:
+Optional audit examples for a deployed page:
 
 ```bash
-pnpm add zod@^4 @modelcontextprotocol/sdk mcp-handler
-npx next-ai-ready init --with-capabilities
+pnpm exec next-ai-ready audit https://example.com/about  # verify the deployed page agents receive
+pnpm exec next-ai-ready audit https://example.com/about --version 2 --json  # five-dimensional report
+pnpm exec next-ai-ready audit https://example.com/about --version 3 --json  # three-plane strict preflight
 ```
 
-Then run `next build` to expose the generated discovery, retrieval, and capability interfaces.
+**Local stdio.** Check the installed version first. In our [two-version test](https://luvattu.com/research/mcp-stdio#replay), `0.1.0-alpha.22` disconnected during initialization and `0.1.0-alpha.25` completed a tool call. Install a compatible `@modelcontextprotocol/sdk` alongside `next-ai-ready`. Local stdio does not require `mcp-handler`. Build the graph first, then run `pnpm exec next-ai-ready mcp` from the project root.
+
+**Optional actions and HTTP.** The sample action uses Zod 4. The HTTP route requires both `@modelcontextprotocol/sdk` and `mcp-handler`. Check your lockfile and peer requirements before adding missing dependencies. Run `pnpm exec next-ai-ready init --with-capabilities`, review the action and any existing route, then rebuild the graph and Next.js app.
+
+**Moving from legacy SSE.** The unreleased candidate requires [Streamable HTTP](https://nextaiready.com/en/docs/guides/mcp-integration) for network clients. Upgrade SSE-only clients and reconnect to the same site at the default path `/api/mcp/mcp` with your existing credentials. With `@modelcontextprotocol/sdk@1.32.2` and `mcp-handler@1.0.6`, published `0.1.0-alpha.25` returned 200 for `initialize` but 500 for `notifications/initialized`. The candidate returned 202 for the notification. Verify that response, then use `tools/list` and `tools/call` to check the result of a read-only tool.
 
 Opt in to Markdown content negotiation in `next.config.mjs`:
 
@@ -260,7 +254,7 @@ Install only `next-ai-ready` in consumer apps. The `alpha.25` repository candida
 
 - ✅ **Knowledge plane** — MDX → semantic graph → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **Capability plane** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`
-- ✅ **MCP server** — actions as tools, pages as resources, and locale-aware, CJK-friendly `list_pages` / `get_page` / `search_pages` discovery (HTTP + stdio)
+- ✅ **MCP server** — actions as tools, pages as resources, and locale-aware, CJK-friendly `list_pages` / `get_page` / `search_pages` discovery (stdio tested separately, HTTP candidate unreleased)
 - ✅ **Shared retrieval** — one replaceable `PageSearchProvider` powers MCP and HTTP actions, so ranking cannot drift between protocols
 - ✅ **Dev tooling** — `build` / `init` / `doctor` / versioned `audit` / `mcp` CLIs, `robots.txt`, analytics hooks
 - ✅ **Docs site** — live at [nextaiready.com](https://nextaiready.com/en) ([source](./examples/docs-site))

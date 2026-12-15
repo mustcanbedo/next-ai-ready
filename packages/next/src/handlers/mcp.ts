@@ -36,14 +36,15 @@ export interface AiReadyMcpOptions {
  * every public action registered as a tool and (optionally) every page as a
  * resource.
  *
- * Thin adapter per ADR-008: the wire protocol, session handling and SSE all
- * live in `mcp-handler` — we only map our registry onto the server. The route
- * stub at `app/api/mcp/[transport]/route.ts` does:
+ * Use Streamable HTTP at `<basePath>/mcp`. The legacy SSE transport is
+ * retired. Streamable HTTP responses may still use `text/event-stream`.
+ * The returned handler can be reused across requests.
+ * For example, in `app/api/mcp/[transport]/route.ts`:
  *
  *   import "@/actions";
  *   import { createAiReadyMcpHandler } from "@next-ai-ready/next/handlers/mcp";
  *   const handler = await createAiReadyMcpHandler();
- *   export { handler as GET, handler as POST };
+ *   export { handler as GET, handler as POST, handler as DELETE };
  *
  * **Authentication (R-01):** In production (`NODE_ENV === "production"`), the
  * handler requires a `NEXT_AI_READY_MCP_TOKEN` env var and validates incoming
@@ -59,23 +60,50 @@ export async function createAiReadyMcpHandler(opts: AiReadyMcpOptions = {}): Pro
   const graph = opts.resources === false ? undefined : await loadGraph().catch(() => undefined);
   const basePath = opts.basePath ?? "/api/mcp";
 
-  const innerHandler = createMcpHandler(
-    (server) => {
-      registerAiReady(server as unknown as McpServerLike, { graph, searchProvider: opts.searchProvider });
-    },
-    undefined,
-    { basePath },
-  );
+  const root = basePath.replace(/\/$/, "");
+  const httpPath = root + "/mcp";
+  const createHandler = () =>
+    createMcpHandler(
+      (server) => {
+        registerAiReady(server as unknown as McpServerLike, { graph, searchProvider: opts.searchProvider });
+      },
+      undefined,
+      { basePath, disableSse: true },
+    );
 
-  // Wrap with auth gate (R-01).
+  // Each mcp-handler 1.0.6 adapter owns a single-use stateless HTTP transport.
+  const shared = createHandler();
+  let usedHttp = false;
   const authFn = opts.auth === false ? undefined : (opts.auth ?? mcpAuthGate);
 
-  if (!authFn) return innerHandler;
-
   return async (req: Request): Promise<Response> => {
-    const deny = await authFn(req);
-    if (deny) return deny;
-    return innerHandler(req);
+    if (authFn) {
+      const deny = await authFn(req);
+      if (deny) return deny;
+    }
+    const { pathname } = new URL(req.url);
+    if (pathname !== httpPath) {
+      // Stop legacy requests before the adapter can attempt Redis setup.
+      const path = pathname.replace(/\/$/, "");
+      if (path === root + "/sse" || path === root + "/message") {
+        return Response.json(
+          {
+            ok: false,
+            code: "legacy_sse_removed",
+            message: `Use Streamable HTTP at ${httpPath}.`,
+            endpoint: httpPath,
+          },
+          { status: 410, headers: { "cache-control": "no-store" } },
+        );
+      }
+      return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
+    }
+    if (req.method === "POST") {
+      if (usedHttp) return createHandler()(req);
+      // Claim before dispatch, even if this request fails or overlaps another.
+      usedHttp = true;
+    }
+    return shared(req);
   };
 }
 
@@ -89,8 +117,10 @@ async function importMcpHandler() {
     return transport;
   } catch (cause) {
     throw new Error(
-      "[next-ai-ready] The MCP HTTP handler could not load the optional `mcp-handler` package. " +
-        "Check the installation: `npm i mcp-handler @modelcontextprotocol/sdk`.",
+      "[next-ai-ready] Could not load createMcpHandler from `mcp-handler`. " +
+        "Inspect the cause and check installed versions and peer dependencies before making changes. " +
+        "Use your project's package manager and keep its lockfile. " +
+        "Tested example: `mcp-handler@1.0.6` with `@modelcontextprotocol/sdk@1.32.2`.",
       { cause },
     );
   }

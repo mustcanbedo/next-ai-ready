@@ -42,7 +42,11 @@ jobs:
       - name: Pack release artifacts
         run: node scripts/publish-trusted-alpha.mjs pack "$RUNNER_TEMP/npm-alpha"
       - name: Verify npm environment, tarballs and registry plan without publishing
-        run: node scripts/publish-trusted-alpha.mjs preflight "$RUNNER_TEMP/npm-alpha"
+        run: node scripts/publish-trusted-alpha.mjs preflight "$RUNNER_TEMP/npm-alpha" --first-call-plan
+      - name: Verify the first read-only MCP call against the preflight plan
+        run: node scripts/first-call/verify.mjs --planned "$RUNNER_TEMP/npm-alpha"
+      - name: Verify the generated MCP route against the same plan
+        run: node scripts/first-call/http.mjs --planned "$RUNNER_TEMP/npm-alpha"
       - uses: actions/upload-artifact@v4
         with:
           name: npm-alpha

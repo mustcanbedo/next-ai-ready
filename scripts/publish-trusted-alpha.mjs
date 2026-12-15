@@ -1,3 +1,4 @@
+/* global process, console, URL, fetch, AbortSignal, Buffer */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -129,7 +130,15 @@ function assertNpmVersion() {
     'npm CLI 11.5.1 or newer required');
 }
 
-async function main([mode, location]) {
+// Keep the preflight projection beside the upload directory. The publisher still reads packages.json.
+export function writeFirstCallPlan(dir, packed, plans) {
+  const rows = plans.map(({ name, version, publish, integrity }, i) => ({
+    name, version, publish, integrity, packedIntegrity: packed[i].integrity,
+  }));
+  writeFileSync(resolve(dir) + '.first-call.json', JSON.stringify(rows) + '\n', { flag: 'wx' });
+}
+
+async function main([mode, location, option]) {
   assert(location && ['pack', 'preflight', 'publish'].includes(mode), 'Expected pack|preflight|publish and an artifact directory');
   const dir = resolve(location);
   const manifests = sourceManifests();
@@ -156,6 +165,7 @@ async function main([mode, location]) {
   for (const item of packed) assert.deepEqual(readTarball(dir, item.filename), item);
   const plans = await Promise.all(packed.map(async (item) => ({ ...item, ...planPackage(item, await getPackument(item)) })));
   if (mode === 'preflight') {
+    if (option === '--first-call-plan') writeFirstCallPlan(dir, packed, plans);
     for (const item of plans) {
       console.log(`${item.name}@${item.version}: ${item.publish ? 'would publish to alpha' : 'already on alpha'} (latest ${item.latest})`);
     }

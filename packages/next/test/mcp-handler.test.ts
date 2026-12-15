@@ -38,13 +38,16 @@ describe("createAiReadyMcpHandler", () => {
       },
     },
     { scenario: "has no factory", load: () => ({ createMcpHandler: undefined }) },
-  ])("reports the installation command when the HTTP transport $scenario", async ({ load }) => {
+  ])("reports peer checks and preserves the cause when the HTTP transport $scenario", async ({ load }) => {
     vi.doMock("mcp-handler", load);
     try {
-      await expect(createAiReadyMcpHandler()).rejects.toMatchObject({
-        message: expect.stringContaining("npm i mcp-handler @modelcontextprotocol/sdk"),
-        cause: expect.any(Error),
-      });
+      const failure = await createAiReadyMcpHandler().catch((error: unknown) => error);
+      expect(failure).toMatchObject({ cause: expect.any(Error) });
+      for (const detail of ["cause", "createMcpHandler", "peer dependencies", "package manager",
+        "lockfile", "Tested example", "mcp-handler@1.0.6", "@modelcontextprotocol/sdk@1.32.2"]) {
+        expect(failure.message).toContain(detail);
+      }
+      expect(failure.message).not.toMatch(/npm i |--force|--legacy-peer-deps/);
     } finally {
       vi.doUnmock("mcp-handler");
     }

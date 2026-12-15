@@ -19,6 +19,8 @@
 
 ## 10 分钟开始
 
+默认流程只接入内容，不启动 MCP。需要用 12 月 12 日的发行版生成首页 Markdown（`/.md`）时，将第一行替换为 `pnpm add -E next-ai-ready@0.1.0-alpha.25`。已安装的项目跳过安装步骤，先核对锁定版本。
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
@@ -26,8 +28,6 @@ pnpm exec next-ai-ready init
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
-
-如需首页 Markdown（`/.md`）和 MCP stdio，请将上面的安装命令换成 `pnpm add next-ai-ready@alpha`。要复现 12 月 12 日的发布版本，请固定安装 `next-ai-ready@0.1.0-alpha.25`。
 
 当 `doctor` 显示 **0 个错误**，且 `public/llms.txt` 已列出你的内容时，基础接入即完成。生成的发现与 Markdown 入口会与现有 UI 并行工作。
 
@@ -84,7 +84,7 @@ SEO 为浏览器和搜索引擎优化你的网站。
 | `/<route>.md`、`/<route>.ai.json` | 检索、RAG、AI 数据摄取   |
 | JSON-LD（`Article`、`FAQPage`、`WebPage`、`BreadcrumbList`） | 搜索引擎、AI 搜索 |
 | `/openapi.json`、`/tools.json`、`/.well-known/ai-plugin.json` | Agent、OpenAPI 消费者 |
-| `/api/mcp/mcp`（MCP 服务器）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
+| `/api/mcp/mcp`（按需启用的 HTTP 路由）        | MCP 客户端（Claude Desktop、Cursor、Agent） |
 | `/robots.txt`（显式 AI 爬虫策略）| AI 爬虫 |
 
 ### 允许 AI 搜索，但不开放模型训练
@@ -163,25 +163,19 @@ export default defineAction({
 })
 ```
 
-```bash
-pnpm add next-ai-ready
-npx next-ai-ready init     # 生成知识平面配置与路由
-npx next-ai-ready build    # 产出 llms.txt、sitemap.md、语义图、OpenAPI、tools、robots
-npx next-ai-ready doctor   # 验证配置、action 暴露规则、路由接线（CI 友好）
-npx next-ai-ready audit https://example.com/about  # 验证 Agent 实际收到的线上页面
-npx next-ai-ready audit https://example.com/about --version 2 --json  # 五维审计报告
-npx next-ai-ready audit https://example.com/about --version 3 --json  # 三平面严格预检
-npx next-ai-ready mcp      # 通过 stdio 运行 MCP 服务器（Claude Desktop / Cursor）
-```
-
-需要 Actions 与 MCP 时，再安装运行时 peer dependencies 并显式启用：
+如需审计已部署页面，可参考以下示例。
 
 ```bash
-pnpm add zod@^4 @modelcontextprotocol/sdk mcp-handler
-npx next-ai-ready init --with-capabilities
+pnpm exec next-ai-ready audit https://example.com/about  # 验证 Agent 实际收到的线上页面
+pnpm exec next-ai-ready audit https://example.com/about --version 2 --json  # 五维审计报告
+pnpm exec next-ai-ready audit https://example.com/about --version 3 --json  # 三平面严格预检
 ```
 
-然后运行 `next build`，暴露生成的发现、读取与能力接口。
+**本地 stdio。** 先检查已安装的版本。在[两版对照实测](https://luvattu.com/zh/research/mcp-stdio#replay)中，`0.1.0-alpha.22` 在初始化时断连，`0.1.0-alpha.25` 完成了工具调用。除 `next-ai-ready` 外，还需安装兼容的 `@modelcontextprotocol/sdk`。本地 stdio 无需 `mcp-handler`。先构建内容图，再从项目根目录运行 `pnpm exec next-ai-ready mcp`。
+
+**按需启用 Action 和 HTTP。** 示例 Action 使用 Zod 4。HTTP 路由同时需要 `@modelcontextprotocol/sdk` 和 `mcp-handler`。先检查锁文件和版本约束，再补齐缺少的依赖。执行 `pnpm exec next-ai-ready init --with-capabilities`，检查动作和已有路由，再重新构建内容图与 Next.js 应用。
+
+**从旧 SSE 迁移。** 未发布的候选版仅支持 [Streamable HTTP](https://nextaiready.com/zh/docs/guides/mcp-integration) 网络连接。请升级只支持旧 SSE 的客户端，沿用原鉴权设置，连接同站的默认路径 `/api/mcp/mcp`。实测搭配 `@modelcontextprotocol/sdk@1.32.2` 和 `mcp-handler@1.0.6` 时，已发布的 `0.1.0-alpha.25` 对 `initialize` 返回 200，对 `notifications/initialized` 返回 500。候选版的通知返回 202。先核对该状态，再用 `tools/list` 和 `tools/call` 检查只读工具的返回值。
 
 在 `next.config.mjs` 中显式启用 Markdown 内容协商：
 
@@ -257,7 +251,7 @@ registerAiHooks({
 
 - ✅ **知识平面** — MDX → 语义图 → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **能力平面** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`
-- ✅ **MCP 服务器** — action 作为工具、页面作为资源，并提供支持 locale 过滤和中文检索的 `list_pages` / `get_page` / `search_pages` 页面发现（HTTP + stdio）
+- ✅ **MCP 服务器** — action 作为工具、页面作为资源，并提供支持 locale 过滤和中文检索的 `list_pages` / `get_page` / `search_pages` 页面发现（stdio 单独验证，HTTP 候选尚未发布）
 - ✅ **统一检索层** — MCP 与 HTTP Action 共用可替换的 `PageSearchProvider`，避免不同协议的排序结果漂移
 - ✅ **开发工具** — `build` / `init` / `doctor` / 版本化 `audit` / `mcp` CLI，`robots.txt`，分析钩子
 - ✅ **文档站** — 线上 [nextaiready.com](https://nextaiready.com/zh)（[源码](./examples/docs-site)）

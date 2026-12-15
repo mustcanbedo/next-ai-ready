@@ -5,7 +5,7 @@ order: 4
 questions:
   - q: How do MCP clients connect to my site?
     a: >-
-      Use /api/mcp/mcp for Streamable HTTP. For local stdio, install next-ai-ready@alpha and run pnpm exec next-ai-ready mcp from your project root.
+      For the next release, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.
   - q: How do I secure MCP in production?
     a: >-
       Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This grants endpoint access. Verify user identity separately.
@@ -21,19 +21,13 @@ tags:
   - claude-desktop
   - cursor
   - tutorial
-updatedAt: '2026-12-12'
+updatedAt: '2026-12-15'
 author: Luvattu team
 ---
 
 # How to add an MCP server to Next.js App Router
 
-The generated route lives at `app/api/mcp/[transport]/route.ts`. Streamable HTTP clients connect to `/api/mcp/mcp`. Use `@alpha` for local stdio. It fixes the early exit during the alpha.22 handshake.
-
-```bash
-pnpm add next-ai-ready@alpha zod@^4 @modelcontextprotocol/sdk mcp-handler
-pnpm exec next-ai-ready init --with-capabilities
-pnpm exec next-ai-ready build
-```
+For the next release, network MCP connections require **Streamable HTTP**. Upgrade any legacy SSE-only client before switching. Local stdio and REST stay the same.
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
 your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
@@ -47,16 +41,36 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## HTTP endpoint (production)
 
-After `next-ai-ready init --with-capabilities`, the MCP server is available at `/api/mcp/mcp`. It handles Streamable HTTP, SSE, and session management via `vercel/mcp-handler`.
+**Unreleased HTTP candidate only.** First verify that both `next-ai-ready` and its `@next-ai-ready/next` dependency include the fix for repeated HTTP requests. The public `@alpha` tag alone does not establish this. With the original `0.1.0-alpha.25` route and the pair below, initialization succeeded but the next POST returned 500. Changing peers alone does not fix that route.
 
-Connect any MCP-compatible client to `https://your-site.com/api/mcp/mcp`.
+With the fixed build installed, check your lockfile and use a compatible pair. This example was tested with the candidate.
+
+```bash
+pnpm add zod@^4
+pnpm add -E @modelcontextprotocol/sdk@1.32.2 mcp-handler@1.0.6
+pnpm exec next-ai-ready init --with-capabilities
+pnpm exec next-ai-ready build
+```
+
+By default, `init` preserves an existing `app/api/mcp/[transport]/route.ts`. Check that it uses the updated `createAiReadyMcpHandler` from `next-ai-ready/handlers/mcp`. Review custom routing and authentication before changing anything.
+
+For the next release, disconnect the legacy SSE session and discard its `sessionId` and message URL. Keep your authentication settings. Choose Streamable HTTP at `https://your-site.com/api/mcp/mcp` on the same origin. For a custom `basePath`, use `<basePath>/mcp`. A `text/event-stream` response is valid for Streamable HTTP.
+
+After authentication, the candidate returns HTTP 410 on `/api/mcp/sse` and `/api/mcp/message`. The JSON code is `legacy_sse_removed` and `endpoint` gives the replacement path. Stop retrying the old URLs. Published version `0.1.0-alpha.25` does not include this migration response.
+
+Reconnect and check that `notifications/initialized` returns 202. Use `tools/list` to find a read-only test tool and `tools/call` to verify its output against a known input.
 
 ## Stdio (local clients)
 
-Set the client’s working directory to the project root and run the locally installed CLI.
+For local stdio, install the SDK alongside the CLI. Only HTTP needs `mcp-handler`. Check `npm view next-ai-ready dist-tags --json` before following `@alpha`. The December 12 release `0.1.0-alpha.25` fixed the early exit during the alpha.22 handshake.
+
+Use the project root as the client’s working directory. Run `init` if the project has no `ai-ready.config.ts` or `ai-ready.config.mjs`. Build the graph before starting the server.
 
 ```bash
-npx next-ai-ready mcp
+pnpm add next-ai-ready@alpha @modelcontextprotocol/sdk@^1
+pnpm exec next-ai-ready init
+pnpm exec next-ai-ready build
+pnpm exec next-ai-ready mcp
 ```
 
 This starts an MCP server over stdin/stdout. Add it to your Claude Desktop config:
@@ -65,8 +79,8 @@ This starts an MCP server over stdin/stdout. Add it to your Claude Desktop confi
 {
   "mcpServers": {
     "my-site": {
-      "command": "npx",
-      "args": ["next-ai-ready", "mcp"]
+      "command": "pnpm",
+      "args": ["exec", "next-ai-ready", "mcp"]
     }
   }
 }
@@ -75,7 +89,7 @@ This starts an MCP server over stdin/stdout. Add it to your Claude Desktop confi
 Use `--no-resources` to skip graph-backed page resources and discovery tools (faster startup):
 
 ```bash
-npx next-ai-ready mcp --no-resources
+pnpm exec next-ai-ready mcp --no-resources
 ```
 
 ## How it works
@@ -106,13 +120,7 @@ Search runs only over the pre-built SemanticGraph and does not require an extern
 
 ## Prerequisites
 
-MCP requires two optional peer dependencies:
-
-```bash
-pnpm add @modelcontextprotocol/sdk mcp-handler
-```
-
-Knowledge-only sites can omit both peers. The HTTP route needs both at runtime. If the transport fails to load, the SDK reports the installation command.
+Knowledge-only sites can omit both MCP peers. Local stdio requires `@modelcontextprotocol/sdk`. HTTP requires both `@modelcontextprotocol/sdk` and `mcp-handler` at runtime. If the transport fails to load, inspect the original import error and the installed peer versions.
 
 ## Security
 

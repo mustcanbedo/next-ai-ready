@@ -642,6 +642,43 @@ export async function createAiReadyMcpHandler() {
     }
   });
 
+  it("preserves a direct build via the installed workspace CLI across repeated init", async () => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const cwd = join(dir, "examples/ecommerce");
+      const meta = join(dir, "packages/meta");
+      await mkdir(join(cwd, "node_modules"), { recursive: true });
+      await mkdir(join(meta, "dist"), { recursive: true });
+      await writeFile(join(meta, "dist/cli.js"), "");
+      await symlink(meta, join(cwd, "node_modules/next-ai-ready"), "junction");
+      const build = "node ../../packages/meta/dist/cli.js build";
+      const file = join(cwd, "package.json");
+      await writeFile(file, JSON.stringify({ scripts: { build } }));
+      await runInit({ cwd, silent: true });
+      expect(JSON.parse(await readFile(file, "utf8")).scripts).toEqual({ build, typecheck: "tsc --noEmit" });
+      expect((await runInit({ cwd, silent: true })).patched).not.toContain("package.json");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each(["node ./other/dist/cli.js build", "echo node ./other/dist/cli.js build", "next build # node ./other/dist/cli.js build"])(
+    "does not treat a similar script as the installed CLI: %s",
+    async (build) => {
+      const { dir, cleanup } = await makeTempProject();
+      try {
+        await mkdir(join(dir, "other/dist"), { recursive: true });
+        await writeFile(join(dir, "other/dist/cli.js"), "");
+        const file = join(dir, "package.json");
+        await writeFile(file, JSON.stringify({ scripts: { build } }));
+        await runInit({ cwd: dir, silent: true });
+        expect(JSON.parse(await readFile(file, "utf8")).scripts.build).toBe("next-ai-ready build && " + build);
+      } finally {
+        await cleanup();
+      }
+    },
+  );
+
   it("does not double-patch package.json build script", async () => {
     const { dir, cleanup } = await makeTempProject();
     try {

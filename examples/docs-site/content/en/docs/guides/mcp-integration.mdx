@@ -5,7 +5,7 @@ order: 4
 questions:
   - q: How do MCP clients connect to my site?
     a: >-
-      For the next release, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.
+      For 0.1.0-alpha.26, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.
   - q: How do I secure MCP in production?
     a: >-
       Set NEXT_AI_READY_MCP_TOKEN and send Authorization: Bearer <token> on HTTP requests. This grants endpoint access. Verify user identity separately.
@@ -27,7 +27,7 @@ author: Luvattu team
 
 # How to add an MCP server to Next.js App Router
 
-For the next release, network MCP connections require **Streamable HTTP**. Upgrade any legacy SSE-only client before switching. Local stdio and REST stay the same.
+In `0.1.0-alpha.26`, network MCP connections require **Streamable HTTP**. Upgrade any legacy SSE-only client before switching. Local stdio and REST stay the same.
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
 your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
@@ -41,9 +41,9 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## HTTP endpoint (production)
 
-**Unreleased HTTP candidate only.** First verify that both `next-ai-ready` and its `@next-ai-ready/next` dependency include the fix for repeated HTTP requests. The public `@alpha` tag alone does not establish this. With the original `0.1.0-alpha.25` route and the pair below, initialization succeeded but the next POST returned 500. Changing peers alone does not fix that route.
+**Check both versions before installing.** Run `npm view next-ai-ready@0.1.0-alpha.26 version` and `npm view @next-ai-ready/next@0.1.0-alpha.26 version`. If either package is unavailable, wait before migrating. With the original `0.1.0-alpha.25` route and the pair below, initialization succeeded but the next POST returned 500. Changing peers alone does not fix that route.
 
-With the fixed build installed, check your lockfile and use a compatible pair. This example was tested with the candidate.
+Once both lookups return `0.1.0-alpha.26`, run `pnpm add -E next-ai-ready@0.1.0-alpha.26`. Confirm that your lockfile resolves both `next-ai-ready` and its dependency `@next-ai-ready/next` to that version. Then install the tested peer versions and build the graph.
 
 ```bash
 pnpm add zod@^4
@@ -54,9 +54,9 @@ pnpm exec next-ai-ready build
 
 By default, `init` preserves an existing `app/api/mcp/[transport]/route.ts`. Check that it uses the updated `createAiReadyMcpHandler` from `next-ai-ready/handlers/mcp`. Review custom routing and authentication before changing anything.
 
-For the next release, disconnect the legacy SSE session and discard its `sessionId` and message URL. Keep your authentication settings. Choose Streamable HTTP at `https://your-site.com/api/mcp/mcp` on the same origin. For a custom `basePath`, use `<basePath>/mcp`. A `text/event-stream` response is valid for Streamable HTTP.
+To migrate, disconnect the legacy SSE session and discard its `sessionId` and message URL. Keep your authentication settings. Choose Streamable HTTP at `https://your-site.com/api/mcp/mcp` on the same origin. For a custom `basePath`, use `<basePath>/mcp`. A `text/event-stream` response is valid for Streamable HTTP.
 
-After authentication, the candidate returns HTTP 410 on `/api/mcp/sse` and `/api/mcp/message`. The JSON code is `legacy_sse_removed` and `endpoint` gives the replacement path. Stop retrying the old URLs. Published version `0.1.0-alpha.25` does not include this migration response.
+After authentication, `0.1.0-alpha.26` returns HTTP 410 on `/api/mcp/sse` and `/api/mcp/message`. The JSON code is `legacy_sse_removed` and `endpoint` gives the replacement path. Stop retrying the old URLs. Published version `0.1.0-alpha.25` does not include this migration response.
 
 Reconnect and check that `notifications/initialized` returns 202. Use `tools/list` to find a read-only test tool and `tools/call` to verify its output against a known input.
 

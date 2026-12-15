@@ -4,7 +4,7 @@
 >
 > **审查日期：** 2026-07-26（alpha.11 + deployed audit + agent readability）
 >
-> **当前候选发布补充（2026-12-12）：** 仓库候选版本为 `0.1.0-alpha.25`，公开 npm 状态应依据带日期的 registry 核验记录，不能从候选版本推断。当前优先级见 [`improvement-plan.zh-CN.md`](./improvement-plan.zh-CN.md)。下方正文保留 alpha.11 审查快照。
+> **当前候选发布补充（2026-12-12）：** 仓库候选版本为 `0.1.0-alpha.26`，公开 npm 状态应依据带日期的 registry 核验记录，不能从候选版本推断。当前优先级见 [`improvement-plan.zh-CN.md`](./improvement-plan.zh-CN.md)。下方正文保留 alpha.11 审查快照。
 > 2026 年 12 月 12 日，[GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) 通过 npm Trusted Publishing 从 [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) 发布了 10 个包。`next-ai-ready` 和 `@next-ai-ready/next` 的 `alpha` 为 `0.1.0-alpha.25`，`latest` 保持 `0.1.0-alpha.22`。`create-next-ai-ready` 的 `alpha` 为 `0.1.0-alpha.14`，`latest` 保持 `0.1.0-alpha.13`。
 > **测试状态：** 145+ tests / 9 packages · CI 含 `docs-site-smoke`
 

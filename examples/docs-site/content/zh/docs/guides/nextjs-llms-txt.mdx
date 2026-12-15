@@ -305,7 +305,7 @@ curl -i http://localhost:3000/about.md
 如果只生成 `llms.txt` 和 Markdown，可以跳过 MCP。示例 Action 需要 `zod@^4`。
 本地 stdio 除 CLI 外需要兼容的 `@modelcontextprotocol/sdk`，生成的 HTTP 路由还需要
 `mcp-handler`。先检查锁文件和版本约束，再补齐缺少的依赖。
-[MCP 接入指南](./mcp-integration) 中的 HTTP 依赖组合用于未发布的候选版。仅安装这两个包无法修复旧路由。
+[MCP 接入指南](./mcp-integration) 中的 HTTP 依赖组合已在 `0.1.0-alpha.26` 验证。请先在 npm 和锁文件中确认 `next-ai-ready` 和它依赖的 `@next-ai-ready/next` 均为该版本。只更换 `@modelcontextprotocol/sdk` 和 `mcp-handler` 无法修复旧版 HTTP 路由。
 
 ```bash
 pnpm exec next-ai-ready init --with-capabilities
@@ -336,7 +336,7 @@ curl -i http://localhost:3000/tools.json
 
 MCP 需单独验证。实测已发布的 `0.1.0-alpha.25` 搭配 `@modelcontextprotocol/sdk@1.32.2`
 和 `mcp-handler@1.0.6` 时，`initialize` 返回 200，但 `notifications/initialized` 返回 500。
-未发布的候选版仅支持 Streamable HTTP 网络连接。请升级旧 SSE 客户端，保留原鉴权设置，
+`0.1.0-alpha.26` 仅支持 Streamable HTTP 网络连接。请升级旧 SSE 客户端，保留原鉴权设置，
 重新连接同站的默认路径 `/api/mcp/mcp`。
 
 该通知应返回 202。在同一端点用 `tools/list` 找到 `ping`，再用 `tools/call` 传入

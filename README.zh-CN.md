@@ -51,9 +51,9 @@ npm create next-ai-ready@alpha next-ai-ready-demo
 
 > **第三方工具基线：** 生产文档站在 2026-08-01 使用 Vercel 开源的 `@vercel/agent-readability@0.5.0` 获得 **100/100**。[查看机器可读原始结果](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json)，或运行 `pnpm audit:vercel:site` 复现。该分数衡量技术层面的 Agent 可读性，不代表搜索排名、收录或引用效果。
 
-> **候选版本：** 本仓库与文档站跟随 `main`，当前目标为 `0.1.0-alpha.25`。运行 `npm view next-ai-ready dist-tags --json` 查看实时标签。
+> **候选版本：** 本仓库与文档站跟随 `main`，当前目标为 `0.1.0-alpha.26`。运行 `npm view next-ai-ready dist-tags --json` 查看实时标签。
 
-2026 年 12 月 12 日，[GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) 通过 npm Trusted Publishing 从 [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) 发布了 10 个包。`next-ai-ready` 和 `@next-ai-ready/next` 的 `alpha` 为 `0.1.0-alpha.25`，`latest` 保持 `0.1.0-alpha.22`。`create-next-ai-ready` 的 `alpha` 为 `0.1.0-alpha.14`，`latest` 保持 `0.1.0-alpha.13`。
+2026 年 12 月 12 日，[GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) 通过 npm Trusted Publishing 从 [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) 发布了 10 个包。当时，`next-ai-ready` 和 `@next-ai-ready/next` 的 `alpha` 为 `0.1.0-alpha.25`，`latest` 保持 `0.1.0-alpha.22`。`create-next-ai-ready` 的 `alpha` 为 `0.1.0-alpha.14`，`latest` 保持 `0.1.0-alpha.13`。
 
 
 ---
@@ -173,9 +173,9 @@ pnpm exec next-ai-ready audit https://example.com/about --version 3 --json  # �
 
 **本地 stdio。** 先检查已安装的版本。在[两版对照实测](https://luvattu.com/zh/research/mcp-stdio#replay)中，`0.1.0-alpha.22` 在初始化时断连，`0.1.0-alpha.25` 完成了工具调用。除 `next-ai-ready` 外，还需安装兼容的 `@modelcontextprotocol/sdk`。本地 stdio 无需 `mcp-handler`。先构建内容图，再从项目根目录运行 `pnpm exec next-ai-ready mcp`。
 
-**按需启用 Action 和 HTTP。** 示例 Action 使用 Zod 4。HTTP 路由同时需要 `@modelcontextprotocol/sdk` 和 `mcp-handler`。先检查锁文件和版本约束，再补齐缺少的依赖。执行 `pnpm exec next-ai-ready init --with-capabilities`，检查动作和已有路由，再重新构建内容图与 Next.js 应用。
+**按需启用 Action 和 HTTP。** 示例 Action 使用 Zod 4。HTTP 路由同时需要 `@modelcontextprotocol/sdk` 和 `mcp-handler`。使用 HTTP 前，先在 npm 查询 `next-ai-ready` 和它依赖的 `@next-ai-ready/next` 是否都有 `0.1.0-alpha.26`，再核对锁文件中两者的版本，补齐所需依赖。执行 `pnpm exec next-ai-ready init --with-capabilities`，检查动作和已有路由，再重新构建内容图与 Next.js 应用。
 
-**从旧 SSE 迁移。** 未发布的候选版仅支持 [Streamable HTTP](https://nextaiready.com/zh/docs/guides/mcp-integration) 网络连接。请升级只支持旧 SSE 的客户端，沿用原鉴权设置，连接同站的默认路径 `/api/mcp/mcp`。实测搭配 `@modelcontextprotocol/sdk@1.32.2` 和 `mcp-handler@1.0.6` 时，已发布的 `0.1.0-alpha.25` 对 `initialize` 返回 200，对 `notifications/initialized` 返回 500。候选版的通知返回 202。先核对该状态，再用 `tools/list` 和 `tools/call` 检查只读工具的返回值。
+**从旧 SSE 迁移。** `0.1.0-alpha.26` 仅支持 [Streamable HTTP](https://nextaiready.com/zh/docs/guides/mcp-integration) 网络连接。请升级只支持旧 SSE 的客户端，沿用原鉴权设置，连接同站的默认路径 `/api/mcp/mcp`。实测搭配 `@modelcontextprotocol/sdk@1.32.2` 和 `mcp-handler@1.0.6` 时，已发布的 `0.1.0-alpha.25` 对 `initialize` 返回 200，对 `notifications/initialized` 返回 500。同一通知在 `0.1.0-alpha.26` 返回 202。先核对该状态，再用 `tools/list` 和 `tools/call` 检查只读工具的返回值。
 
 在 `next.config.mjs` 中显式启用 Markdown 内容协商：
 
@@ -234,7 +234,7 @@ registerAiHooks({
 
 ### 包导入
 
-消费者应用只需安装 `next-ai-ready`。仓库中的 `alpha.25` 候选版本支持以下导入：
+消费者应用只需安装 `next-ai-ready`。仓库中的 `alpha.26` 候选版本支持以下导入：
 
 | 导入 | 用途 |
 |---|---|
@@ -247,11 +247,11 @@ registerAiHooks({
 
 ## 状态
 
-🚧 **Pre-alpha**（仓库候选版本 `0.1.0-alpha.25`；npm 可用性见上方带日期的发布基线）。受保护发布工作流负责验证包与标签；正式 `0.1.0` GA 前的外部采用门槛见[当前改进台账](./docs/improvement-plan.zh-CN.md)。
+🚧 **Pre-alpha**（仓库候选版本 `0.1.0-alpha.26`，实时标签请查询 npm）。受保护发布工作流负责验证包与标签；正式 `0.1.0` GA 前的外部采用门槛见[当前改进台账](./docs/improvement-plan.zh-CN.md)。
 
 - ✅ **知识平面** — MDX → 语义图 → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **能力平面** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`
-- ✅ **MCP 服务器** — action 作为工具、页面作为资源，并提供支持 locale 过滤和中文检索的 `list_pages` / `get_page` / `search_pages` 页面发现（stdio 单独验证，HTTP 候选尚未发布）
+- ✅ **MCP 服务器** — action 作为工具、页面作为资源，并提供支持 locale 过滤和中文检索的 `list_pages` / `get_page` / `search_pages` 页面发现（本地 stdio 和 Streamable HTTP 已分别验证）
 - ✅ **统一检索层** — MCP 与 HTTP Action 共用可替换的 `PageSearchProvider`，避免不同协议的排序结果漂移
 - ✅ **开发工具** — `build` / `init` / `doctor` / 版本化 `audit` / `mcp` CLI，`robots.txt`，分析钩子
 - ✅ **文档站** — 线上 [nextaiready.com](https://nextaiready.com/zh)（[源码](./examples/docs-site)）

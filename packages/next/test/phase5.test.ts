@@ -413,6 +413,25 @@ describe("runDoctor()", () => {
     }
   });
 
+  it("checks for build text without predicting deployment or recommending a duplicate step", async () => {
+    const { dir, cleanup } = await makeReadyDoctorProject();
+    try {
+      await writeFile(join(dir, "package.json"), JSON.stringify({
+        scripts: { build: "node ../../packages/meta/dist/cli.js build" },
+      }));
+      const r = await runDoctor({ cwd: dir, json: true });
+      expect(r.report?.checks.find((c) => c.id === "build-script")).toMatchObject({
+        level: "warn",
+        message: expect.stringContaining("Check for a custom script or CI step"),
+      });
+      expect(r.report?.actionItems).toContain(
+        "Add `next-ai-ready build` only if no existing step generates AI artifacts.",
+      );
+    } finally {
+      await cleanup();
+    }
+  });
+
   it("warns when package.json build script lacks next-ai-ready build", async () => {
     const { dir, cleanup } = await makeProject();
     await writeFile(join(dir, "package.json"), JSON.stringify({ scripts: { build: "next build" } }), "utf8");

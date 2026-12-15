@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, writeFile, readFile, access, readdir, stat } from "node:fs/promises";
+import { lstat, mkdir, writeFile, readFile, access, readdir, realpath, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { AiReadyError } from "./errors.js";
 import { findConfigFile } from "./load-config.js";
@@ -474,6 +474,19 @@ function uniqueConfigBinding(source: string): string {
 // N-02: Patch package.json build scripts
 // ---------------------------------------------------------------------------
 
+// Workspace examples can call the CLI directly before pnpm has linked its bin.
+// Only accept a standalone invocation of the same installed entry point.
+async function runsLocalCli(cwd: string, build: string): Promise<boolean> {
+  const match = /^node[ \t]+(\.{1,2}\/[\w./@-]+\/dist\/cli\.js)[ \t]+build$/.exec(build.trim());
+  if (!match) return false;
+  try {
+    const entry = await realpath(join(cwd, "node_modules/next-ai-ready/dist/cli.js"));
+    return (await stat(entry)).isFile() && (await realpath(resolve(cwd, match[1]!))) === entry;
+  } catch {
+    return false;
+  }
+}
+
 async function patchPackageJson(cwd: string): Promise<string | null> {
   const pkgPath = join(cwd, "package.json");
   if (!(await exists(pkgPath))) return null;
@@ -485,7 +498,7 @@ async function patchPackageJson(cwd: string): Promise<string | null> {
 
   // Ensure `next-ai-ready build` runs before `next build`.
   const build = scripts.build ?? "";
-  if (!build.includes("next-ai-ready build")) {
+  if (!build.includes("next-ai-ready build") && !(await runsLocalCli(cwd, build))) {
     scripts.build = `next-ai-ready build && ${build || "next build"}`.trim();
     changed = true;
   }

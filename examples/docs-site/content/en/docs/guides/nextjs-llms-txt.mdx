@@ -322,7 +322,7 @@ Skip MCP if you only need `llms.txt` and Markdown. The example action needs `zod
 For local stdio, install a compatible `@modelcontextprotocol/sdk` alongside the CLI.
 The generated HTTP route also needs `mcp-handler`. Check your lockfile and peer requirements
 before adding missing dependencies. The [MCP integration guide](./mcp-integration) shows a
-pair tested with the unreleased HTTP fix. Installing those peers alone cannot fix the old route.
+pair tested with `0.1.0-alpha.26`. Check npm and your lockfile for that version of both `next-ai-ready` and its dependency `@next-ai-ready/next`. Changing only `@modelcontextprotocol/sdk` and `mcp-handler` cannot fix the old HTTP route.
 
 ```bash
 pnpm exec next-ai-ready init --with-capabilities
@@ -354,7 +354,7 @@ Both should return `200` with JSON containing the generated public `ping` action
 
 Check MCP separately. With `@modelcontextprotocol/sdk@1.32.2` and `mcp-handler@1.0.6`, published
 `0.1.0-alpha.25` returned 200 for `initialize` but 500 for `notifications/initialized`.
-The unreleased candidate only supports Streamable HTTP for network clients. Upgrade legacy SSE
+Version `0.1.0-alpha.26` only supports Streamable HTTP for network clients. Upgrade legacy SSE
 clients and reconnect to the same site at the default path `/api/mcp/mcp` with your existing credentials.
 
 Expect 202 for that notification. At the same endpoint, find `ping` with `tools/list` and use

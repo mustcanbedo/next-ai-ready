@@ -5,7 +5,7 @@ order: 4
 questions:
   - q: MCP 客户端如何连接我的站点？
     a: >-
-      下一版网络连接请使用 Streamable HTTP，地址为 /api/mcp/mcp。本地 stdio 需安装 next-ai-ready@alpha 和 @modelcontextprotocol/sdk，在含有 init 生成配置的项目根目录运行 pnpm exec next-ai-ready mcp。只有 HTTP 需要 mcp-handler。
+      0.1.0-alpha.26 的网络连接请使用 Streamable HTTP，地址为 /api/mcp/mcp。本地 stdio 需安装 next-ai-ready@alpha 和 @modelcontextprotocol/sdk，在含有 init 生成配置的项目根目录运行 pnpm exec next-ai-ready mcp。只有 HTTP 需要 mcp-handler。
   - q: 生产环境如何保护 MCP？
     a: >-
       设置 NEXT_AI_READY_MCP_TOKEN，并在 HTTP 请求中发送 Authorization: Bearer <token>。此令牌授予端点访问权限，用户身份须另行验证。
@@ -27,7 +27,7 @@ author: Luvattu 团队
 
 # 如何为 Next.js App Router 添加 MCP Server
 
-下一版 MCP 网络连接只支持 **Streamable HTTP**。如果客户端只支持旧 SSE，请先升级或更换客户端。本地 stdio 和 REST 保持不变。
+`0.1.0-alpha.26` 的 MCP 网络连接只支持 **Streamable HTTP**。如果客户端只支持旧 SSE，请先升级或更换客户端。本地 stdio 和 REST 保持不变。
 
 模型上下文协议（MCP）让 Claude Desktop 和 Cursor 等 AI 客户端将你的 Action 作为工具发现和
 调用。`next-ai-ready` 在 `/api/mcp/mcp` 提供 MCP Server。
@@ -41,9 +41,9 @@ author: Luvattu 团队
 
 ## HTTP 端点（生产环境）
 
-**仅适用于尚未发布的 HTTP 候选版。** 先确认 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 均已包含连续 HTTP 请求修复。仅凭公开的 `@alpha` 标签无法确认。原版 `0.1.0-alpha.25` 路由搭配下列依赖时，初始化成功，但第二个 POST 返回 500。只换依赖无法修复该路由。
+**安装前先核对两个包的版本。** 运行 `npm view next-ai-ready@0.1.0-alpha.26 version` 和 `npm view @next-ai-ready/next@0.1.0-alpha.26 version`。如果任一包暂不可用，请等两个包都可用后再迁移。原版 `0.1.0-alpha.25` 路由搭配下列依赖时，初始化成功，但第二个 POST 返回 500。只换依赖无法修复该路由。
 
-安装含修复的构建后，先核对锁文件，再选兼容的依赖。以下组合已在候选版验证。
+两条命令均返回 `0.1.0-alpha.26` 后，运行 `pnpm add -E next-ai-ready@0.1.0-alpha.26`。确认锁文件中 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 均为该版本，再按下方已验证的组合安装依赖并构建内容图。
 
 ```bash
 pnpm add zod@^4
@@ -54,9 +54,9 @@ pnpm exec next-ai-ready build
 
 `init` 默认保留已有的 `app/api/mcp/[transport]/route.ts`。请确认它使用 `next-ai-ready/handlers/mcp` 中已修复的 `createAiReadyMcpHandler`。修改前先核对自定义路由和鉴权逻辑。
 
-升级到下一版时，断开旧 SSE 会话，丢弃原 `sessionId` 和消息地址。保留鉴权设置，将传输方式改为 Streamable HTTP，连接同一站点的 `https://your-site.com/api/mcp/mcp`。自定义 `basePath` 时使用 `<basePath>/mcp`。Streamable HTTP 仍可返回 `text/event-stream`。
+迁移时，断开旧 SSE 会话，丢弃原 `sessionId` 和消息地址。保留鉴权设置，将传输方式改为 Streamable HTTP，连接同一站点的 `https://your-site.com/api/mcp/mcp`。自定义 `basePath` 时使用 `<basePath>/mcp`。Streamable HTTP 仍可返回 `text/event-stream`。
 
-候选版的 `/api/mcp/sse` 和 `/api/mcp/message` 在鉴权通过后返回 HTTP 410。JSON 错误码为 `legacy_sse_removed`，`endpoint` 给出新路径。请停止重试旧地址。已发布的 `0.1.0-alpha.25` 不含此迁移响应。
+`0.1.0-alpha.26` 的 `/api/mcp/sse` 和 `/api/mcp/message` 在鉴权通过后返回 HTTP 410。JSON 错误码为 `legacy_sse_removed`，`endpoint` 给出新路径。请停止重试旧地址。已发布的 `0.1.0-alpha.25` 不含此迁移响应。
 
 重新连接后确认 `notifications/initialized` 返回 202。用 `tools/list` 找到只读测试工具，用 `tools/call` 传入已知输入并核对返回值。
 

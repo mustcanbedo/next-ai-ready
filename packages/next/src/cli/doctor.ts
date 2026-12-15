@@ -261,12 +261,17 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
     const buildCmd = pkgJson.scripts?.build ?? "";
     const prebuildCmd = pkgJson.scripts?.prebuild ?? "";
     if (buildCmd.includes("next-ai-ready build") || prebuildCmd.includes("next-ai-ready build")) {
-      add(CHECK.BUILD_SCRIPT, "ok", "package.json build script includes next-ai-ready build.", "Build script");
+      add(
+        CHECK.BUILD_SCRIPT,
+        "ok",
+        'Found "next-ai-ready build" in build or prebuild text. Execution is not verified.',
+        "Build script",
+      );
     } else {
       add(
         CHECK.BUILD_SCRIPT,
         "warn",
-        'package.json build script does not include "next-ai-ready build" — AI artifacts won\'t be emitted on deploy.',
+        'No literal "next-ai-ready build" in build or prebuild. Check for a custom script or CI step that generates AI artifacts.',
         "Build script",
       );
     }
@@ -563,7 +568,7 @@ const CHECK_FIXES: Partial<Record<string, string>> = {
   [CHECK.BUILD_OPENAPI]: "Run `npx next-ai-ready build` to emit openapi.json.",
   [CHECK.ROUTE_STUBS]: "Run `npx next-ai-ready init` to scaffold app/%5Fai-ready handler stubs.",
   [CHECK.NEXT_CONFIG]: "Wrap next.config with `withAiReady()` from next-ai-ready (or @next-ai-ready/next).",
-  [CHECK.BUILD_SCRIPT]: 'Add `"prebuild": "next-ai-ready build"` (or include build in `build` script).',
+  [CHECK.BUILD_SCRIPT]: "Add `next-ai-ready build` only if no existing step generates AI artifacts.",
   [CHECK.ROBOTS_AI_BOTS]:
     "Run `next-ai-ready build`, or use `app/robots.ts` + `aiRobots()` and set `emit.robots: false`.",
   [CHECK.ROBOTS_STRATEGY]:

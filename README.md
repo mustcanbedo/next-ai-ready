@@ -52,9 +52,9 @@ The generated project is a normal Next.js TypeScript app that can be committed a
 
 > **Third-party tool baseline:** the production documentation scored **100/100** with Vercel's open-source `@vercel/agent-readability@0.5.0` on 2026-08-01. [Review the machine-readable result](./docs/audit-baselines/vercel-agent-readability-0.5.0-2026-08-01.json) or reproduce it with `pnpm audit:vercel:site`. This measures technical agent readability, not search ranking, indexing, or citation.
 
-> **Release candidate:** this repository and the documentation site track `main` and currently target `0.1.0-alpha.25`. Check the live tags with `npm view next-ai-ready dist-tags --json`.
+> **Release candidate:** this repository and the documentation site track `main` and currently target `0.1.0-alpha.26`. Check the live tags with `npm view next-ai-ready dist-tags --json`.
 
-On December 12, 2026, [GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) published ten packages from [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) using npm Trusted Publishing. For `next-ai-ready` and `@next-ai-ready/next`, `alpha` points to `0.1.0-alpha.25` and `latest` remains `0.1.0-alpha.22`. For `create-next-ai-ready`, `alpha` points to `0.1.0-alpha.14` and `latest` remains `0.1.0-alpha.13`.
+On December 12, 2026, [GitHub Actions](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) published ten packages from [`9e2c6f3`](https://github.com/mustcanbedo/next-ai-ready/commit/9e2c6f3b34b69a0ce56a9f98b8f7d90f62e38faf) using npm Trusted Publishing. At that time, `alpha` for `next-ai-ready` and `@next-ai-ready/next` pointed to `0.1.0-alpha.25` and `latest` stayed at `0.1.0-alpha.22`. For `create-next-ai-ready`, `alpha` pointed to `0.1.0-alpha.14` and `latest` stayed at `0.1.0-alpha.13`.
 
 
 ---
@@ -176,9 +176,9 @@ pnpm exec next-ai-ready audit https://example.com/about --version 3 --json  # th
 
 **Local stdio.** Check the installed version first. In our [two-version test](https://luvattu.com/research/mcp-stdio#replay), `0.1.0-alpha.22` disconnected during initialization and `0.1.0-alpha.25` completed a tool call. Install a compatible `@modelcontextprotocol/sdk` alongside `next-ai-ready`. Local stdio does not require `mcp-handler`. Build the graph first, then run `pnpm exec next-ai-ready mcp` from the project root.
 
-**Optional actions and HTTP.** The sample action uses Zod 4. The HTTP route requires both `@modelcontextprotocol/sdk` and `mcp-handler`. Check your lockfile and peer requirements before adding missing dependencies. Run `pnpm exec next-ai-ready init --with-capabilities`, review the action and any existing route, then rebuild the graph and Next.js app.
+**Optional actions and HTTP.** The sample action uses Zod 4. The HTTP route requires both `@modelcontextprotocol/sdk` and `mcp-handler`. For HTTP, check npm for version `0.1.0-alpha.26` of both `next-ai-ready` and its dependency `@next-ai-ready/next`. Confirm both versions in your lockfile before adding the peers. Run `pnpm exec next-ai-ready init --with-capabilities`, review the action and any existing route, then rebuild the graph and Next.js app.
 
-**Moving from legacy SSE.** The unreleased candidate requires [Streamable HTTP](https://nextaiready.com/en/docs/guides/mcp-integration) for network clients. Upgrade SSE-only clients and reconnect to the same site at the default path `/api/mcp/mcp` with your existing credentials. With `@modelcontextprotocol/sdk@1.32.2` and `mcp-handler@1.0.6`, published `0.1.0-alpha.25` returned 200 for `initialize` but 500 for `notifications/initialized`. The candidate returned 202 for the notification. Verify that response, then use `tools/list` and `tools/call` to check the result of a read-only tool.
+**Moving from legacy SSE.** Version `0.1.0-alpha.26` requires [Streamable HTTP](https://nextaiready.com/en/docs/guides/mcp-integration) for network clients. Upgrade SSE-only clients and reconnect to the same site at the default path `/api/mcp/mcp` with your existing credentials. With `@modelcontextprotocol/sdk@1.32.2` and `mcp-handler@1.0.6`, published `0.1.0-alpha.25` returned 200 for `initialize` but 500 for `notifications/initialized`. Version `0.1.0-alpha.26` returned 202 for the notification. Verify that response, then use `tools/list` and `tools/call` to check the result of a read-only tool.
 
 Opt in to Markdown content negotiation in `next.config.mjs`:
 
@@ -237,7 +237,7 @@ Use `next-ai-ready/hooks` — not the main package entry — so Turbopack does n
 
 ### Package imports
 
-Install only `next-ai-ready` in consumer apps. The `alpha.25` repository candidate supports these imports:
+Install only `next-ai-ready` in consumer apps. The `alpha.26` repository candidate supports these imports:
 
 | Import | Use for |
 |---|---|
@@ -250,11 +250,11 @@ Install only `next-ai-ready` in consumer apps. The `alpha.25` repository candida
 
 ## Status
 
-🚧 **Pre-alpha** (`0.1.0-alpha.25` repository candidate; see the dated published baseline above for npm availability). The guarded release workflow validates packages and tags; see the [current improvement ledger](./docs/improvement-plan.zh-CN.md) for the external-adoption gate before the final `0.1.0` GA release.
+🚧 **Pre-alpha** (`0.1.0-alpha.26` repository candidate, check npm for live tags). The guarded release workflow validates packages and tags; see the [current improvement ledger](./docs/improvement-plan.zh-CN.md) for the external-adoption gate before the final `0.1.0` GA release.
 
 - ✅ **Knowledge plane** — MDX → semantic graph → `llms.txt` / `*.md` / `*.ai.json` / JSON-LD
 - ✅ **Capability plane** — `defineAction` → `/api/actions/<name>` + OpenAPI 3.1 / `tools.json` / `ai-plugin.json`
-- ✅ **MCP server** — actions as tools, pages as resources, and locale-aware, CJK-friendly `list_pages` / `get_page` / `search_pages` discovery (stdio tested separately, HTTP candidate unreleased)
+- ✅ **MCP server** — actions as tools, pages as resources, and locale-aware, CJK-friendly `list_pages` / `get_page` / `search_pages` discovery (local stdio and Streamable HTTP tested separately)
 - ✅ **Shared retrieval** — one replaceable `PageSearchProvider` powers MCP and HTTP actions, so ranking cannot drift between protocols
 - ✅ **Dev tooling** — `build` / `init` / `doctor` / versioned `audit` / `mcp` CLIs, `robots.txt`, analytics hooks
 - ✅ **Docs site** — live at [nextaiready.com](https://nextaiready.com/en) ([source](./examples/docs-site))

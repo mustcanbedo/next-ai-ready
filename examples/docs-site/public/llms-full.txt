@@ -31,7 +31,7 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 - **Deployment checks** through `next-ai-ready doctor` and `next-ai-ready audit <url>`.
 - **Open standards** with no dependency on a single AI provider.
 
-This documentation site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. By default, `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
+This documentation site tracks `main` and currently targets the `0.1.0-alpha.26` repository candidate. By default, `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
 In the [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577), `next-ai-ready@alpha` reached `0.1.0-alpha.25` and `latest` stayed at `0.1.0-alpha.22`. For homepage Markdown and local MCP over stdio, follow the [installation guide](/en/docs/installation) and select `@alpha`.
 
@@ -1756,7 +1756,7 @@ Updated: 2026-12-15
 
 # How to add an MCP server to Next.js App Router
 
-For the next release, network MCP connections require **Streamable HTTP**. Upgrade any legacy SSE-only client before switching. Local stdio and REST stay the same.
+In `0.1.0-alpha.26`, network MCP connections require **Streamable HTTP**. Upgrade any legacy SSE-only client before switching. Local stdio and REST stay the same.
 
 The Model Context Protocol (MCP) lets AI clients like Claude Desktop and Cursor discover and call
 your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
@@ -1770,9 +1770,9 @@ your actions as tools. `next-ai-ready` exposes an MCP server at `/api/mcp/mcp`.
 
 ## HTTP endpoint (production)
 
-**Unreleased HTTP candidate only.** First verify that both `next-ai-ready` and its `@next-ai-ready/next` dependency include the fix for repeated HTTP requests. The public `@alpha` tag alone does not establish this. With the original `0.1.0-alpha.25` route and the pair below, initialization succeeded but the next POST returned 500. Changing peers alone does not fix that route.
+**Check both versions before installing.** Run `npm view next-ai-ready@0.1.0-alpha.26 version` and `npm view @next-ai-ready/next@0.1.0-alpha.26 version`. If either package is unavailable, wait before migrating. With the original `0.1.0-alpha.25` route and the pair below, initialization succeeded but the next POST returned 500. Changing peers alone does not fix that route.
 
-With the fixed build installed, check your lockfile and use a compatible pair. This example was tested with the candidate.
+Once both lookups return `0.1.0-alpha.26`, run `pnpm add -E next-ai-ready@0.1.0-alpha.26`. Confirm that your lockfile resolves both `next-ai-ready` and its dependency `@next-ai-ready/next` to that version. Then install the tested peer versions and build the graph.
 
 ```bash
 pnpm add zod@^4
@@ -1783,9 +1783,9 @@ pnpm exec next-ai-ready build
 
 By default, `init` preserves an existing `app/api/mcp/[transport]/route.ts`. Check that it uses the updated `createAiReadyMcpHandler` from `next-ai-ready/handlers/mcp`. Review custom routing and authentication before changing anything.
 
-For the next release, disconnect the legacy SSE session and discard its `sessionId` and message URL. Keep your authentication settings. Choose Streamable HTTP at `https://your-site.com/api/mcp/mcp` on the same origin. For a custom `basePath`, use `<basePath>/mcp`. A `text/event-stream` response is valid for Streamable HTTP.
+To migrate, disconnect the legacy SSE session and discard its `sessionId` and message URL. Keep your authentication settings. Choose Streamable HTTP at `https://your-site.com/api/mcp/mcp` on the same origin. For a custom `basePath`, use `<basePath>/mcp`. A `text/event-stream` response is valid for Streamable HTTP.
 
-After authentication, the candidate returns HTTP 410 on `/api/mcp/sse` and `/api/mcp/message`. The JSON code is `legacy_sse_removed` and `endpoint` gives the replacement path. Stop retrying the old URLs. Published version `0.1.0-alpha.25` does not include this migration response.
+After authentication, `0.1.0-alpha.26` returns HTTP 410 on `/api/mcp/sse` and `/api/mcp/message`. The JSON code is `legacy_sse_removed` and `endpoint` gives the replacement path. Stop retrying the old URLs. Published version `0.1.0-alpha.25` does not include this migration response.
 
 Reconnect and check that `notifications/initialized` returns 202. Use `tools/list` to find a read-only test tool and `tools/call` to verify its output against a known input.
 
@@ -1867,7 +1867,7 @@ Knowledge-only sites can omit both MCP peers. Local stdio requires `@modelcontex
 
 ### How do MCP clients connect to my site?
 
-For the next release, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.
+For 0.1.0-alpha.26, use Streamable HTTP at /api/mcp/mcp. For local stdio, install next-ai-ready@alpha and @modelcontextprotocol/sdk. Run pnpm exec next-ai-ready mcp from the project root containing the config created by init. Only HTTP needs mcp-handler.
 
 ### How do I secure MCP in production?
 
@@ -2452,7 +2452,7 @@ Skip MCP if you only need `llms.txt` and Markdown. The example action needs `zod
 For local stdio, install a compatible `@modelcontextprotocol/sdk` alongside the CLI.
 The generated HTTP route also needs `mcp-handler`. Check your lockfile and peer requirements
 before adding missing dependencies. The [MCP integration guide](./mcp-integration) shows a
-pair tested with the unreleased HTTP fix. Installing those peers alone cannot fix the old route.
+pair tested with `0.1.0-alpha.26`. Check npm and your lockfile for that version of both `next-ai-ready` and its dependency `@next-ai-ready/next`. Changing only `@modelcontextprotocol/sdk` and `mcp-handler` cannot fix the old HTTP route.
 
 ```bash
 pnpm exec next-ai-ready init --with-capabilities
@@ -2484,7 +2484,7 @@ Both should return `200` with JSON containing the generated public `ping` action
 
 Check MCP separately. With `@modelcontextprotocol/sdk@1.32.2` and `mcp-handler@1.0.6`, published
 `0.1.0-alpha.25` returned 200 for `initialize` but 500 for `notifications/initialized`.
-The unreleased candidate only supports Streamable HTTP for network clients. Upgrade legacy SSE
+Version `0.1.0-alpha.26` only supports Streamable HTTP for network clients. Upgrade legacy SSE
 clients and reconnect to the same site at the default path `/api/mcp/mcp` with your existing credentials.
 
 Expect 202 for that notification. At the same endpoint, find `ping` with `tools/list` and use
@@ -3149,7 +3149,7 @@ The basic setup is complete when `doctor` reports **0 errors** and `public/llms.
 For the complete decision path, generated endpoints, production evidence, and deployment checks,
 follow the [Next.js App Router llms.txt walkthrough](./guides/nextjs-llms-txt).
 
-> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.25` repository candidate. Check the live tags with `npm view next-ai-ready dist-tags --json`.
+> **Release channel:** this site tracks `main` and currently targets the `0.1.0-alpha.26` repository candidate. Check the live tags with `npm view next-ai-ready dist-tags --json`.
 
 The [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) moved `next-ai-ready@alpha` to `0.1.0-alpha.25` and left `latest` at `0.1.0-alpha.22`. The default `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
@@ -3207,7 +3207,7 @@ This creates:
 
 `init` also adds `next-ai-ready build` to your build script when missing. To add Actions, MCP, OpenAPI tools and observability hooks, install Zod and opt in with `pnpm exec next-ai-ready init --with-capabilities`.
 
-For the next release, [migrate legacy SSE clients](./guides/mcp-integration) to Streamable HTTP at `/api/mcp/mcp`. Local stdio and REST stay the same. The HTTP example requires the unreleased fix for repeated requests. Do not use that dependency pair with the original `0.1.0-alpha.25` route.
+Before upgrading to `0.1.0-alpha.26`, [migrate legacy SSE clients](./guides/mcp-integration) to Streamable HTTP at `/api/mcp/mcp`. Local stdio and REST stay the same. For the HTTP example, check npm and your lockfile for version `0.1.0-alpha.26` of both `next-ai-ready` and its dependency `@next-ai-ready/next`. Do not use that dependency pair with the original `0.1.0-alpha.25` route.
 
 `%5F` is the URL-encoded form of `_`. Next.js treats a literal `app/_ai-ready/` folder as private and excludes it from routing, while `app/%5Fai-ready/` correctly serves the `/_ai-ready/*` URL namespace. Do not rename the generated folder. When upgrading from alpha.10 or earlier, rerun `npx next-ai-ready init` and remove the obsolete `app/_ai-ready/` directory after reviewing local customizations.
 
@@ -3449,7 +3449,7 @@ pnpm exec next-ai-ready doctor --score
 - 通过 `next-ai-ready doctor` 和 `next-ai-ready audit <url>` 提供**部署检查**。
 - 使用开放标准，不锁定单一 AI 提供商。
 
-本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。默认的 `init` 生成知识平面路由。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
+本文档站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.26`。默认的 `init` 生成知识平面路由。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
 [2026 年 12 月 12 日发布记录](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)中，`next-ai-ready@alpha` 为 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。如需首页 Markdown 或本地 MCP stdio，请按[安装指南](/zh/docs/installation)选择 `@alpha`。
 
@@ -5153,7 +5153,7 @@ Updated: 2026-12-15
 
 # 如何为 Next.js App Router 添加 MCP Server
 
-下一版 MCP 网络连接只支持 **Streamable HTTP**。如果客户端只支持旧 SSE，请先升级或更换客户端。本地 stdio 和 REST 保持不变。
+`0.1.0-alpha.26` 的 MCP 网络连接只支持 **Streamable HTTP**。如果客户端只支持旧 SSE，请先升级或更换客户端。本地 stdio 和 REST 保持不变。
 
 模型上下文协议（MCP）让 Claude Desktop 和 Cursor 等 AI 客户端将你的 Action 作为工具发现和
 调用。`next-ai-ready` 在 `/api/mcp/mcp` 提供 MCP Server。
@@ -5167,9 +5167,9 @@ Updated: 2026-12-15
 
 ## HTTP 端点（生产环境）
 
-**仅适用于尚未发布的 HTTP 候选版。** 先确认 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 均已包含连续 HTTP 请求修复。仅凭公开的 `@alpha` 标签无法确认。原版 `0.1.0-alpha.25` 路由搭配下列依赖时，初始化成功，但第二个 POST 返回 500。只换依赖无法修复该路由。
+**安装前先核对两个包的版本。** 运行 `npm view next-ai-ready@0.1.0-alpha.26 version` 和 `npm view @next-ai-ready/next@0.1.0-alpha.26 version`。如果任一包暂不可用，请等两个包都可用后再迁移。原版 `0.1.0-alpha.25` 路由搭配下列依赖时，初始化成功，但第二个 POST 返回 500。只换依赖无法修复该路由。
 
-安装含修复的构建后，先核对锁文件，再选兼容的依赖。以下组合已在候选版验证。
+两条命令均返回 `0.1.0-alpha.26` 后，运行 `pnpm add -E next-ai-ready@0.1.0-alpha.26`。确认锁文件中 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 均为该版本，再按下方已验证的组合安装依赖并构建内容图。
 
 ```bash
 pnpm add zod@^4
@@ -5180,9 +5180,9 @@ pnpm exec next-ai-ready build
 
 `init` 默认保留已有的 `app/api/mcp/[transport]/route.ts`。请确认它使用 `next-ai-ready/handlers/mcp` 中已修复的 `createAiReadyMcpHandler`。修改前先核对自定义路由和鉴权逻辑。
 
-升级到下一版时，断开旧 SSE 会话，丢弃原 `sessionId` 和消息地址。保留鉴权设置，将传输方式改为 Streamable HTTP，连接同一站点的 `https://your-site.com/api/mcp/mcp`。自定义 `basePath` 时使用 `<basePath>/mcp`。Streamable HTTP 仍可返回 `text/event-stream`。
+迁移时，断开旧 SSE 会话，丢弃原 `sessionId` 和消息地址。保留鉴权设置，将传输方式改为 Streamable HTTP，连接同一站点的 `https://your-site.com/api/mcp/mcp`。自定义 `basePath` 时使用 `<basePath>/mcp`。Streamable HTTP 仍可返回 `text/event-stream`。
 
-候选版的 `/api/mcp/sse` 和 `/api/mcp/message` 在鉴权通过后返回 HTTP 410。JSON 错误码为 `legacy_sse_removed`，`endpoint` 给出新路径。请停止重试旧地址。已发布的 `0.1.0-alpha.25` 不含此迁移响应。
+`0.1.0-alpha.26` 的 `/api/mcp/sse` 和 `/api/mcp/message` 在鉴权通过后返回 HTTP 410。JSON 错误码为 `legacy_sse_removed`，`endpoint` 给出新路径。请停止重试旧地址。已发布的 `0.1.0-alpha.25` 不含此迁移响应。
 
 重新连接后确认 `notifications/initialized` 返回 202。用 `tools/list` 找到只读测试工具，用 `tools/call` 传入已知输入并核对返回值。
 
@@ -5260,7 +5260,7 @@ MCP 包（`@next-ai-ready/mcp`）是一个薄适配器：
 
 ### MCP 客户端如何连接我的站点？
 
-下一版网络连接请使用 Streamable HTTP，地址为 /api/mcp/mcp。本地 stdio 需安装 next-ai-ready@alpha 和 @modelcontextprotocol/sdk，在含有 init 生成配置的项目根目录运行 pnpm exec next-ai-ready mcp。只有 HTTP 需要 mcp-handler。
+0.1.0-alpha.26 的网络连接请使用 Streamable HTTP，地址为 /api/mcp/mcp。本地 stdio 需安装 next-ai-ready@alpha 和 @modelcontextprotocol/sdk，在含有 init 生成配置的项目根目录运行 pnpm exec next-ai-ready mcp。只有 HTTP 需要 mcp-handler。
 
 ### 生产环境如何保护 MCP？
 
@@ -5820,7 +5820,7 @@ curl -i http://localhost:3000/about.md
 如果只生成 `llms.txt` 和 Markdown，可以跳过 MCP。示例 Action 需要 `zod@^4`。
 本地 stdio 除 CLI 外需要兼容的 `@modelcontextprotocol/sdk`，生成的 HTTP 路由还需要
 `mcp-handler`。先检查锁文件和版本约束，再补齐缺少的依赖。
-[MCP 接入指南](./mcp-integration) 中的 HTTP 依赖组合用于未发布的候选版。仅安装这两个包无法修复旧路由。
+[MCP 接入指南](./mcp-integration) 中的 HTTP 依赖组合已在 `0.1.0-alpha.26` 验证。请先在 npm 和锁文件中确认 `next-ai-ready` 和它依赖的 `@next-ai-ready/next` 均为该版本。只更换 `@modelcontextprotocol/sdk` 和 `mcp-handler` 无法修复旧版 HTTP 路由。
 
 ```bash
 pnpm exec next-ai-ready init --with-capabilities
@@ -5851,7 +5851,7 @@ curl -i http://localhost:3000/tools.json
 
 MCP 需单独验证。实测已发布的 `0.1.0-alpha.25` 搭配 `@modelcontextprotocol/sdk@1.32.2`
 和 `mcp-handler@1.0.6` 时，`initialize` 返回 200，但 `notifications/initialized` 返回 500。
-未发布的候选版仅支持 Streamable HTTP 网络连接。请升级旧 SSE 客户端，保留原鉴权设置，
+`0.1.0-alpha.26` 仅支持 Streamable HTTP 网络连接。请升级旧 SSE 客户端，保留原鉴权设置，
 重新连接同站的默认路径 `/api/mcp/mcp`。
 
 该通知应返回 202。在同一端点用 `tools/list` 找到 `ping`，再用 `tools/call` 传入
@@ -6522,7 +6522,7 @@ pnpm exec next-ai-ready doctor --score
 如需了解完整方案选择、生成端点、生产证据和部署检查，请继续阅读
 [Next.js App Router llms.txt 实战教程](./guides/nextjs-llms-txt)。
 
-> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.25`。用 `npm view next-ai-ready dist-tags --json` 确认实时标签。
+> **发布渠道：** 本站跟随 `main`，当前目标为仓库候选版本 `0.1.0-alpha.26`。用 `npm view next-ai-ready dist-tags --json` 确认实时标签。
 
 [2026 年 12 月 12 日的发布](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)将主包的 `alpha` 更新至 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。默认的 `init` 只配置知识平面。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
@@ -6580,7 +6580,7 @@ npx next-ai-ready init
 
 `init` 还会在缺失时将 `next-ai-ready build` 加入 build 脚本。需要可调用的 Actions、MCP、OpenAPI 工具路由与观测钩子时，安装 Zod 并运行 `pnpm exec next-ai-ready init --with-capabilities`。
 
-升级到下一版前，请将[旧 SSE 客户端](./guides/mcp-integration)迁移到 Streamable HTTP，连接 `/api/mcp/mcp`。本地 stdio 和 REST 保持不变。HTTP 示例依赖尚未发布的连续请求修复，请勿将示例依赖组合用于原版 `0.1.0-alpha.25` 路由。
+升级到 `0.1.0-alpha.26` 前，请将[旧 SSE 客户端](./guides/mcp-integration)迁移到 Streamable HTTP，连接 `/api/mcp/mcp`。本地 stdio 和 REST 保持不变。使用 HTTP 示例前，请先在 npm 和锁文件中确认 `next-ai-ready` 及其依赖 `@next-ai-ready/next` 都是 `0.1.0-alpha.26`。请勿将示例依赖组合用于原版 `0.1.0-alpha.25` 路由。
 
 `%5F` 是 `_` 的 URL 编码。Next.js 会把字面量目录 `app/_ai-ready/` 当作私有目录并排除在路由系统之外；`app/%5Fai-ready/` 才会正确提供 `/_ai-ready/*` URL。请勿重命名生成的目录。从 alpha.10 或更早版本升级时，请重新运行 `npx next-ai-ready init`，确认没有本地定制后再删除旧的 `app/_ai-ready/` 目录。
 

@@ -20,6 +20,10 @@ export async function findConfigFile(projectRoot: string): Promise<string | null
  * ESM `.mjs`/`.js` configs continue to use native import.
  */
 export async function loadConfig(projectRoot: string): Promise<AiReadyConfig | null> {
+  return (await loadConfigWithFile(projectRoot))?.config ?? null;
+}
+
+export async function loadConfigWithFile(projectRoot: string) {
   const root = resolve(projectRoot);
   const file = await findConfigFile(root);
   if (!file) return null;
@@ -29,7 +33,7 @@ export async function loadConfig(projectRoot: string): Promise<AiReadyConfig | n
       "Export `export default defineConfig({ ... })` from your config file.",
     ]);
   }
-  return config;
+  return { file, config };
 }
 
 async function fileExists(p: string): Promise<boolean> {

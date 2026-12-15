@@ -23,7 +23,9 @@ npx next-ai-ready init
 
 **Next.js llms.txt walkthrough:** [English](https://nextaiready.com/en/docs/guides/nextjs-llms-txt) | [中文](https://nextaiready.com/zh/docs/guides/nextjs-llms-txt)
 
-See the [project README](../../README.md) for the full picture.
+[Luvattu](https://luvattu.com/#check) checks a public page’s initial HTML for readable text. No installation required. To use Luvattu’s open-source SDK with Next.js, see the [next-ai-ready README](https://github.com/mustcanbedo/next-ai-ready/blob/main/README.md).
+
+在 [Luvattu 官网](https://luvattu.com/zh#check) 可以检查公开网页的初始 HTML 中是否有可读正文，无需安装。要在 Next.js 中使用 Luvattu 的开源 SDK，请看 [next-ai-ready 中文说明](https://github.com/mustcanbedo/next-ai-ready/blob/main/README.zh-CN.md)。
 
 ## Public entrypoints
 

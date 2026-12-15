@@ -1,69 +1,55 @@
 # 10 分钟上手
 
-本指南验证 Next.js App Router 项目的知识平面基础接入。预留约十分钟，依赖下载与生产构建
-可能需要更长时间；Actions 与 MCP 留待有实际需求时接入。
+在本机新建 Next.js 应用，验证索引能找到一篇真实的 Markdown 文档，同时首页仍返回 HTML。
+依赖下载和生产构建需要额外时间。基础流程无需账号、密钥、Actions 或 MCP。
 
-## 前置条件
+已有项目？先看[已有应用](#已有应用)。任何一步遇阻，都可以跳到[自愿反馈](#自愿反馈)。
 
-- Node.js 20+
-- Next.js 14.2+（App Router）；脚手架使用 Next.js 15
-- 若定义 actions，需 Zod v4（`zod@^4`）
+## 1. 新建应用
 
-## 1. 脚手架（推荐）
+准备 Node.js 20 或更高版本和 npm。在其他项目之外打开 POSIX 终端，确保 `my-app`
+尚不存在。若 npm 询问是否安装脚手架，确认包名和版本后继续。
 
 ```bash
-npm create next-ai-ready@latest my-app
+npm create next-ai-ready@0.1.0-alpha.14 my-app
 cd my-app
-npm install
+npm install --save-exact next-ai-ready@0.1.0-alpha.26
+npm ls --depth=0 next-ai-ready next react react-dom zod
 npx next-ai-ready init
 ```
 
-脚手架会生成可直接运行的最小 Next.js App Router TypeScript 应用，包括 `app/layout.tsx`、`app/page.tsx` 和初始 `content/index.mdx`。模板不会预生成 AI-ready 配置或 handler；依赖安装完成后，由 `next-ai-ready init` 添加这些文件与接线。
+脚手架和 SDK 分别发布。模板使用会变动的 SDK 标签 `alpha`。上面的安装命令固定 SDK
+版本，同时安装 Next.js 15、React 19、Zod 4 等项目依赖。保留生成的锁文件。
+本次验证生产构建，先跳过脚手架提示的开发服务器命令。
 
-## 2. 配置站点
+## 2. 核对生成文件
 
-编辑已有 `ai-ready.config.ts` 或 `ai-ready.config.mjs`，不要另建第二个配置。下面的站点
-信息和域名仅为示例，必须替换为实际生产值，不要部署占位域名：
+脚手架提供 `app/layout.tsx`、`app/page.tsx` 和 `content/index.mdx`，请保留初始页面。
+这个 TypeScript 应用执行 `init` 后会新增 `ai-ready.config.ts`、路由处理文件和
+包含 `withAiReady({ agentReadable: true })` 的 `next.config.mjs`。
 
-```js
-import { defineConfig } from "next-ai-ready";
+本地验证先保留默认站点地址 `https://example.com` 和内容匹配规则
+`content/**/*.{md,mdx}`。部署前在已有配置中填入实际站点名称、描述和不带尾斜杠的生产域名，
+替换示例内容后重新构建。不要另建第二份配置。
 
-export default defineConfig({
-  site: {
-    name: "My Site",
-    baseUrl: "https://example.com", // 生产 URL，不要尾部斜杠
-    description: "供 AI 搜索与 llms.txt 使用的一句话描述。",
-  },
-  content: ["content/**/*.mdx"], // build 时扫描的 glob
-});
-```
+## 3. 核对构建脚本
 
-确认 `next.config` 已用 `withAiReady({ agentReadable: true })` 包裹（`init` 会在缺失时注入）。
-待明确的可调用工作流准备好后，安装 Zod 和 MCP peer packages，再运行
-`next-ai-ready init --with-capabilities`；该命令会生成能力路由，并把 actions 模块加入配置。
-
-## 3. 接入构建
-
-在 `package.json` 中：
+打开 `package.json`。新应用的 `scripts` 中应已有下面的 `build` 项。
 
 ```json
-{
-  "scripts": {
-    "prebuild": "next-ai-ready build",
-    "build": "next build",
-    "dev": "next dev"
-  }
-}
+{"build": "next-ai-ready build && next build"}
 ```
 
-`init` 会在缺失时添加构建接线；保留已有脚本，不要直接用示例覆盖。AI 构建生成
-`public/llms.txt` 与 `.next-ai-ready/graph.json`，OpenAPI 是可选产物。
+保留 `dev`、`start`、`typecheck` 和其他已有脚本。不要另加 `prebuild` 或单独再跑
+SDK 构建。已有项目请先阅读文末说明，再决定如何执行 `init`。
 
-## 4. 添加内容（知识平面）
+## 4. 添加内容并构建一次
 
-创建 `content/docs/intro.mdx`：
+在示例项目中创建新文件。引号可以保留正文中的反引号。
 
-```markdown
+```bash
+mkdir -p content/docs
+cat > content/docs/intro.mdx <<'MDX'
 ---
 title: 简介
 summary: 安装示例项目依赖。
@@ -71,91 +57,81 @@ summary: 安装示例项目依赖。
 
 # 简介
 
-在项目根目录运行 `pnpm install` 安装依赖。
-```
-
-执行：
-
-```bash
-npx next-ai-ready build
+在项目根目录运行 `npm install` 安装依赖。
+MDX
 npm run build
-npm run start
-```
-
-## 5. 验证 AI 端点
-
-在另一个终端检查响应头和正文：
-
-```bash
-curl -i http://localhost:3000/llms.txt
-curl -i http://localhost:3000/docs/intro.md
-curl -i -H 'Accept: text/html' http://localhost:3000/
-```
-
-发现索引应包含配置域名下的 `/docs/intro` 链接；逐页端点应返回 `200`、`text/markdown`、
-“简介”标题和安装依赖说明。包含 `document_status: "not_found"` 的 `200` 是恢复文档，不能
-当作成功。普通 `/` 请求应继续返回 HTML；在 `content/` 下添加 MDX 不会创建网页路由。
-
-| URL | 用途 |
-|-----|------|
-| `/llms.txt` | 站点 LLM 索引 |
-| `/llms-full.txt` | 全文 dump（含 FAQ） |
-| `/docs/intro.md` | 单页 Markdown（路由与 graph 一致） |
-
-OpenAPI、`/tools.json` 与 MCP 需要显式配置能力平面，不属于默认 `init` 或本次基础验收。
-
-## 6. 运行 doctor
-
-```bash
 npx next-ai-ready doctor --score
+npm run start -- --hostname 127.0.0.1 --port 3000
 ```
 
-要求 **0 个错误**，再逐条修复或记录告警。高分不能代替上述 HTTP 检查。纯知识平面
-缺少 OpenAPI 的误报修复已随 alpha.22 发布；已安装 alpha.21 的用户请升级。
-OpenAPI 仍是可选能力，不要仅为消除此告警开启能力平面。
+确认 SDK 只生成一次，随后才开始 Next.js 构建。检查 `.next-ai-ready/graph.json`、
+`public/llms.txt` 和 doctor 的 **退出码为 0 且错误数为 0**。遇到错误请停下并查看第 6 步。
+保持生产服务运行，继续第 5 步。
 
-其他告警可按以下方向处理：
+## 5. 验证响应
 
-| 告警 | 修复 |
-|------|------|
-| 缺少 prebuild / build 脚本 | 添加 `"prebuild": "next-ai-ready build"` |
-| 无 `public/robots.txt` | 执行 `build`，或使用 `app/robots.ts` + `emit.robots: false` |
-| 未设置 `NEXT_AI_READY_MCP_TOKEN` | 生产环境暴露 `/api/mcp` 时配置 |
-| 缺少 `updatedAt` / `author` | 写入 MDX frontmatter |
-| 应用内无 JSON-LD | 在 layout 使用 `getPageJsonLd()` / `getSiteJsonLd()` |
-| 公开 action 无 `whenToUse` | 为每个 public action 补充 `whenToUse` |
-
-使用 `--score` 时，doctor 会输出 **Top fixes** 建议。
-
-## 7. 可选：生产环境 MCP
+打开第二个终端，访问本机服务。
 
 ```bash
-# .env.production
-NEXT_AI_READY_MCP_TOKEN=your-secret-token
+curl -i http://127.0.0.1:3000/llms.txt
+curl -i http://127.0.0.1:3000/llms-full.txt
+curl -i http://127.0.0.1:3000/docs/intro.md
+curl -i -H 'Accept: text/html' http://127.0.0.1:3000/
 ```
 
-客户端以 `Authorization: Bearer <token>` 访问 `/api/mcp`。
+四个请求都应返回 HTTP 200，还需核对正文。
 
-## 已有 Next.js 项目（TSX 页面）？
+- 默认配置下，索引包含 `https://example.com/docs/intro`，全文包含安装依赖的说明。
+- 单页返回 `text/markdown`、标题“简介”和在项目根目录运行 `npm install` 安装依赖的句子。
+  如果 200 响应含 `document_status: "not_found"`，拿到的是恢复文档。检查文件名、
+  内容匹配规则和构建输出，停止服务后重新构建并启动。
+- 首页返回 `text/html` 并显示 **My AI-ready app**。新增 MDX 不会创建网页路由，
+  直接以 HTML 访问 `/docs/intro` 可能返回 404。请用上面的本机 `.md` 地址验收正文。
 
-**A. 迁到 MDX（推荐）**  
-文档放入 `content/**/*.mdx`，营销页继续用 TSX。每个 AI 路由对应一份源文件。
+完成后按 Ctrl+C 停止服务。
 
-**B. 双轨（文档站模式）**  
-UI 仍用 TSX；在 `content/` 维护供 AI 平面使用的 MDX。见 [`examples/docs-site/README.md`](../examples/docs-site/README.md)。
+## 6. 解读 doctor
 
-**C. 自定义内容源（实验性）**  
-`defineContentSource()` 与 Phase 6 适配器 — 见 [`phase6-design.md`](./phase6-design.md)。
+SDK `0.1.0-alpha.26` 的 doctor 可能显示 `Found ai-ready.config.mjs`，
+即使本例实际只生成了 `ai-ready.config.ts`。请以实际文件为准，不要为了匹配提示另建配置。
 
-## 限制（上线前必读）
+先修复错误，再检查告警。高分无法代替 HTTP 验证。
 
-- actions 仅支持 Zod v4
-- handler 为 `runtime = "nodejs"`（非 Edge）
-- 不支持 `output: 'export'` 静态导出
-- 仅 App Router（无 Pages Router）
+纯知识模式下缺少 OpenAPI 的误报修复已随 alpha.22 发布。仍在使用 alpha.21 的用户请升级。
+OpenAPI 是可选能力，无需为消除此告警启用。
 
-## 下一步
+| 检查项 | 处理方法 |
+|---|---|
+| 缺少构建接线或内容图 | 核对第 3 步，在应用根目录执行一次项目构建。 |
+| 缺少 robots 文件 | 检查生成的 `public/robots.txt`，或配合 `emit.robots: false` 使用 `app/robots.ts`。 |
+| 缺少作者、日期或 JSON-LD | 补充真实的 `author`、`updatedAt` 和相关结构化数据。 |
 
-- [线上文档](https://nextaiready.com/zh)
-- [`architecture.md`](./architecture.md)
-- [`goals.md`](./goals.md) — 24 条 AEO 战术
+### 自愿反馈
+
+成功或失败都可以回原讨论，遇阻也可以到 [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a) 提问。发帖需登录，内容公开，无需申请接入协助。
+只写 SDK、Next.js 和包管理器版本、步骤、预期与实得。勿贴网址、路径、输入原文、
+命令日志、报告、密钥或个人与客户资料。不便公开就只留在本机。
+
+## 7. 可选能力
+
+默认应用未启用 OpenAPI、工具或 MCP 路由。示例中 `/openapi.json`、`/tools.json`
+和 `/api/mcp/mcp` 返回 404 属于预期。
+
+如需另外测试可调用能力，先停止服务，执行
+`npm install @modelcontextprotocol/sdk@1.32.2 mcp-handler@1.0.6` 和
+`npx next-ai-ready init --with-capabilities`，保留 Zod 4。检查生成的动作以及配置中
+指向 `./actions/index.ts` 的引用，再重新构建。为服务端环境变量
+`NEXT_AI_READY_MCP_TOKEN` 配置新生成的私密值。重启服务，让支持 Streamable HTTP 的客户端
+使用 Bearer 认证连接 `http://127.0.0.1:3000/api/mcp/mcp`。确认初始化成功、
+初始化完成通知返回 202，再用 `tools/list` 和只读 `ping` 调用验证结果。
+详见 [MCP 说明](../packages/next/README.md)。
+
+## 已有应用
+
+适用于 Next.js 14.2+ 的 App Router，路由使用 Node.js 运行时，需要服务端。
+不支持静态导出或 Pages Router。先在干净副本里检查变更，保留原有命令和配置。
+若已有钩子或 CI 负责生成，先核对谁会单独调用它。已发布的 SDK 在已有独立钩子时
+仍可能给主脚本添加生成命令。确保框架构建前只生成一次，并检查禁用钩子时是否仍会生成。
+
+可以保留 TSX 页面，参照[文档站](../examples/docs-site/README.md)并行维护 MDX。
+另见[架构](./architecture.md)和[自定义内容源](./phase6-design.md)。

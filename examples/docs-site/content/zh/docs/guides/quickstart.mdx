@@ -72,7 +72,7 @@ summary: 安装项目依赖并验证逐页 Markdown 输出。
 
 ### 修改站点配置
 
-编辑已有的 `ai-ready.config.ts` 或 `ai-ready.config.mjs`，不要另建第二个配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
+按 `ai-ready.config.mjs`、`ai-ready.config.js`、`ai-ready.config.ts` 的顺序，编辑第一个实际存在的文件。alpha.26 的 doctor 可能把脚手架生成的 `.ts` 显示为 `.mjs`，请以实际文件为准，不要另建第二份配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
 
 下面展示默认配置结构；`https://docs.example.com` 只是占位，必须替换：
 
@@ -98,12 +98,17 @@ export default defineConfig({
 
 ## 3. 构建与检查
 
+确认 `init` 已将 `next-ai-ready build` 接入项目构建，在 Next.js 构建前执行一次。保留原有脚本。若 `prebuild` 和 `build` 都运行 SDK，请先排除重复。
+用 npm 时，运行一次项目构建，再执行 doctor。
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
 
-已有 pnpm 项目对应使用 `pnpm exec next-ai-ready build` 和 `pnpm exec next-ai-ready doctor --score`。
+使用 pnpm 时，改为依次执行 `pnpm run build` 和 `pnpm exec next-ai-ready doctor --score`。
+
+仅在排查生成错误时，才需要单独运行 `npx next-ai-ready build` 或 `pnpm exec next-ai-ready build`。之后再构建项目会重新生成产物。
 
 构建会扫描内容并写入 `public/` 与 `.next-ai-ready/`。生成文件和路由数量取决于实际内容与配置，不应按固定数量判断成功。
 
@@ -114,14 +119,13 @@ OpenAPI 仍是可选能力，不要仅为消除此告警启用能力平面。
 
 ## 4. 验证公开端点
 
-构建应用并启动生产服务器：
+第 3 步通过后，直接启动生产服务，无需再次构建。
 
 ```bash
-npm run build
 npm run start
 ```
 
-已有 pnpm 项目使用 `pnpm run build` 和 `pnpm run start`。`init` 会在缺失时将 `next-ai-ready build` 接入应用构建脚本，确保应用构建前更新知识平面产物。
+使用 pnpm 时改用 `pnpm run start`。
 
 在另一个终端执行：
 

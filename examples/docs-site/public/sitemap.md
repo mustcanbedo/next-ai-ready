@@ -4,7 +4,7 @@
 
 ## Pages
 
-- [Luvattu](https://nextaiready.com/en): Use Luvattu’s open-source next-ai-ready SDK to connect and verify AI agent tasks on your website.
+- [Luvattu](https://nextaiready.com/en): Luvattu checks a public page’s initial HTML for readable text. Its open-source SDK for Next.js is called next-ai-ready.
 - [CLI](https://nextaiready.com/en/docs/api-reference/cli): Command-line interface — init, build, doctor, audit, and mcp.
 - [Configuration](https://nextaiready.com/en/docs/api-reference/config): Configure site metadata, content directories, actions, robots policy, and generated outputs in ai-ready.config.mjs.
 - [defineAction](https://nextaiready.com/en/docs/api-reference/define-action): API reference for defineAction() and defineActions().
@@ -30,7 +30,7 @@
 - [Installation](https://nextaiready.com/en/docs/installation): Install next-ai-ready and scaffold your first config.
 - [Introduction](https://nextaiready.com/en/docs/introduction): Choose a setup for AI-readable Next.js documentation, from native features to generated Markdown and optional agent actions.
 - [Support and services](https://nextaiready.com/en/docs/support): Support the open-source project or request a fixed-scope Next.js search and AI visibility diagnostic.
-- [Luvattu](https://nextaiready.com/zh): 用 Luvattu 的开源 SDK next-ai-ready 接入网站任务，验证 AI Agent 拿到的业务结果。
+- [Luvattu](https://nextaiready.com/zh): Luvattu 检查公开网页的初始 HTML 中是否有可读正文。next-ai-ready 是它的开源 Next.js SDK。
 - [CLI](https://nextaiready.com/zh/docs/api-reference/cli): 命令行接口——init、build、doctor、audit 和 mcp。
 - [配置](https://nextaiready.com/zh/docs/api-reference/config): 在 ai-ready.config.mjs 中配置站点元数据、内容目录、Actions、robots 策略与生成产物。
 - [defineAction](https://nextaiready.com/zh/docs/api-reference/define-action): defineAction() 和 defineActions() 的 API 参考。

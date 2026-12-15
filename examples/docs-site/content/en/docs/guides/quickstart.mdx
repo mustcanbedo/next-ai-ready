@@ -72,7 +72,9 @@ summary: Install dependencies for the example project.
 Run `pnpm install` from the application root to install dependencies.
 ```
 
-Edit the existing `ai-ready.config.ts` or `ai-ready.config.mjs`: set `site.name`,
+Edit the first existing file in this order: `ai-ready.config.mjs`, `ai-ready.config.js`, `ai-ready.config.ts`.
+In alpha.26, doctor may report `.mjs` even when the scaffold created only `.ts`.
+Use the file on disk and do not create a second config. Set `site.name`,
 `site.description`, and `site.baseUrl` to your site's real identity and production origin. Do not
 deploy the generated `https://example.com` placeholder. If your files live elsewhere, update the
 content globs to match the original Markdown/MDX source files.
@@ -83,10 +85,19 @@ if your content and browser route conventions differ.
 
 ## 3. Build and diagnose
 
+Check that `init` wired `next-ai-ready build` into the project build once, before Next.js.
+Keep your existing scripts. If both `prebuild` and `build` run the SDK, resolve the duplicate first.
+Run the project build once, then run doctor. For npm:
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
+
+For pnpm, use `pnpm run build` followed by `pnpm exec next-ai-ready doctor --score` instead.
+
+Optional troubleshooting only: run `npx next-ai-ready build` or `pnpm exec next-ai-ready build`
+to isolate a generation error. A subsequent project build will generate the files again.
 
 The build should find your source files and write `.next-ai-ready/graph.json` and the discovery
 files under `public/`. Counts depend on the actual content; zero routes means you need to fix the
@@ -101,15 +112,13 @@ just to silence that warning.
 
 ## 4. Verify the running application
 
-For the scaffold's npm workflow, build and start the production app:
+Once step 3 succeeds, start the production app without rebuilding:
 
 ```bash
-npm run build
 npm run start
 ```
 
-Use `pnpm build` and `pnpm start` in a pnpm app. `init` adds the AI build step to the app's build
-script; the separate CLI build above helps diagnose it before the full Next.js build.
+For pnpm, use `pnpm run start` instead.
 
 In another terminal, with the server running on port 3000:
 

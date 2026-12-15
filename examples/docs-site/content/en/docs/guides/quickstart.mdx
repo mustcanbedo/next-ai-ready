@@ -45,7 +45,15 @@ npx next-ai-ready init
 
 The scaffold supplies a runnable minimal App Router TypeScript app and starter MDX content. It does not pre-generate AI-ready config or handlers; the explicit `init` step adds that wiring after installation.
 
-**Option B — existing Next.js app:** run these commands from its root. Do not create a second app.
+**Option B — existing Next.js app:**
+
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` until you verify that your SDK version preserves your routes. In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that can hide existing routes. Disabling static robots output cannot prevent this.
+
+**Manage your own robots.txt?** Before installing or wiring the SDK, back up `public/robots.txt` and any robots route. The default build can overwrite `public/robots.txt` or mask a route. If both exist, keep one source after backing up both.
+
+For self-managed rules, once `ai-ready.config.*` exists, set `emit.robots` to `false` before the first `next-ai-ready dev`, `next-ai-ready build` or project build that runs the SDK. If `emit` is absent, add `emit: { robots: false }`. This does not remove existing files. After building, check the live `/robots.txt` response for your original rules and Sitemap directives.
+
+If safe to proceed, run these commands from the project root. Do not create a second app.
 
 ```bash
 pnpm add next-ai-ready
@@ -72,7 +80,9 @@ summary: Install dependencies for the example project.
 Run `pnpm install` from the application root to install dependencies.
 ```
 
-Edit the existing `ai-ready.config.ts` or `ai-ready.config.mjs`: set `site.name`,
+Edit the first existing file in this order: `ai-ready.config.mjs`, `ai-ready.config.js`, `ai-ready.config.ts`.
+In alpha.26, doctor may report `.mjs` even when the scaffold created only `.ts`.
+Use the file on disk and do not create a second config. Set `site.name`,
 `site.description`, and `site.baseUrl` to your site's real identity and production origin. Do not
 deploy the generated `https://example.com` placeholder. If your files live elsewhere, update the
 content globs to match the original Markdown/MDX source files.
@@ -83,10 +93,19 @@ if your content and browser route conventions differ.
 
 ## 3. Build and diagnose
 
+Check that `init` wired `next-ai-ready build` into the project build once, before Next.js.
+Keep your existing scripts. If both `prebuild` and `build` run the SDK, resolve the duplicate first.
+Run the project build once, then run doctor. For npm:
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
+
+For pnpm, use `pnpm run build` followed by `pnpm exec next-ai-ready doctor --score` instead.
+
+Optional troubleshooting only: run `npx next-ai-ready build` or `pnpm exec next-ai-ready build`
+to isolate a generation error. A subsequent project build will generate the files again.
 
 The build should find your source files and write `.next-ai-ready/graph.json` and the discovery
 files under `public/`. Counts depend on the actual content; zero routes means you need to fix the
@@ -101,15 +120,13 @@ just to silence that warning.
 
 ## 4. Verify the running application
 
-For the scaffold's npm workflow, build and start the production app:
+Once step 3 succeeds, start the production app without rebuilding:
 
 ```bash
-npm run build
 npm run start
 ```
 
-Use `pnpm build` and `pnpm start` in a pnpm app. `init` adds the AI build step to the app's build
-script; the separate CLI build above helps diagnose it before the full Next.js build.
+For pnpm, use `pnpm run start` instead.
 
 In another terminal, with the server running on port 3000:
 
@@ -125,7 +142,7 @@ The setup is verified when:
 - `/docs/quickstart.md` returns `200` and `Content-Type: text/markdown`, with the `Quickstart Check`
   title and dependency-installation instructions. A recovery response containing `document_status: "not_found"`
   is not a successful page check, even when its status is `200`.
-- The normal browser request to `/` still returns your app's HTML, not Markdown.
+- Check that `/` returns `200` and `text/html` with the original homepage content. Stop immediately if you get a `404` or the original content is missing.
 
 If the Markdown page is missing, check its source file, content glob, graph route, handlers, and
 `withAiReady()` wiring. If links use the wrong hostname, correct `site.baseUrl` and rebuild.

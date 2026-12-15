@@ -1,70 +1,60 @@
 # Get started in 10 minutes
 
-This guide verifies the Knowledge Plane in a Next.js App Router project. Allow about ten
-minutes, plus dependency downloads and the production build; actions and MCP are optional.
+Build a local Next.js app and check that readers can find a real Markdown page
+while the homepage still serves HTML. Allow extra time for downloads and the
+production build. This path needs no account, API key, Actions or MCP.
 
-## Prerequisites
+Already have a project? Read [Existing apps](#existing-apps) first. Stuck at any
+step? Jump to [Optional feedback](#optional-feedback).
 
-- Node.js 20+
-- Next.js 14.2+ (App Router); the scaffold uses Next.js 15
-- Zod v4 (`zod@^4`) if you define actions
+## 1. Create a fresh app
 
-## 1. Scaffold (recommended)
+Use Node.js 20 or later, npm and a new folder outside other projects. Run the
+following commands in a POSIX shell. Accept npm's prompt to install the initializer.
 
 ```bash
-npm create next-ai-ready@latest my-app
+npm create next-ai-ready@0.1.0-alpha.14 my-app
 cd my-app
-npm install
+npm install --save-exact next-ai-ready@0.1.0-alpha.26
+npm ls --depth=0 next-ai-ready next react react-dom zod
 npx next-ai-ready init
 ```
 
-The scaffold creates a runnable minimal Next.js App Router TypeScript app, including `app/layout.tsx`, `app/page.tsx`, and starter `content/index.mdx`. It does not pre-generate AI-ready config or handlers; `next-ai-ready init` adds those files and wiring after dependencies are installed.
+The initializer and SDK have separate versions. The template requests the SDK's
+moving `alpha` tag. The install above pins the SDK and installs the other project
+dependencies, including Next.js 15, React 19 and Zod 4. Keep the generated lockfile.
+Skip the initializer's suggested dev server for this production check.
 
-## 2. Configure your site
+## 2. Check the generated files
 
-Edit the existing `ai-ready.config.ts` or `ai-ready.config.mjs`. Replace the example identity and
-origin with your real production values; do not create a second config or deploy the placeholder:
+The scaffold supplies `app/layout.tsx`, `app/page.tsx` and `content/index.mdx`.
+Keep that starter page. In this TypeScript app, `init` adds `ai-ready.config.ts`,
+route handlers and `next.config.mjs` with `withAiReady({ agentReadable: true })`.
 
-```js
-import { defineConfig } from "next-ai-ready";
+For this local test, keep the generated site URL `https://example.com` and the
+content glob `content/**/*.{md,mdx}`. Before deployment, edit the existing config
+to set your site's name, description and actual production origin without a
+trailing slash. Replace the starter text and rebuild. Do not create a second config.
 
-export default defineConfig({
-  site: {
-    name: "My Site",
-    baseUrl: "https://example.com", // production URL, no trailing slash
-    description: "One sentence for AI search and llms.txt.",
-  },
-  content: ["content/**/*.mdx"], // globs scanned at build time
-});
-```
+## 3. Check the build script
 
-Ensure `next.config` wraps your config with `withAiReady({ agentReadable: true })` (`init` does this when missing).
-When a real callable workflow is ready, install Zod and the MCP peer packages, then run
-`next-ai-ready init --with-capabilities`; the command creates the capability routes and adds
-the generated actions module to this config.
-
-## 3. Wire the build
-
-In `package.json`:
+Inspect `package.json`. Check this entry in `scripts` without replacing the object.
 
 ```json
-{
-  "scripts": {
-    "prebuild": "next-ai-ready build",
-    "build": "next build",
-    "dev": "next dev"
-  }
-}
+{"build": "next-ai-ready build && next build"}
 ```
 
-`init` adds build wiring when missing. Keep existing scripts rather than replacing them with this
-example. The AI build writes `public/llms.txt` and `.next-ai-ready/graph.json`; OpenAPI is optional.
+Keep `dev`, `start`, `typecheck` and any other scripts. Do not add a separate
+`prebuild` or run the SDK build again. For an existing app, read the notes below
+before running `init`.
 
-## 4. Add content (Knowledge plane)
+## 4. Add content and build once
 
-Create `content/docs/intro.mdx`:
+Create a new file in the demo app. The quoted delimiter keeps the backticks literal.
 
-```markdown
+```bash
+mkdir -p content/docs
+cat > content/docs/intro.mdx <<'MDX'
 ---
 title: Introduction
 summary: Install dependencies for the example project.
@@ -72,94 +62,103 @@ summary: Install dependencies for the example project.
 
 # Introduction
 
-Run `pnpm install` from the application root to install dependencies.
-```
-
-Run:
-
-```bash
-npx next-ai-ready build
+Run `npm install` from the application root to install dependencies.
+MDX
 npm run build
-npm run start
-```
-
-## 5. Verify AI endpoints
-
-In another terminal, inspect the response headers and bodies:
-
-```bash
-curl -i http://localhost:3000/llms.txt
-curl -i http://localhost:3000/docs/intro.md
-curl -i -H 'Accept: text/html' http://localhost:3000/
-```
-
-The discovery index must include the configured `/docs/intro` link; the page endpoint must return
-`200`, `text/markdown`, the `Introduction` title and the dependency instructions. HTTP `200` with
-`document_status: "not_found"` is a recovery document, not successful retrieval. A normal `/`
-request must still return HTML. Adding an MDX source under `content/` does not create an HTML route.
-
-| URL | Purpose |
-|-----|---------|
-| `/llms.txt` | Site index for LLMs |
-| `/llms-full.txt` | Full content dump (includes FAQ when present) |
-| `/docs/intro.md` | Per-page Markdown (route matches your graph) |
-
-`/openapi.json`, `/tools.json`, and MCP require explicit Capability setup; they are not part of
-default `init` or this acceptance check.
-
-## 6. Run doctor
-
-```bash
 npx next-ai-ready doctor --score
+npm run start -- --hostname 127.0.0.1 --port 3000
 ```
 
-Require **0 errors**, then resolve or record warnings. A high score cannot replace the HTTP
-checks above. The false missing-OpenAPI warning in Knowledge-only projects was fixed and
-released in alpha.22. If you installed alpha.21, upgrade; OpenAPI remains optional, so do not
-enable capabilities just to silence that warning.
+Wait for one SDK build to finish before Next.js builds. Check for
+`.next-ai-ready/graph.json`, `public/llms.txt` and **doctor exit code 0 and 0 errors**. Stop on
+a failure and see step 6. Leave the production server running for step 5.
 
-Other warnings may need these changes:
+## 5. Check the responses
 
-| Warning | Fix |
-|---------|-----|
-| Missing `prebuild` / build script | Add `"prebuild": "next-ai-ready build"` |
-| No `public/robots.txt` | Run `build`, or use `app/robots.ts` + `emit.robots: false` |
-| `NEXT_AI_READY_MCP_TOKEN` unset | Set in production if you expose `/api/mcp` |
-| Missing `updatedAt` / `author` | Add to MDX frontmatter |
-| No JSON-LD in app | Use `getPageJsonLd()` / `getSiteJsonLd()` in layouts |
-| Public actions without `whenToUse` | Add `whenToUse` on each public action |
-
-Doctor prints **Top fixes** when you pass `--score`.
-
-## 7. Optional: MCP in production
+In a second terminal, run these requests against your local server.
 
 ```bash
-# .env.production
-NEXT_AI_READY_MCP_TOKEN=your-secret-token
+curl -i http://127.0.0.1:3000/llms.txt
+curl -i http://127.0.0.1:3000/llms-full.txt
+curl -i http://127.0.0.1:3000/docs/intro.md
+curl -i -H 'Accept: text/html' http://127.0.0.1:3000/
 ```
 
-Clients call `/api/mcp` with `Authorization: Bearer <token>`.
+All four should return HTTP 200. Inspect the bodies too.
 
-## Already have a Next.js site (TSX pages)?
+- The index includes `https://example.com/docs/intro` with the default config.
+  The full text includes the installation instructions.
+- The page returns `text/markdown`, the title **Introduction** and the sentence
+  about running `npm install` from the application root. A 200 response containing
+  `document_status: "not_found"` is a recovery document. Check the filename,
+  content glob and build output, then stop, rebuild and restart the server.
+- The homepage returns `text/html` with **My AI-ready app**. A direct HTML
+  request to `/docs/intro` can return 404 because adding MDX creates no UI route.
+  Use the local `.md` address above to test the content.
 
-**A. Migrate docs to MDX (recommended)**  
-Move documentation into `content/**/*.mdx` and keep marketing pages as TSX. One source file per AI route.
+Stop the server with Ctrl+C when done.
 
-**B. Dual-track (docs-site pattern)**  
-Keep TSX for UI; maintain parallel MDX under `content/` for the Knowledge plane. See [`examples/docs-site/README.md`](../examples/docs-site/README.md).
+## 6. Interpret doctor
 
-**C. Custom content source (experimental)**  
-`defineContentSource()` and Phase 6 adapters — see [`phase6-design.md`](./phase6-design.md).
+On SDK `0.1.0-alpha.26`, doctor may print `Found ai-ready.config.mjs` even
+though this scaffold has only `ai-ready.config.ts`. Edit the file actually present.
+Do not create another config to match the message.
 
-## Limits (read before production)
+Fix errors before continuing. Review warnings even if the score is high.
+A score alone cannot verify HTTP responses.
 
-- Zod v4 only for actions
-- Handlers use `runtime = "nodejs"` (not Edge)
-- No `output: 'export'` static export
-- App Router only (no Pages Router)
+The fix for a false missing-OpenAPI warning in Knowledge-only projects was
+released in alpha.22. If you use alpha.21, upgrade. OpenAPI is optional.
+Do not enable capabilities just to silence this warning.
 
-## Next steps
+| Finding | What to check |
+|---|---|
+| Build wiring or graph missing | Check step 3 and run the project build once from the app root. |
+| Missing robots file | Check the generated `public/robots.txt` or use `app/robots.ts` with `emit.robots: false`. |
+| Missing author, date or JSON-LD | Add accurate `author` and `updatedAt` metadata and relevant structured data. |
 
-- [Live docs](https://nextaiready.com/en)
-- [`architecture.md`](./architecture.md)
-- [`goals.md`](./goals.md) — 24 AEO tactics
+### Optional feedback
+
+If you have an original discussion, you can share success or failure there first.
+For questions, use [GitHub Q&A](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/q-a).
+No existing thread and no questions? If you ran the steps yourself, doctor exited 0 with
+no errors and all four responses matched step 5, you can share the result
+in [General](https://github.com/mustcanbedo/next-ai-ready/discussions/categories/general).
+Posting is optional, public and requires sign-in. Your result is not posted automatically.
+No support application is needed.
+Share only the SDK, Next.js and package manager versions, step, expected result
+and actual result. Omit URLs, paths, raw input, command logs, reports, keys and
+personal or customer information. Keep anything private on your machine.
+
+## 7. Optional capabilities
+
+The default app does not expose OpenAPI, tools or MCP handlers. A 404 for
+`/openapi.json`, `/tools.json` or `/api/mcp/mcp` is expected in this demo.
+
+For a separate capability test, stop the server, install the peers with
+`npm install @modelcontextprotocol/sdk@1.32.2 mcp-handler@1.0.6` and run
+`npx next-ai-ready init --with-capabilities`. Keep Zod 4. Review the generated
+actions and check that the config references `./actions/index.ts` before rebuilding.
+Store a fresh private `NEXT_AI_READY_MCP_TOKEN` in the server environment.
+Restart and point a Streamable HTTP client at `http://127.0.0.1:3000/api/mcp/mcp`
+with bearer authentication. Verify initialization, the initialized notification
+(202), then `tools/list` and a read-only `ping` call. See the [MCP guide](../packages/next/README.md).
+
+## Existing apps
+
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` until you verify that your SDK version preserves your routes. In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that can hide existing routes. Disabling static robots output cannot prevent this.
+
+**Manage your own robots.txt?** Before installing or wiring the SDK, back up `public/robots.txt` and any robots route. The default build can overwrite `public/robots.txt` or mask a route. If both exist, keep one source after backing up both.
+
+For self-managed rules, once `ai-ready.config.*` exists, set `emit.robots` to `false` before the first `next-ai-ready dev`, `next-ai-ready build` or project build that runs the SDK. If `emit` is absent, add `emit: { robots: false }`. This does not remove existing files. After building, check the live `/robots.txt` response for your original rules and Sitemap directives.
+
+Use an App Router project (Next.js 14.2+), Node.js route handlers and a server
+runtime. Static export and the Pages Router are unsupported. Review changes in
+a clean copy first. Preserve your existing commands and config. If generation
+already runs in a hook or CI, check who calls it before changing anything.
+The released SDK can add an inline command even when a separate hook exists.
+Keep just one generation before the framework build, including when hooks are disabled.
+
+You can keep TSX pages and maintain parallel MDX sources as in the
+[docs site](../examples/docs-site/README.md). See [architecture](./architecture.md)
+and [custom sources](./phase6-design.md) for alternatives.

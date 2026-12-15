@@ -1,10 +1,10 @@
 ---
 title: Luvattu
-summary: 用 Luvattu 的开源 SDK next-ai-ready 接入网站任务，验证 AI Agent 拿到的业务结果。
+summary: Luvattu 检查公开网页的初始 HTML 中是否有可读正文。next-ai-ready 是它的开源 Next.js SDK。
 description: 先让 Next.js 站点更容易被 AI 工具发现和读取，需要时再添加经过鉴权的 Agent Action。
 questions:
   - q: next-ai-ready 会为 Next.js 站点增加什么？
-    a: 它在现有网站之外增加 AI 可读内容产物、结构化元数据、OpenAPI Action 和 MCP 服务。
+    a: 默认运行 init 只配置知识平面路由。要添加 Actions、MCP 和 OpenAPI 路由，请在运行 init 时加上 --with-capabilities。
   - q: next-ai-ready 会取代 SEO 吗？
     a: 不会。它用机器可读的发现、检索和 Agent 能力接口来补充技术 SEO。
   - q: 安装后需要重写 UI 吗？
@@ -21,7 +21,7 @@ author: Luvattu 团队
 
 # Luvattu
 
-用 Luvattu 的开源 SDK next-ai-ready 接入网站任务，验证 AI Agent 拿到的业务结果。
+在 [Luvattu 官网](https://luvattu.com/zh#check) 就能检查公开网页的初始 HTML 中是否有可读正文，无需安装。要为 Next.js 站点生成 Markdown，可选用 Luvattu 的开源 SDK `next-ai-ready`。
 
 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。需要时，再添加经过鉴权的 Agent Action。
 

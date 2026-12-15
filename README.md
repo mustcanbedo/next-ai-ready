@@ -21,9 +21,18 @@
 
 The default setup generates content files without starting MCP. For homepage Markdown (`/.md`) on the December 12 release, replace the first line with `pnpm add -E next-ai-ready@0.1.0-alpha.25`. If already installed, skip the add step and check your locked version.
 
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` from `next-ai-ready@0.1.0-alpha.26`. It creates a root `app` directory, which can cause Next.js to ignore existing routes, including `src/app/robots.ts` or `src/app/robots.js`. Disabling static robots generation does not prevent this.
+
+**Manage your own robots.txt?** Back up any existing `public/robots.txt` and dynamic route (`app/robots.ts` or `app/robots.js`). The default build can overwrite the static file or mask the route. If both exist, back up both, choose one source and verify the actual `/robots.txt` response after building.
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
+```
+
+**For self-managed robots.txt**, edit `ai-ready.config.*` after `init` and before the first `next-ai-ready dev`, `next-ai-ready build`, or project build that runs the SDK. Add `emit: { robots: false }` or, if `emit` exists, set only `emit.robots` to `false`. This does not remove existing static files.
+
+```bash
 # Add or update content/**/*.mdx, then:
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score

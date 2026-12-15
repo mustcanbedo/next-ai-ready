@@ -9,7 +9,7 @@ Updated: 2026-12-13
 
 # Luvattu
 
-Use Luvattu’s open-source next-ai-ready SDK to connect and verify AI agent tasks on your website.
+Use [Luvattu](https://luvattu.com/#check) to check a public page’s initial HTML for readable text without installing anything. To generate Markdown for a Next.js site, you can use Luvattu’s open-source SDK, `next-ai-ready`.
 
 Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in about 10 minutes. Add authenticated agent actions later, when you need them.
 
@@ -58,7 +58,7 @@ The generated artifacts improve technical accessibility for AI consumers. They d
 
 ### What does next-ai-ready add to a Next.js site?
 
-It adds AI-readable content artifacts, structured metadata, OpenAPI actions, and an MCP server alongside the existing website.
+By default, init sets up knowledge routes only. To add Actions, MCP and OpenAPI routes, run init with --with-capabilities.
 
 ### Does next-ai-ready replace SEO?
 
@@ -2800,7 +2800,15 @@ npx next-ai-ready init
 
 The scaffold supplies a runnable minimal App Router TypeScript app and starter MDX content. It does not pre-generate AI-ready config or handlers; the explicit `init` step adds that wiring after installation.
 
-**Option B — existing Next.js app:** run these commands from its root. Do not create a second app.
+**Option B — existing Next.js app:**
+
+**Have `src/app` but no root `app`? Stop here.** Do not run `init` until you verify that your SDK version preserves your routes. In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that can hide existing routes. Disabling static robots output cannot prevent this.
+
+**Manage your own robots.txt?** Before installing or wiring the SDK, back up `public/robots.txt` and any robots route. The default build can overwrite `public/robots.txt` or mask a route. If both exist, keep one source after backing up both.
+
+For self-managed rules, once `ai-ready.config.*` exists, set `emit.robots` to `false` before the first `next-ai-ready dev`, `next-ai-ready build` or project build that runs the SDK. If `emit` is absent, add `emit: { robots: false }`. This does not remove existing files. After building, check the live `/robots.txt` response for your original rules and Sitemap directives.
+
+If safe to proceed, run these commands from the project root. Do not create a second app.
 
 ```bash
 pnpm add next-ai-ready
@@ -2827,7 +2835,9 @@ summary: Install dependencies for the example project.
 Run `pnpm install` from the application root to install dependencies.
 ```
 
-Edit the existing `ai-ready.config.ts` or `ai-ready.config.mjs`: set `site.name`,
+Edit the first existing file in this order: `ai-ready.config.mjs`, `ai-ready.config.js`, `ai-ready.config.ts`.
+In alpha.26, doctor may report `.mjs` even when the scaffold created only `.ts`.
+Use the file on disk and do not create a second config. Set `site.name`,
 `site.description`, and `site.baseUrl` to your site's real identity and production origin. Do not
 deploy the generated `https://example.com` placeholder. If your files live elsewhere, update the
 content globs to match the original Markdown/MDX source files.
@@ -2838,10 +2848,19 @@ if your content and browser route conventions differ.
 
 ## 3. Build and diagnose
 
+Check that `init` wired `next-ai-ready build` into the project build once, before Next.js.
+Keep your existing scripts. If both `prebuild` and `build` run the SDK, resolve the duplicate first.
+Run the project build once, then run doctor. For npm:
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
+
+For pnpm, use `pnpm run build` followed by `pnpm exec next-ai-ready doctor --score` instead.
+
+Optional troubleshooting only: run `npx next-ai-ready build` or `pnpm exec next-ai-ready build`
+to isolate a generation error. A subsequent project build will generate the files again.
 
 The build should find your source files and write `.next-ai-ready/graph.json` and the discovery
 files under `public/`. Counts depend on the actual content; zero routes means you need to fix the
@@ -2856,15 +2875,13 @@ just to silence that warning.
 
 ## 4. Verify the running application
 
-For the scaffold's npm workflow, build and start the production app:
+Once step 3 succeeds, start the production app without rebuilding:
 
 ```bash
-npm run build
 npm run start
 ```
 
-Use `pnpm build` and `pnpm start` in a pnpm app. `init` adds the AI build step to the app's build
-script; the separate CLI build above helps diagnose it before the full Next.js build.
+For pnpm, use `pnpm run start` instead.
 
 In another terminal, with the server running on port 3000:
 
@@ -2880,7 +2897,7 @@ The setup is verified when:
 - `/docs/quickstart.md` returns `200` and `Content-Type: text/markdown`, with the `Quickstart Check`
   title and dependency-installation instructions. A recovery response containing `document_status: "not_found"`
   is not a successful page check, even when its status is `200`.
-- The normal browser request to `/` still returns your app's HTML, not Markdown.
+- Check that `/` returns `200` and `text/html` with the original homepage content. Stop immediately if you get a `404` or the original content is missing.
 
 If the Markdown page is missing, check its source file, content glob, graph route, handlers, and
 `withAiReady()` wiring. If links use the wrong hostname, correct `site.baseUrl` and rebuild.
@@ -3429,7 +3446,7 @@ Updated: 2026-12-13
 
 # Luvattu
 
-用 Luvattu 的开源 SDK next-ai-ready 接入网站任务，验证 AI Agent 拿到的业务结果。
+在 [Luvattu 官网](https://luvattu.com/zh#check) 就能检查公开网页的初始 HTML 中是否有可读正文，无需安装。要为 Next.js 站点生成 Markdown，可选用 Luvattu 的开源 SDK `next-ai-ready`。
 
 约 10 分钟，为 Next.js App Router 站点增加供 AI 工具发现和读取的内容入口。需要时，再添加经过鉴权的 Agent Action。
 
@@ -3478,7 +3495,7 @@ pnpm exec next-ai-ready doctor --score
 
 ### next-ai-ready 会为 Next.js 站点增加什么？
 
-它在现有网站之外增加 AI 可读内容产物、结构化元数据、OpenAPI Action 和 MCP 服务。
+默认运行 init 只配置知识平面路由。要添加 Actions、MCP 和 OpenAPI 路由，请在运行 init 时加上 --with-capabilities。
 
 ### next-ai-ready 会取代 SEO 吗？
 
@@ -6165,7 +6182,13 @@ npx next-ai-ready init
 
 **已有 Next.js App Router 项目：**
 
-在现有项目根目录执行，不需要重新创建应用：
+**只有 `src/app`、没有根目录 `app`？请先停下。** 确认所用 SDK 版本能保留原路由之前，不要运行 `init`。实测 `next-ai-ready@0.1.0-alpha.26` 会新建根目录 `app`，可能遮住原有路由。关闭静态 robots 输出也无法避免。
+
+**自行管理 robots.txt？** 安装或接入 SDK 前，先备份 `public/robots.txt` 和已有的 robots 路由。默认构建可能覆盖 `public/robots.txt` 或遮住路由。两者并存时，备份两处后只保留一个来源。
+
+自管规则时，接线后在已有的 `ai-ready.config.*` 中将 `emit.robots` 设为 `false`。没有 `emit` 时添加 `emit: { robots: false }`。首次运行 `next-ai-ready dev`、`next-ai-ready build` 或触发 SDK 的项目构建前，务必完成这一步。关闭写入不会删除已有文件。构建后，请核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
+
+确认可以继续后，在现有项目根目录执行，无需重新创建应用。
 
 ```bash
 pnpm add next-ai-ready
@@ -6193,9 +6216,9 @@ summary: 安装项目依赖并验证逐页 Markdown 输出。
 
 ### 修改站点配置
 
-编辑已有的 `ai-ready.config.ts` 或 `ai-ready.config.mjs`，不要另建第二个配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
+按 `ai-ready.config.mjs`、`ai-ready.config.js`、`ai-ready.config.ts` 的顺序，编辑第一个实际存在的文件。alpha.26 的 doctor 可能把脚手架生成的 `.ts` 显示为 `.mjs`，请以实际文件为准，不要另建第二份配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
 
-下面展示默认配置结构；`https://docs.example.com` 只是占位，必须替换：
+请按项编辑，不要整份替换配置。自管规则时保留 `emit.robots: false`。下面展示默认配置结构，`https://docs.example.com` 只是占位，必须替换：
 
 ```js
 import { defineConfig } from "next-ai-ready";
@@ -6219,12 +6242,17 @@ export default defineConfig({
 
 ## 3. 构建与检查
 
+确认 `init` 已将 `next-ai-ready build` 接入项目构建，在 Next.js 构建前执行一次。保留原有脚本。若 `prebuild` 和 `build` 都运行 SDK，请先排除重复。
+用 npm 时，运行一次项目构建，再执行 doctor。
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
 
-已有 pnpm 项目对应使用 `pnpm exec next-ai-ready build` 和 `pnpm exec next-ai-ready doctor --score`。
+使用 pnpm 时，改为依次执行 `pnpm run build` 和 `pnpm exec next-ai-ready doctor --score`。
+
+仅在排查生成错误时，才需要单独运行 `npx next-ai-ready build` 或 `pnpm exec next-ai-ready build`。之后再构建项目会重新生成产物。
 
 构建会扫描内容并写入 `public/` 与 `.next-ai-ready/`。生成文件和路由数量取决于实际内容与配置，不应按固定数量判断成功。
 
@@ -6235,14 +6263,13 @@ OpenAPI 仍是可选能力，不要仅为消除此告警启用能力平面。
 
 ## 4. 验证公开端点
 
-构建应用并启动生产服务器：
+第 3 步通过后，直接启动生产服务，无需再次构建。
 
 ```bash
-npm run build
 npm run start
 ```
 
-已有 pnpm 项目使用 `pnpm run build` 和 `pnpm run start`。`init` 会在缺失时将 `next-ai-ready build` 接入应用构建脚本，确保应用构建前更新知识平面产物。
+使用 pnpm 时改用 `pnpm run start`。
 
 在另一个终端执行：
 
@@ -6256,7 +6283,7 @@ curl -i -H 'Accept: text/html' http://localhost:3000/
 
 - `/llms.txt` 返回 `200`，索引包含“快速接入检查”及生产域名下的正确页面链接。
 - `/docs/quickstart.md` 返回 `200`、`Content-Type: text/markdown`，正文包含“快速接入检查”和 `pnpm install`，而不是 `not_found` 恢复文档。仅有 `200` 不足以说明找到了内容。
-- 普通首页 `/` 仍返回原有 HTML，`Content-Type` 为 `text/html`。接入不会替换原有浏览器页面。
+- 确认首页 `/` 返回 `200` 和 `text/html`，并包含原页面正文。若返回 `404` 或原正文丢失，请立即停止。
 
 还可检查 `/llms-full.txt` 是否包含完整内容。部署后，参考 [生产站 HTTP 验证示例](./nextjs-llms-txt#查看生产案例)，用你的生产域名重复检查端点及链接。
 

@@ -15,6 +15,8 @@ Commands:
   build       Scan content, compile graph, emit llms.txt and graph.json.
   dev         Watch content globs and rebuild artifacts on change.
   init        Write Knowledge Plane handlers and ai-ready.config.
+              --merge-prebuild     Move an exact SDK prebuild into build only
+                                   if nothing needs the separate hook.
               --with-capabilities  Also add Actions, MCP, and observability
                                    (requires Zod and MCP peer packages).
   doctor      Validate config, action exposure, and route wiring (CI-friendly).
@@ -124,7 +126,14 @@ export async function runCli(argv: string[]): Promise<number> {
       }
 
       case "init": {
+        const mergePrebuild = flags.has("--merge-prebuild");
+        const migrationRequested = rest.some((arg) => /^--(?:no-)?merge-prebuild/.test(arg));
+        if (migrationRequested && (!mergePrebuild || rest.length !== 1)) {
+          throw new AiReadyError("PREBUILD_CONFLICT",
+            "Use init --merge-prebuild alone, without a value, only after reviewing standalone prebuild usage.");
+        }
         await runInit({
+          mergePrebuild,
           force: flags.has("--force"),
           withCapabilities: flags.has("--with-capabilities"),
         });

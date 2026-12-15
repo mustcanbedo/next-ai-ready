@@ -201,6 +201,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("init migration consent", () => {
+  it.each(["--merge-prebuild=true", "--merge-prebuild=false", "--merge-prebuild=", "--no-merge-prebuild"])(
+    "rejects %s before dispatching init", async (arg) => {
+      await expect(runCli(["init", arg])).resolves.toBe(1);
+      expect(stderr).toContain("PREBUILD_CONFLICT");
+      expect(runCommandMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("CLI help", () => {
   it.each([
     ["build", "--help"],

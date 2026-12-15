@@ -1,6 +1,6 @@
 import { createJiti } from "jiti";
 import { describe, expect, it } from "vitest";
-import { mkdtemp, readFile, writeFile, mkdir, rm, symlink } from "node:fs/promises";
+import { readdir, mkdtemp, readFile, writeFile, mkdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInit } from "../src/cli/init.js";
@@ -14,6 +14,53 @@ async function makeTempProject() {
 }
 
 describe("runInit()", () => {
+  const sdk = "next-ai-ready build";
+  it.each(["next build", sdk + " && next build"])("requires consent before merging a standalone hook with %s", async (build) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const file = join(dir, "package.json");
+      const raw = JSON.stringify({ scripts: { prebuild: sdk, build, lint: "eslint ." } });
+      await writeFile(file, raw);
+      await expect(runInit({ cwd: dir, force: true, silent: true })).rejects.toMatchObject({ code: "PREBUILD_CONFLICT" });
+      expect(await readdir(dir)).toEqual(["package.json"]);
+      expect(await readFile(file, "utf8")).toBe(raw);
+      const opts = { cwd: dir, silent: true, mergePrebuild: true };
+      await runInit(opts);
+      const first = await readFile(file, "utf8");
+      expect(JSON.parse(first).scripts).toEqual({ build: sdk + " && next build", lint: "eslint .", typecheck: "tsc --noEmit" });
+      expect((await runInit(opts)).patched).toEqual([]);
+      expect(await readFile(file, "utf8")).toBe(first);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([
+    { prebuild: sdk + " && echo done", build: "next build" },
+    { prebuild: sdk + " --debug", build: "next build" },
+    { prebuild: sdk + " # custom", build: "next build" },
+    { prebuild: "echo " + sdk, build: "next build" },
+    { prebuild: sdk, build: "next build", ci: "npm run prebuild" },
+    { prebuild: sdk, build: "next build", postbuild: sdk },
+    { prebuild: sdk, build: sdk + " && next build", postbuild: sdk },
+    { prebuild: sdk, build: "next build", postbuild: "echo done && next-ai-ready  build" },
+    { prebuild: sdk, build: "other" },
+    { prebuild: sdk, build: "node --flag.js" },
+    { prebuild: sdk, build: sdk + " && " + sdk + " && next build" },
+  ])("refuses unsafe migration without scaffold writes: %j", async (scripts) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      const file = join(dir, "package.json");
+      const raw = JSON.stringify({ scripts });
+      await writeFile(file, raw);
+      await expect(runInit({ cwd: dir, silent: true, mergePrebuild: true })).rejects.toMatchObject({ code: "PREBUILD_CONFLICT" });
+      expect(await readdir(dir)).toEqual(["package.json"]);
+      expect(await readFile(file, "utf8")).toBe(raw);
+    } finally {
+      await cleanup();
+    }
+  });
+
   it("creates Knowledge Plane config + handler stubs by default", async () => {
     const { dir, cleanup } = await makeTempProject();
     try {
@@ -642,7 +689,13 @@ export async function createAiReadyMcpHandler() {
     }
   });
 
-  it("preserves a direct build via the installed workspace CLI across repeated init", async () => {
+  it.each([
+    ["../../packages/meta", ""],
+    ["node_modules/next-ai-ready", ""],
+    ["./node_modules/next-ai-ready", ""],
+    ["node_modules/next-ai-ready", " --silent"],
+    ["./node_modules/next-ai-ready", " --silent"],
+  ])("recognizes the installed CLI via %s build%s in both hooks and direct builds", async (path, suffix) => {
     const { dir, cleanup } = await makeTempProject();
     try {
       const cwd = join(dir, "examples/ecommerce");
@@ -651,8 +704,15 @@ export async function createAiReadyMcpHandler() {
       await mkdir(join(meta, "dist"), { recursive: true });
       await writeFile(join(meta, "dist/cli.js"), "");
       await symlink(meta, join(cwd, "node_modules/next-ai-ready"), "junction");
-      const build = "node ../../packages/meta/dist/cli.js build";
+      const build = `node ${path}/dist/cli.js build${suffix}`;
       const file = join(cwd, "package.json");
+      const raw = JSON.stringify({ scripts: { prebuild: sdk, build: "next build", postbuild: build } });
+      await writeFile(file, raw);
+      const entries = await readdir(cwd);
+      await expect(runInit({ cwd, silent: true, mergePrebuild: true })).rejects.toMatchObject({ code: "PREBUILD_CONFLICT" });
+      expect(await readdir(cwd)).toEqual(entries);
+      expect(await readFile(file, "utf8")).toBe(raw);
+
       await writeFile(file, JSON.stringify({ scripts: { build } }));
       await runInit({ cwd, silent: true });
       expect(JSON.parse(await readFile(file, "utf8")).scripts).toEqual({ build, typecheck: "tsc --noEmit" });
@@ -661,6 +721,47 @@ export async function createAiReadyMcpHandler() {
       await cleanup();
     }
   });
+
+  it.each(["", " --silent"])("preserves an unrelated postbuild%s even when its entry has identical bytes", async (suffix) => {
+    const { dir, cleanup } = await makeTempProject();
+    try {
+      for (const path of ["node_modules/next-ai-ready", "other"]) {
+        await mkdir(join(dir, path, "dist"), { recursive: true });
+        await writeFile(join(dir, path, "dist/cli.js"), "");
+      }
+      const file = join(dir, "package.json");
+      const postbuild = "node other/dist/cli.js build" + suffix;
+      await writeFile(file, JSON.stringify({ scripts: { prebuild: sdk, build: "next build", postbuild } }));
+      await runInit({ cwd: dir, silent: true, mergePrebuild: true });
+      expect(JSON.parse(await readFile(file, "utf8")).scripts).toEqual({
+        build: sdk + " && next build", postbuild, typecheck: "tsc --noEmit",
+      });
+      await writeFile(file, JSON.stringify({ scripts: { build: postbuild } }));
+      await runInit({ cwd: dir, silent: true });
+      expect(JSON.parse(await readFile(file, "utf8")).scripts.build).toBe(sdk + " && " + postbuild);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it.each([" --help", " --silent --help", " --silent=true", " --silent && echo done", " --other"])(
+    "does not treat a non-standalone or unsupported invocation as a direct SDK build: %s",
+    async (suffix) => {
+      const { dir, cleanup } = await makeTempProject();
+      try {
+        const cli = "node_modules/next-ai-ready/dist/cli.js";
+        await mkdir(join(dir, "node_modules/next-ai-ready/dist"), { recursive: true });
+        await writeFile(join(dir, cli), "");
+        const file = join(dir, "package.json");
+        const build = `node ${cli} build${suffix}`;
+        await writeFile(file, JSON.stringify({ scripts: { build } }));
+        await runInit({ cwd: dir, silent: true });
+        expect(JSON.parse(await readFile(file, "utf8")).scripts.build).toBe(sdk + " && " + build);
+      } finally {
+        await cleanup();
+      }
+    },
+  );
 
   it.each(["node ./other/dist/cli.js build", "echo node ./other/dist/cli.js build", "next build # node ./other/dist/cli.js build"])(
     "does not treat a similar script as the installed CLI: %s",

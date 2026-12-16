@@ -27,14 +27,25 @@ Add AI-readable discovery and Markdown endpoints to a Next.js App Router site in
 
 ## Start in 10 minutes
 
+**Only `src/app`, no root `app`? Stop before `init`.** In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that hid existing routes. Verify your version preserves them first. Disabling robots output won’t prevent this.
+
+**Manage robots.txt yourself?** Before setup, back up `public/robots.txt` and any robots route. Keep one source. The default SDK build can overwrite the file or mask the route.
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
+```
+
+In the project root, check `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts`. Edit only the first existing file. Do not create another. If none exists, check initialization before building.
+
+**Self-managed robots.txt:** Before the first SDK `dev`, `build` or project build that runs the SDK, set `robots: false` inside `emit`. Preserve other fields. If `emit` is absent, add `emit: { robots: false }`. Existing files remain. After building, check the actual `/robots.txt` response for your rules and Sitemap directives.
+
+```bash
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
 
-The basic setup is complete when `doctor` reports **0 errors** and `public/llms.txt` lists your content. Point the generated config at your MDX or Markdown content before building.
+The basic setup is complete when `doctor` reports **0 errors** and `public/llms.txt` lists your content. Point the selected config at your MDX or Markdown content before building.
 
 ## What it provides
 

@@ -1,5 +1,5 @@
 import { writeFile, mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 import {
   buildRobotsTxt,
   filesystemContentSource,
@@ -69,7 +69,11 @@ export async function runBuild(opts: BuildOptions = {}): Promise<BuildResult> {
 
   log(`scanning content (cwd=${cwd})`);
   const source = config.contentSource ?? filesystemContentSource();
-  const entries = await source.scan({
+  const sitemap = config.emit?.sitemapMd !== false ? publicSitemapMdPath(cwd) : undefined;
+  // Never feed the previous output back into a broad filesystem glob.
+  const filesystem = !config.contentSource || Symbol.for("@next-ai-ready/core/filesystem-scan") in source.scan;
+  const scanned = await source.scan({
+    ...(sitemap && filesystem ? { ignore: [relative(cwd, sitemap).split(sep).join("/")] } : {}),
     cwd,
     patterns: config.content ?? [
       "app/**/*.{md,mdx}",
@@ -78,6 +82,9 @@ export async function runBuild(opts: BuildOptions = {}): Promise<BuildResult> {
       "src/content/**/*.{md,mdx}",
     ],
   });
+  // Glob ignores can miss "public/./*.md" and paths containing "..".
+  // The built-in scanner already normalizes each absolute file path.
+  const entries = sitemap && filesystem ? scanned.filter(entry => entry.file !== sitemap) : scanned;
   log(`compiling ${entries.length} files`);
 
   const pages = await Promise.all(
@@ -124,10 +131,9 @@ export async function runBuild(opts: BuildOptions = {}): Promise<BuildResult> {
   }
 
   // 4. public/sitemap.md — compact canonical page directory for agents.
-  if (config.emit?.sitemapMd !== false) {
-    const path = publicSitemapMdPath(cwd);
-    await writeText(path, renderSitemapMarkdown(graph));
-    written.push(path);
+  if (sitemap) {
+    await writeText(sitemap, renderSitemapMarkdown(graph));
+    written.push(sitemap);
   }
 
   // 5. public/robots.txt — explicit AI-crawler policy (see ADR-011 + robots.ts).

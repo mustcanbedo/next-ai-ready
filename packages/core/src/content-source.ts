@@ -12,7 +12,7 @@ export function defineContentSource(source: ContentSource): ContentSource {
 
 /** Default filesystem adapter — wraps `scanContent()` + file reads. */
 export function filesystemContentSource(): ContentSource {
-  return defineContentSource({
+  const source = defineContentSource({
     id: "filesystem",
     async scan({ cwd, patterns, ignore }) {
       const files = await scanContent({ cwd, patterns, ignore });
@@ -28,4 +28,7 @@ export function filesystemContentSource(): ContentSource {
       return entries;
     },
   });
+  // Identify the built-in scanner across module instances without reserving an adapter id.
+  Object.defineProperty(source.scan, Symbol.for("@next-ai-ready/core/filesystem-scan"), { value: true });
+  return source;
 }

@@ -44,7 +44,13 @@ npx next-ai-ready init
 
 **已有 Next.js App Router 项目：**
 
-在现有项目根目录执行，不需要重新创建应用：
+**只有 `src/app`、没有根目录 `app`？请先停下。** 确认所用 SDK 版本能保留原路由之前，不要运行 `init`。实测 `next-ai-ready@0.1.0-alpha.26` 会新建根目录 `app`，可能遮住原有路由。关闭静态 robots 输出也无法避免。
+
+**自行管理 robots.txt？** 安装或接入 SDK 前，先备份 `public/robots.txt` 和已有的 robots 路由。默认构建可能覆盖 `public/robots.txt` 或遮住路由。两者并存时，备份两处后只保留一个来源。
+
+自管规则时，接线后在已有的 `ai-ready.config.*` 中将 `emit.robots` 设为 `false`。没有 `emit` 时添加 `emit: { robots: false }`。首次运行 `next-ai-ready dev`、`next-ai-ready build` 或触发 SDK 的项目构建前，务必完成这一步。关闭写入不会删除已有文件。构建后，请核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
+
+确认可以继续后，在现有项目根目录执行，无需重新创建应用。
 
 ```bash
 pnpm add next-ai-ready
@@ -72,9 +78,9 @@ summary: 安装项目依赖并验证逐页 Markdown 输出。
 
 ### 修改站点配置
 
-编辑已有的 `ai-ready.config.ts` 或 `ai-ready.config.mjs`，不要另建第二个配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
+按 `ai-ready.config.mjs`、`ai-ready.config.js`、`ai-ready.config.ts` 的顺序，编辑第一个实际存在的文件。alpha.26 的 doctor 可能把脚手架生成的 `.ts` 显示为 `.mjs`，请以实际文件为准，不要另建第二份配置。将 `site.name`、`site.description` 改为实际站点信息，`site.baseUrl` 改为真实生产域名，不要保留示例域名或填写 localhost。
 
-下面展示默认配置结构；`https://docs.example.com` 只是占位，必须替换：
+请按项编辑，不要整份替换配置。自管规则时保留 `emit.robots: false`。下面展示默认配置结构，`https://docs.example.com` 只是占位，必须替换：
 
 ```js
 import { defineConfig } from "next-ai-ready";
@@ -98,12 +104,17 @@ export default defineConfig({
 
 ## 3. 构建与检查
 
+确认 `init` 已将 `next-ai-ready build` 接入项目构建，在 Next.js 构建前执行一次。保留原有脚本。若 `prebuild` 和 `build` 都运行 SDK，请先排除重复。
+用 npm 时，运行一次项目构建，再执行 doctor。
+
 ```bash
-npx next-ai-ready build
+npm run build
 npx next-ai-ready doctor --score
 ```
 
-已有 pnpm 项目对应使用 `pnpm exec next-ai-ready build` 和 `pnpm exec next-ai-ready doctor --score`。
+使用 pnpm 时，改为依次执行 `pnpm run build` 和 `pnpm exec next-ai-ready doctor --score`。
+
+仅在排查生成错误时，才需要单独运行 `npx next-ai-ready build` 或 `pnpm exec next-ai-ready build`。之后再构建项目会重新生成产物。
 
 构建会扫描内容并写入 `public/` 与 `.next-ai-ready/`。生成文件和路由数量取决于实际内容与配置，不应按固定数量判断成功。
 
@@ -114,14 +125,13 @@ OpenAPI 仍是可选能力，不要仅为消除此告警启用能力平面。
 
 ## 4. 验证公开端点
 
-构建应用并启动生产服务器：
+第 3 步通过后，直接启动生产服务，无需再次构建。
 
 ```bash
-npm run build
 npm run start
 ```
 
-已有 pnpm 项目使用 `pnpm run build` 和 `pnpm run start`。`init` 会在缺失时将 `next-ai-ready build` 接入应用构建脚本，确保应用构建前更新知识平面产物。
+使用 pnpm 时改用 `pnpm run start`。
 
 在另一个终端执行：
 
@@ -135,7 +145,7 @@ curl -i -H 'Accept: text/html' http://localhost:3000/
 
 - `/llms.txt` 返回 `200`，索引包含“快速接入检查”及生产域名下的正确页面链接。
 - `/docs/quickstart.md` 返回 `200`、`Content-Type: text/markdown`，正文包含“快速接入检查”和 `pnpm install`，而不是 `not_found` 恢复文档。仅有 `200` 不足以说明找到了内容。
-- 普通首页 `/` 仍返回原有 HTML，`Content-Type` 为 `text/html`。接入不会替换原有浏览器页面。
+- 确认首页 `/` 返回 `200` 和 `text/html`，并包含原页面正文。若返回 `404` 或原正文丢失，请立即停止。
 
 还可检查 `/llms-full.txt` 是否包含完整内容。部署后，参考 [生产站 HTTP 验证示例](./nextjs-llms-txt#查看生产案例)，用你的生产域名重复检查端点及链接。
 

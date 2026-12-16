@@ -23,7 +23,9 @@ npx next-ai-ready init
 
 **Next.js llms.txt walkthrough:** [English](https://nextaiready.com/en/docs/guides/nextjs-llms-txt) | [中文](https://nextaiready.com/zh/docs/guides/nextjs-llms-txt)
 
-See the [project README](../../README.md) for the full picture.
+[Luvattu](https://luvattu.com/#check) checks a public page’s initial HTML for readable text. No installation required. To use Luvattu’s open-source SDK with Next.js, see the [next-ai-ready README](https://github.com/mustcanbedo/next-ai-ready/blob/main/README.md).
+
+在 [Luvattu 官网](https://luvattu.com/zh#check) 可以检查公开网页的初始 HTML 中是否有可读正文，无需安装。要在 Next.js 中使用 Luvattu 的开源 SDK，请看 [next-ai-ready 中文说明](https://github.com/mustcanbedo/next-ai-ready/blob/main/README.zh-CN.md)。
 
 ## Public entrypoints
 
@@ -34,25 +36,41 @@ Consumer apps should install only this package. Use focused subpaths in Next.js 
 import { withAiReady } from "next-ai-ready/config"
 ```
 
-```ts
-// app/robots.ts
-import { aiRobots } from "next-ai-ready/robots"
-```
+Choose one source for `/robots.txt`. The default SDK build writes
+`public/robots.txt` and can overwrite your own file. Back up existing rules and
+sitemap directives before making changes. `next-ai-ready init` sets up the
+build step without writing robots.txt.
+
+If you manage a static file or a dynamic route, disable SDK output **before
+the first SDK or project build, or before starting a development command
+that generates files**. `next-ai-ready dev` runs a build immediately. Set `robots: false` in the existing `emit`
+object or add `emit: { robots: false }` to the SDK config. This preserves an
+existing file. Keep your current source if you cannot migrate every directive.
+
+For the optional dynamic route below, adapt and verify the policy separately.
+The example does not merge your rules or sitemap directives. Move the backed-up
+static file out of `public/` before enabling the route. Never serve both at
+the same path.
 
 Keep AI search visible while opting out of model-training crawlers:
 
 ```ts
-export default aiRobots(
-  { name: "Acme", baseUrl: "https://acme.com" },
-  {
-    aiBots: {
-      search: "allow",
-      training: "disallow",
-      user: "allow",
-      other: "disallow",
+// app/robots.ts
+import { aiRobots } from "next-ai-ready/robots"
+
+export default function robots() {
+  return aiRobots(
+    { name: "Acme", baseUrl: "https://acme.com" },
+    {
+      aiBots: {
+        search: "allow",
+        training: "disallow",
+        user: "allow",
+        other: "disallow",
+      },
     },
-  },
-)
+  )
+}
 ```
 
 - `next-ai-ready` — authoring and build-time helpers

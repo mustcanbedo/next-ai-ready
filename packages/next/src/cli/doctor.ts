@@ -5,7 +5,7 @@ import {
   buildActionsManifest,
 } from "@next-ai-ready/actions";
 import { graphPath, publicOpenApiPath, publicRobotsTxtPath, ROUTE_STUBS } from "../paths.js";
-import { loadConfig } from "./load-config.js";
+import { loadConfigWithFile } from "./load-config.js";
 import { loadConfiguredActions } from "./load-actions.js";
 import { evaluateTactics, tacticsScore, type TacticResult } from "./tactics.js";
 
@@ -105,12 +105,18 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   };
 
   // 1. Config presence + required fields.
-  const config = await loadConfig(cwd);
-  if (!config) {
-    add(CHECK.CONFIG, "error", "No ai-ready.config.mjs found. Run `next-ai-ready init`.", "Config presence");
-    return finalize(diagnostics, checks, opts, config);
+  const loaded = await loadConfigWithFile(cwd);
+  if (!loaded) {
+    add(
+      CHECK.CONFIG,
+      "error",
+      "No ai-ready.config.mjs, ai-ready.config.js or ai-ready.config.ts found. Run `next-ai-ready init`.",
+      "Config presence",
+    );
+    return finalize(diagnostics, checks, opts, null);
   }
-  add(CHECK.CONFIG, "ok", "Found ai-ready.config.mjs", "Config presence");
+  const { file, config } = loaded;
+  add(CHECK.CONFIG, "ok", `Found ${file}`, "Config presence");
 
   if (!config.site?.name) {
     add(CHECK.SITE_NAME, "error", "config.site.name is required.", "Site name");
@@ -456,7 +462,7 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
     tacticScore = tacticsScore(tacticResults);
   }
 
-  return finalize(diagnostics, checks, opts, config, tacticResults, tacticScore);
+  return finalize(diagnostics, checks, opts, config, tacticResults, tacticScore, file);
 }
 
 function readGraphPages(raw: string | null): SemanticNode[] | null {
@@ -565,8 +571,7 @@ function weight(checkId: string): number {
 
 /** Actionable fix hints keyed by check id (warn/error only). */
 const CHECK_FIXES: Partial<Record<string, string>> = {
-  [CHECK.CONFIG]: "Run `npx next-ai-ready init` to create ai-ready.config.mjs and route stubs.",
-  [CHECK.SITE_NAME]: "Set `site.name` in ai-ready.config.mjs.",
+  [CHECK.CONFIG]: "Run `npx next-ai-ready init` to scaffold a config and route stubs.",
   [CHECK.SITE_BASE_URL]: "Set `site.baseUrl` to your production URL (no trailing slash).",
   [CHECK.SITE_DESCRIPTION]: "Add `site.description` — used in llms.txt and OpenAPI metadata.",
   [CHECK.ACTIONS_LOAD]: "Fix `actions` path in config or register at least one `defineAction`.",
@@ -588,7 +593,7 @@ const CHECK_FIXES: Partial<Record<string, string>> = {
   [CHECK.MCP_TOKEN]: "Set `NEXT_AI_READY_MCP_TOKEN` in production to protect `/api/mcp`.",
 };
 
-function buildActionItems(checks: DoctorReport["checks"], limit = 3): string[] {
+function buildActionItems(checks: DoctorReport["checks"], configFile?: string, limit = 3): string[] {
   const items: string[] = [];
   const seen = new Set<string>();
   const ranked = checks
@@ -601,7 +606,9 @@ function buildActionItems(checks: DoctorReport["checks"], limit = 3): string[] {
     });
 
   for (const c of ranked) {
-    const fix = CHECK_FIXES[c.id];
+    const fix = c.id === CHECK.SITE_NAME && configFile
+      ? `Set \`site.name\` in ${configFile}.`
+      : CHECK_FIXES[c.id];
     if (!fix || seen.has(fix)) continue;
     seen.add(fix);
     items.push(fix);
@@ -617,10 +624,11 @@ function finalize(
   config: any,
   tactics?: TacticResult[],
   tacticsScoreValue?: number,
+  configFile?: string,
 ): DoctorResult {
   const score = opts.score || opts.json ? computeScore(checks) : undefined;
   const actionItems =
-    opts.score || opts.json ? buildActionItems(checks) : undefined;
+    opts.score || opts.json ? buildActionItems(checks, configFile) : undefined;
   const report: DoctorReport | undefined = opts.json
     ? {
         version: "1",

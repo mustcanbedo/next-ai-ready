@@ -287,9 +287,16 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
 
   // 7. T-03: robots.txt keeps AI search and user-requested retrieval visible.
   const emitStaticRobots = config.emit?.robots !== false;
-  const hasAppRobots =
-    (await fileExists(join(cwd, "app", "robots.ts"))) ||
-    (await fileExists(join(cwd, "app", "robots.js")));
+  const appDir = (await stat(join(cwd, "app")).catch(() => null))?.isDirectory() ? "app" : "src/app";
+  const routes = ["robots.ts", "robots.js", "robots.tsx", "robots.jsx", "robots.txt",
+    "robots.txt/route.ts", "robots.txt/route.js", "robots.txt/route.tsx", "robots.txt/route.jsx"];
+  const appSources: string[] = [];
+  for (const route of routes) {
+    if (await fileExists(join(cwd, appDir, route))) {
+      appSources.push(`${appDir}/${route}`);
+    }
+  }
+  const [appRobots] = appSources;
   const robotsTxt = await readTextFile(publicRobotsTxtPath(cwd));
   if (robotsTxt !== null) {
     const blockedBots = AI_BOTS.filter((bot) => isBotExplicitlyBlocked(robotsTxt, bot.id));
@@ -316,18 +323,20 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
         "Robots AI policy",
       );
     }
-  } else if (hasAppRobots && !emitStaticRobots) {
+  } else if (appSources.length > 1) {
+    add(CHECK.ROBOTS_AI_BOTS, "ok", `Found ${appSources.join(", ")}. Verify the served rules.`, "Robots AI policy");
+  } else if (appRobots && !emitStaticRobots) {
     add(
       CHECK.ROBOTS_AI_BOTS,
       "ok",
-      "Using app/robots.ts with emit.robots: false — static public/robots.txt is not required.",
+      `Using ${appRobots} with emit.robots: false — static public/robots.txt is not required.`,
       "Robots AI policy",
     );
-  } else if (hasAppRobots) {
+  } else if (appRobots) {
     add(
       CHECK.ROBOTS_AI_BOTS,
       "ok",
-      "Using app/robots.ts for robots policy at runtime (no static public/robots.txt).",
+      `Found ${appRobots} without public/robots.txt. Set emit.robots: false before build or dev to keep one source.`,
       "Robots AI policy",
     );
   } else {
@@ -335,18 +344,20 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   }
 
   // 7b. N-04: static public/robots.txt vs dynamic app/robots.ts.
-  if (hasAppRobots && robotsTxt !== null) {
+  const sources = robotsTxt === null ? appSources : [...appSources, "public/robots.txt"];
+  if (sources.length > 1) {
     add(
       CHECK.ROBOTS_STRATEGY,
       "warn",
-      "Both app/robots.ts and public/robots.txt exist. Next.js serves app/robots.ts at runtime — use aiRobots() or remove the static file to avoid conflicting policies.",
+      `Multiple robots sources: ${sources.join(", ")}. Back up all sources and verify the served /robots.txt, rules and sitemaps. ` +
+        "Keep one source. Setting emit.robots: false stops SDK writes but does not remove existing files.",
       "Robots strategy",
     );
-  } else if (hasAppRobots) {
+  } else if (appRobots) {
     add(
       CHECK.ROBOTS_STRATEGY,
       "ok",
-      "Using app/robots.ts for dynamic robots policy (recommended with aiRobots()).",
+      `Found ${appRobots} as the only robots source.`,
       "Robots strategy",
     );
   }
@@ -577,7 +588,7 @@ const CHECK_FIXES: Partial<Record<string, string>> = {
   [CHECK.ROBOTS_AI_BOTS]:
     "Run `next-ai-ready build`, or use `app/robots.ts` + `aiRobots()` and set `emit.robots: false`.",
   [CHECK.ROBOTS_STRATEGY]:
-    "Remove `public/robots.txt` when using `app/robots.ts`, or set `emit.robots: false` in config.",
+    "Back up all robots sources and verify rules and sitemaps before choosing one. `emit.robots: false` stops writes but does not remove `public/robots.txt`. Verify /robots.txt after migration.",
   [CHECK.NOAI_META]: "Remove `noai: true` from pages you want AI crawlers to index.",
   [CHECK.JSON_LD]: "Inject JSON-LD via `getPageJsonLd()` / `getSiteJsonLd()` in your layout or doc pages.",
   [CHECK.GRAPH_UPDATED_AT]: "Add `updatedAt` to MDX frontmatter for fresher citations.",

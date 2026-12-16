@@ -38,6 +38,7 @@ function buildFileSpecs(
   withCapabilities: boolean,
   configRel: string,
   registeredExt?: "ts" | "mjs",
+  protectRobots = false,
 ): FileSpec[] {
   const actionsExt = useTypeScript ? "ts" : "mjs";
   const actionsRel = `actions/index.${actionsExt}`;
@@ -111,6 +112,13 @@ export const runtime = "nodejs";
     },
   ];
 
+  if (protectRobots) {
+    const file = knowledgeFiles[0]!;
+    file.contents = file.contents.replace(
+      "  // Robots: build emits public/robots.txt. For dynamic rules use app/robots.ts + aiRobots().",
+      "  // Robots: keep the existing policy.\n  emit: { robots: false },",
+    );
+  }
   if (!withCapabilities) return knowledgeFiles;
 
   const config = knowledgeFiles[0]!;
@@ -297,7 +305,37 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
   const patched: string[] = [];
 
   let useTypeScript = await prefersTypeScript(cwd);
-  const configFile = await findConfigFile(cwd) ?? (useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs");
+  const existingConfig = await findConfigFile(cwd);
+  const isDirectory = async (path: string) => {
+    try {
+      return (await stat(join(cwd, path))).isDirectory();
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT" || (error as NodeJS.ErrnoException).code === "ENOTDIR") return false;
+      throw error;
+    }
+  };
+  if (!(await isDirectory("app")) && await isDirectory("src/app")) {
+    throw new AiReadyError("src_app_conflict", "Creating app/ would shadow src/app. No files written.", [
+      "Keep src/app and wire the SDK handlers there manually, or migrate the entire app to root app/ before retrying init.",
+      "For self-managed robots rules, set emit.robots to false before build or dev.",
+    ]);
+  }
+  const routes = ["robots.ts", "robots.js", "robots.tsx", "robots.jsx", "robots.txt",
+    ...ROUTE_EXTENSIONS.map((ext) => `robots.txt/route.${ext}`)];
+  const policies: string[] = [];
+  for (const path of ["public/robots.txt", ...routes.map((name) => `app/${name}`)]) {
+    const info = await stat(join(cwd, path)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
+      throw error;
+    });
+    if (info?.isFile()) policies.push(path);
+  }
+  if (policies.length && existingConfig && opts.force) {
+    throw new AiReadyError("robots_conflict", `Refusing to overwrite ${existingConfig} with --force.`, [
+      "Back up the existing robots policy, review emit.robots and run init without --force.",
+    ]);
+  }
+  const configFile = existingConfig ?? (useTypeScript ? "ai-ready.config.ts" : "ai-ready.config.mjs");
   // A first Next build can add tsconfig.json after a JS capability scaffold.
   // Match static templates without loading project code, before writing any files.
   let registeredExt: "ts" | "mjs" | undefined;
@@ -305,7 +343,9 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
     const current = await readFile(join(cwd, configFile), "utf8").catch(() => null);
     const normalized = current && normalizeGeneratedSettings(current);
     const matches = (ts: boolean) =>
-      normalized === normalizeGeneratedSettings(buildFileSpecs(ts, true, configFile)[0]!.contents);
+      [false, true].some((protect) => normalized === normalizeGeneratedSettings(
+        buildFileSpecs(ts, true, configFile, undefined, protect)[0]!.contents,
+      ));
     const alternate = useTypeScript ? "mjs" : "ts";
     const preferredExt = useTypeScript ? "ts" : "mjs";
     const useAlternate = matches(!useTypeScript);
@@ -330,7 +370,7 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
       }
     }
   }
-  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile, registeredExt);
+  const files = buildFileSpecs(useTypeScript, opts.withCapabilities ?? false, configFile, registeredExt, policies.length > 0 && !existingConfig);
   const markdownDirectory = join(cwd, MARKDOWN_DIRECTORY);
   const existingMarkdownRoutes = await markdownCatchAlls(markdownDirectory);
 
@@ -368,8 +408,13 @@ export async function runInit(opts: InitOptions = {}): Promise<InitResult> {
     patched.push("package.json");
   }
 
+  if (policies.length) {
+    log(`Found ${policies.join(", ")}. ` + (existingConfig
+      ? `Kept the robots settings in ${configFile}. Check emit.robots before build or dev. Set it to false for self-managed rules.`
+      : "Set emit.robots: false to preserve the existing policy during build and dev."));
+  }
   log(`wrote ${written.length} files, skipped ${skipped.length} existing`);
-  if (skipped.length > 0) log(`(use --force to overwrite)`);
+  if (skipped.length > 0 && !policies.length) log(`(use --force to overwrite)`);
   if (patched.length > 0) log(`patched: ${patched.join(", ")}`);
   return { written, skipped, patched };
 }

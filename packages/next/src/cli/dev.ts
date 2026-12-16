@@ -1,5 +1,11 @@
-import { resolve } from "node:path";
+import { lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { scanContent } from "@next-ai-ready/core";
+import { dirname, relative, resolve, sep } from "node:path";
 import chokidar from "chokidar";
+import {
+  AI_READY_DIR, publicLlmsTxtPath, publicLlmsFullTxtPath, publicSitemapMdPath,
+  publicRobotsTxtPath, publicOpenApiPath, publicToolsJsonPath, publicAiPluginPath,
+} from "../paths.js";
 import { loadConfig } from "./load-config.js";
 import { runBuild } from "./build.js";
 import { invalidateGraphCache } from "../runtime/graph-loader.js";
@@ -10,7 +16,7 @@ export interface DevOptions {
   silent?: boolean;
 }
 
-const DEFAULT_IGNORE = ["**/node_modules/**", "**/.next/**", "**/dist/**"];
+const IGNORED_DIRS = new Set(["node_modules", ".next", "dist", AI_READY_DIR, ".git"]);
 
 /**
  * Watch content globs and rebuild AI artifacts on change (R-07).
@@ -52,38 +58,144 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
     }
   };
 
-  await rebuild();
-
   const patterns = config.content ?? [
     "app/**/*.{md,mdx}",
     "content/**/*.{md,mdx}",
     "src/app/**/*.{md,mdx}",
     "src/content/**/*.{md,mdx}",
   ];
-  const watcher = chokidar.watch(patterns, {
-    cwd,
-    ignored: DEFAULT_IGNORE,
-    ignoreInitial: true,
+  // Chokidar 4 watches paths, not globs. Watch from the project root so
+  // even a previously absent src/content directory can appear. Only the
+  // build scanner decides which files match (including braces and negation).
+  const literals: string[] = [];
+  const roots = patterns.filter(p => !p.startsWith("!")).map(pattern => {
+    const parts = pattern.split("/");
+    const wildcard = parts.findIndex(part => /[*?{[(]/.test(part));
+    if (wildcard < 0) literals.push(pattern);
+    return resolve(cwd, ...parts.slice(0, wildcard < 0 ? parts.length : wildcard));
   });
+  const outputs = new Set([
+    publicLlmsTxtPath(cwd), publicLlmsFullTxtPath(cwd),
+    publicRobotsTxtPath(cwd), publicOpenApiPath(cwd), publicToolsJsonPath(cwd), publicAiPluginPath(cwd),
+  ]);
+  if (config.emit?.sitemapMd !== false) outputs.add(publicSitemapMdPath(cwd));
+  const excluded = (absolute: string) =>
+    relative(cwd, absolute).split(sep).some(part => IGNORED_DIRS.has(part)) || outputs.has(absolute);
+  const watchers = [chokidar.watch(".", {
+    cwd,
+    ignoreInitial: true,
+    followSymlinks: false,
+    ignored(path) {
+      const absolute = resolve(cwd, path);
+      if (excluded(absolute)) return true;
+      return absolute !== cwd && !roots.some(root =>
+        absolute === root || absolute.startsWith(root + sep) || root.startsWith(absolute + sep));
+    },
+  })];
+  // Keep the parent watched when an explicit file is absent or removed.
+  // Follow file symlinks only here, without descending into sibling directories.
+  const links = new Map<string, string[]>();
+  // File notifications can arrive after the initial scan or twice for one
+  // edit. Compare only explicit link targets, without using access time.
+  const versions = new Map<string, string>();
+  const version = (path: string) => {
+    const stat = statSync(path, { bigint: true, throwIfNoEntry: false });
+    return stat ? `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}` : "";
+  };
+  if (literals.length) {
+    const files = new Set(literals.map(path => resolve(cwd, path)));
+    // Link watches lose the old inode on deletion. Keep the direct parent
+    // of an existing in-project target watched for its replacement.
+    for (const file of [...files]) {
+      if (excluded(file) || !file.startsWith(cwd + sep)) continue;
+      try {
+        if (!lstatSync(file).isSymbolicLink()) continue;
+        const target = resolve(dirname(file), readlinkSync(file));
+        if (!target.startsWith(cwd + sep) || excluded(target)) continue;
+        const canonical = resolve(realpathSync(cwd), relative(cwd, target));
+        if (realpathSync(target) !== canonical || !lstatSync(target).isFile()) continue;
+        const current = version(target);
+        versions.set(target, current);
+        versions.set(file, current);
+        links.set(target, [...(links.get(target) ?? []), file]);
+        // The root watcher tracks the link itself. Avoid a second inode watch.
+        files.delete(file);
+        files.add(target);
+      } catch {
+        // Missing or inaccessible files retain the ordinary literal watch.
+      }
+    }
+    const parents = new Set([...files].map(dirname));
+    watchers.push(chokidar.watch([...parents], {
+      cwd,
+      depth: 0,
+      ignoreInitial: true,
+      ignored(path, stats) {
+        const absolute = resolve(cwd, path);
+        if (excluded(absolute)) return true;
+        return !parents.has(absolute) && (!files.has(absolute) || !!stats?.isDirectory());
+      },
+    }));
+  }
 
+  let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const schedule = () => {
+  const scan = async () => new Set((await scanContent({ cwd, patterns })).map(file => file.absPath));
+  let known = new Set<string>();
+  let changes = new Set<string>();
+  const flush = async () => {
+    const batch = changes;
+    changes = new Set();
+    try {
+      const current = await scan();
+      // Removed files are absent from the new scan.
+      const relevant = [...batch].some(path => known.has(path) || current.has(path));
+      for (const path of batch) {
+        if (current.has(path)) known.add(path);
+        else known.delete(path);
+      }
+      if (!stopped && relevant) await rebuild();
+    } catch (error) {
+      console.error("[next-ai-ready] content scan failed:", error);
+    }
+  };
+  const schedule = (path: string) => {
+    const absolute = resolve(cwd, path);
+    for (const item of [absolute, ...(links.get(absolute) ?? [])]) {
+      if (versions.has(item)) {
+        try {
+          const current = version(item);
+          if (current === versions.get(item)) continue;
+          versions.set(item, current);
+        } catch {
+          // Let the normal scanner report inaccessible files.
+        }
+      }
+      changes.add(item);
+    }
+    if (!changes.size) return;
     clearTimeout(timer);
-    timer = setTimeout(() => void rebuild(), 250);
+    timer = setTimeout(() => void flush(), 250);
   };
 
-  watcher.on("add", schedule);
-  watcher.on("change", schedule);
-  watcher.on("unlink", schedule);
-
-  log(`watching ${patterns.join(", ")} — Ctrl+C to stop`);
-
-  await new Promise<void>((resolve) => {
-    process.on("SIGINT", () => {
-      clearTimeout(timer);
-      watcher.close();
-      log("stopped");
-      resolve();
-    });
-  });
+  try {
+    await Promise.all(watchers.map(watcher => new Promise<void>((ready, reject) => {
+      watcher.once("error", reject);
+      watcher.once("ready", () => {
+        watcher.off("error", reject);
+        watcher.on("error", error => console.error("[next-ai-ready] watch failed:", error));
+        watcher.on("add", schedule).on("change", schedule).on("unlink", schedule);
+        ready();
+      });
+    })));
+    known = await scan();
+    await rebuild();
+    log(`watching ${patterns.join(", ")} — Ctrl+C to stop`);
+    await new Promise<void>(done => process.once("SIGINT", done));
+  } finally {
+    stopped = true;
+    clearTimeout(timer);
+    await Promise.all(watchers.map(watcher => watcher.close()));
+    log("stopped");
+  }
 }

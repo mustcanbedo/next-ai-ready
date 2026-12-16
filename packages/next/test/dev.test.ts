@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -11,6 +11,7 @@ it.each([
   { name: "literal", content: ["content/new.md"], file: "content/new.md" },
   { name: "sibling", content: ["../shared/article.md"], file: "../shared/article.md" },
   { name: "sibling cold", content: ["../shared/article.md"], file: "../shared/article.md" },
+  { name: "shared link", content: ["content/entry.mdx", "content/other.mdx"], file: "assets/real.md" },
   { name: "file link", content: ["content/entry.mdx"], file: "assets/real.md" },
 ])("dev follows $name", async ({ name, content, file }) => {
   const fixture = await mkdtemp(join(tmpdir(), "dev-watch-"));
@@ -22,12 +23,14 @@ it.each([
     await mkdir(dirname(join(cwd, path)), { recursive: true });
     await writeFile(join(cwd, path), "# Example\n\n" + body);
   };
-  const existing = name === "sibling" || name === "file link";
+  const linked = name === "file link" || name === "shared link";
+  const existing = name === "sibling" || linked;
   if (name === "sibling cold") await mkdir(join(fixture, "shared"));
   if (existing) await put(file, "OriginalMarker");
-  if (name === "file link") {
+  if (linked) {
     await mkdir(join(cwd, "content"));
     await symlink("../assets/real.md", join(cwd, "content/entry.mdx"));
+    if (name === "shared link") await symlink("../assets/real.md", join(cwd, "content/other.mdx"));
   }
   const full = join(cwd, "public/llms-full.txt");
   const read = () => readFile(full, "utf8");
@@ -56,7 +59,7 @@ it.each([
     await put("public/sitemap.md", "Output");
     await delay(800);
     expect((await stat(full)).mtimeMs).toBe(time);
-    if (name === "file link") {
+    if (linked) {
       await put("assets/unrelated.md", "Unrelated");
       await put("assets/nested/real.md", "Unrelated");
       await delay(650);
@@ -64,7 +67,7 @@ it.each([
     }
     await rm(join(cwd, file));
     await vi.waitFor(async () => expect(await read()).not.toContain("SecondMarker"), wait);
-    if (name === "sibling" || name === "file link") {
+    if (existing) {
       const graph = () => readFile(join(cwd, ".next-ai-ready/graph.json"), "utf8");
       expect(await graph()).not.toContain("SecondMarker");
       await put(file, "SecondMarker");
@@ -74,6 +77,26 @@ it.each([
       await vi.waitFor(async () => expect(await read()).toContain("RestoredEdit"), wait);
       expect(await graph()).toContain("RestoredEdit");
       expect(await graph()).not.toContain("SecondMarker");
+      if (linked) {
+        const next = "alternate/new.md";
+        await put(next, "NewTarget");
+        await symlink("../" + next, join(cwd, "content/temp"));
+        await rename(join(cwd, "content/temp"), join(cwd, "content/entry.mdx"));
+        await vi.waitFor(async () => expect(await read()).toContain("NewTarget"), wait);
+        await put(next, "NewEdit");
+        await vi.waitFor(async () => expect(await read()).toContain("NewEdit"), wait);
+        expect(await graph()).toContain("NewEdit");
+        const changed = (await stat(full)).mtimeMs;
+        await put(file, "OldEdit");
+        if (name === "shared link") {
+          await vi.waitFor(async () => expect(await read()).toContain("OldEdit"), wait);
+        } else {
+          await delay(750);
+          expect((await stat(full)).mtimeMs).toBe(changed);
+          expect(await graph()).not.toContain("OldEdit");
+        }
+        expect(await read()).toContain("NewEdit");
+      }
     }
   } finally {
     stop()?.call(process, "SIGINT");

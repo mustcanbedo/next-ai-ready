@@ -94,7 +94,10 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
   })];
   // Keep the parent watched when an explicit file is absent or removed.
   // Follow file symlinks only here, without descending into sibling directories.
-  const links = new Map<string, string[]>();
+  const links = new Map<string, Set<string>>();
+  const managed = new Set<string>();
+  const targets = new Map<string, string>();
+  const targetWatches = new Map<string, ReturnType<typeof chokidar.watch>>();
   // File notifications can arrive after the initial scan or twice for one
   // edit. Compare only explicit link targets, without using access time.
   const versions = new Map<string, string>();
@@ -102,31 +105,69 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
     const stat = statSync(path, { bigint: true, throwIfNoEntry: false });
     return stat ? `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}` : "";
   };
+  const linkTarget = (file: string) => {
+    try {
+      if (!lstatSync(file).isSymbolicLink()) return;
+      const target = resolve(dirname(file), readlinkSync(file));
+      if (!target.startsWith(cwd + sep) || excluded(target)) return;
+      const canonical = resolve(realpathSync(cwd), relative(cwd, target));
+      if (realpathSync(target) === canonical && lstatSync(target).isFile()) {
+        return { target, current: version(target) };
+      }
+    } catch {
+      // Leave missing or inaccessible files to the ordinary literal watch.
+    }
+  };
+  // The root watcher reports link replacements. Share one shallow parent
+  // watch per target until its last explicit link moves away.
+  const refreshLink = (file: string) => {
+    const previous = targets.get(file);
+    const next = linkTarget(file);
+    const target = next?.target;
+    if (previous === target) return;
+    if (previous) {
+      const group = links.get(previous)!;
+      group.delete(file);
+      if (!group.size) {
+        links.delete(previous);
+        versions.delete(previous);
+        void targetWatches.get(previous)!.close();
+        targetWatches.delete(previous);
+      }
+      targets.delete(file);
+    }
+    if (!next || !target) return;
+    targets.set(file, target);
+    if (!links.has(target)) {
+      links.set(target, new Set());
+      versions.set(target, next.current);
+      const parent = dirname(target);
+      const watcher = chokidar.watch(parent, {
+        cwd, depth: 0, ignoreInitial: true, followSymlinks: false,
+        ignored(path, stats) {
+          const absolute = resolve(cwd, path);
+          return absolute !== parent && (absolute !== target || !!stats?.isDirectory());
+        },
+      });
+      targetWatches.set(target, watcher);
+      if (managed.has(file)) listen(watcher);
+    }
+    links.get(target)!.add(file);
+  };
   if (literals.length) {
     const files = new Set(literals.map(path => resolve(cwd, path)));
-    // Link watches lose the old inode on deletion. Keep the direct parent
-    // of an existing in-project target watched for its replacement.
     for (const file of [...files]) {
       if (excluded(file) || !file.startsWith(cwd + sep)) continue;
-      try {
-        if (!lstatSync(file).isSymbolicLink()) continue;
-        const target = resolve(dirname(file), readlinkSync(file));
-        if (!target.startsWith(cwd + sep) || excluded(target)) continue;
-        const canonical = resolve(realpathSync(cwd), relative(cwd, target));
-        if (realpathSync(target) !== canonical || !lstatSync(target).isFile()) continue;
-        const current = version(target);
-        versions.set(target, current);
-        versions.set(file, current);
-        links.set(target, [...(links.get(target) ?? []), file]);
-        // The root watcher tracks the link itself. Avoid a second inode watch.
+      refreshLink(file);
+      const target = targets.get(file);
+      if (target) {
+        managed.add(file);
+        versions.set(file, versions.get(target)!);
         files.delete(file);
-        files.add(target);
-      } catch {
-        // Missing or inaccessible files retain the ordinary literal watch.
       }
     }
     const parents = new Set([...files].map(dirname));
-    watchers.push(chokidar.watch([...parents], {
+    if (parents.size) watchers.push(chokidar.watch([...parents], {
       cwd,
       depth: 0,
       ignoreInitial: true,
@@ -159,8 +200,13 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
       console.error("[next-ai-ready] content scan failed:", error);
     }
   };
+  function listen(watcher: ReturnType<typeof chokidar.watch>) {
+    watcher.on("error", error => console.error("[next-ai-ready] watch failed:", error));
+    watcher.on("add", schedule).on("change", schedule).on("unlink", schedule);
+  }
   const schedule = (path: string) => {
     const absolute = resolve(cwd, path);
+    if (managed.has(absolute)) refreshLink(absolute);
     for (const item of [absolute, ...(links.get(absolute) ?? [])]) {
       if (versions.has(item)) {
         try {
@@ -179,12 +225,11 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
   };
 
   try {
-    await Promise.all(watchers.map(watcher => new Promise<void>((ready, reject) => {
+    await Promise.all([...watchers, ...targetWatches.values()].map(watcher => new Promise<void>((ready, reject) => {
       watcher.once("error", reject);
       watcher.once("ready", () => {
         watcher.off("error", reject);
-        watcher.on("error", error => console.error("[next-ai-ready] watch failed:", error));
-        watcher.on("add", schedule).on("change", schedule).on("unlink", schedule);
+        listen(watcher);
         ready();
       });
     })));
@@ -195,7 +240,7 @@ export async function runDev(opts: DevOptions = {}): Promise<void> {
   } finally {
     stopped = true;
     clearTimeout(timer);
-    await Promise.all(watchers.map(watcher => watcher.close()));
+    await Promise.all([...watchers, ...targetWatches.values()].map(watcher => watcher.close()));
     log("stopped");
   }
 }

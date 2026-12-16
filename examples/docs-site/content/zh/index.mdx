@@ -27,14 +27,25 @@ author: Luvattu 团队
 
 ## 10 分钟开始
 
+**只有 `src/app`、没有根目录 `app`？先别运行 `init`。** 实测 `next-ai-ready@0.1.0-alpha.26` 新建了根目录 `app`，遮住了原路由。请先确认所用版本能保留原路由。关闭 robots 输出也无法避免此问题。
+
+**自行管理 robots.txt？** 接入前先备份 `public/robots.txt` 和已有的 robots 路由，再保留一个来源。SDK 默认构建可能覆盖文件或遮住路由。
+
 ```bash
 pnpm add next-ai-ready
 pnpm exec next-ai-ready init
+```
+
+在项目根目录按 `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts` 的顺序查找。只改首个已有文件，不另建配置。找不到配置时，先检查初始化结果再构建。
+
+**自管 robots.txt 时先改配置。** 首次运行 SDK 的 `dev`、`build` 或触发 SDK 的项目构建前，在 `emit` 内设置 `robots: false`，保留其他字段。若没有 `emit`，添加 `emit: { robots: false }`。已有文件不会自动删除。构建后核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
+
+```bash
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
 ```
 
-当 `doctor` 显示 **0 个错误**，且 `public/llms.txt` 已列出你的内容时，基础接入即完成。构建前请在生成的配置中指向你的 MDX 或 Markdown 内容。
+当 `doctor` 显示 **0 个错误**，且 `public/llms.txt` 已列出你的内容时，基础接入即完成。构建前请在选中的配置中指向你的 MDX 或 Markdown 内容。
 
 ## 它提供什么
 

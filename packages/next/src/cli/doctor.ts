@@ -290,13 +290,13 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   const appDir = (await stat(join(cwd, "app")).catch(() => null))?.isDirectory() ? "app" : "src/app";
   const routes = ["robots.ts", "robots.js", "robots.tsx", "robots.jsx", "robots.txt",
     "robots.txt/route.ts", "robots.txt/route.js", "robots.txt/route.tsx", "robots.txt/route.jsx"];
-  let appRobots: string | undefined;
+  const appSources: string[] = [];
   for (const route of routes) {
     if (await fileExists(join(cwd, appDir, route))) {
-      appRobots = `${appDir}/${route}`;
-      break;
+      appSources.push(`${appDir}/${route}`);
     }
   }
+  const [appRobots] = appSources;
   const robotsTxt = await readTextFile(publicRobotsTxtPath(cwd));
   if (robotsTxt !== null) {
     const blockedBots = AI_BOTS.filter((bot) => isBotExplicitlyBlocked(robotsTxt, bot.id));
@@ -323,6 +323,8 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
         "Robots AI policy",
       );
     }
+  } else if (appSources.length > 1) {
+    add(CHECK.ROBOTS_AI_BOTS, "ok", `Found ${appSources.join(", ")}. Verify the served rules.`, "Robots AI policy");
   } else if (appRobots && !emitStaticRobots) {
     add(
       CHECK.ROBOTS_AI_BOTS,
@@ -342,12 +344,13 @@ export async function runDoctor(opts: DoctorOptions = {}): Promise<DoctorResult>
   }
 
   // 7b. N-04: static public/robots.txt vs dynamic app/robots.ts.
-  if (appRobots && robotsTxt !== null) {
+  const sources = robotsTxt === null ? appSources : [...appSources, "public/robots.txt"];
+  if (sources.length > 1) {
     add(
       CHECK.ROBOTS_STRATEGY,
       "warn",
-      `Both ${appRobots} and public/robots.txt exist. Back up both and verify the served /robots.txt, rules and sitemaps. ` +
-        "Keep one source. Setting emit.robots: false stops SDK writes but does not remove the existing file.",
+      `Multiple robots sources: ${sources.join(", ")}. Back up all sources and verify the served /robots.txt, rules and sitemaps. ` +
+        "Keep one source. Setting emit.robots: false stops SDK writes but does not remove existing files.",
       "Robots strategy",
     );
   } else if (appRobots) {
@@ -585,7 +588,7 @@ const CHECK_FIXES: Partial<Record<string, string>> = {
   [CHECK.ROBOTS_AI_BOTS]:
     "Run `next-ai-ready build`, or use `app/robots.ts` + `aiRobots()` and set `emit.robots: false`.",
   [CHECK.ROBOTS_STRATEGY]:
-    "Back up both sources and verify rules and sitemaps before choosing one. `emit.robots: false` stops writes but does not remove `public/robots.txt`. Verify /robots.txt after migration.",
+    "Back up all robots sources and verify rules and sitemaps before choosing one. `emit.robots: false` stops writes but does not remove `public/robots.txt`. Verify /robots.txt after migration.",
   [CHECK.NOAI_META]: "Remove `noai: true` from pages you want AI crawlers to index.",
   [CHECK.JSON_LD]: "Inject JSON-LD via `getPageJsonLd()` / `getSiteJsonLd()` in your layout or doc pages.",
   [CHECK.GRAPH_UPDATED_AT]: "Add `updatedAt` to MDX frontmatter for fresher citations.",

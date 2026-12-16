@@ -33,6 +33,10 @@ author: Luvattu team
 
 ## Install
 
+**Only `src/app`, no root `app`? Stop before `init`.** In tests, `next-ai-ready@0.1.0-alpha.26` created a root `app` that hid existing routes. Verify your version preserves them first. Disabling robots output won’t prevent this.
+
+**Manage robots.txt yourself?** Before setup, back up `public/robots.txt` and any robots route. Keep one source. The default SDK build can overwrite the file or mask the route.
+
 ```bash
 pnpm add next-ai-ready
 ```
@@ -43,8 +47,17 @@ This installs the meta package which re-exports everything you need and provides
 
 ## Complete the basic setup
 
+Only `src/app` and no root `app`? Do not run `init` until you verify route preservation. For self-managed robots.txt, back up both the file and any route before setup. [Review the installation checks](#install).
+
 ```bash
 pnpm exec next-ai-ready init
+```
+
+In the project root, check `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts`. Edit only the first existing file. Do not create another. If none exists, check initialization before building.
+
+**Self-managed robots.txt:** Before the first SDK `dev`, `build` or project build that runs the SDK, set `robots: false` inside `emit`. Preserve other fields. If `emit` is absent, add `emit: { robots: false }`. Existing files remain. After building, check the actual `/robots.txt` response for your rules and Sitemap directives.
+
+```bash
 # Add or update content/**/*.mdx, then:
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
@@ -61,7 +74,9 @@ follow the [Next.js App Router llms.txt walkthrough](./guides/nextjs-llms-txt).
 
 The [December 12, 2026 release](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577) moved `next-ai-ready@alpha` to `0.1.0-alpha.25` and left `latest` at `0.1.0-alpha.22`. The default `init` sets up knowledge routes. Add `--with-capabilities` for Actions, MCP, and OpenAPI.
 
-**Upgrading an existing app.** With a generated `app/%5Fai-ready/md/[...path]`, check whether `routes` in a freshly built `.next-ai-ready/graph.json` includes `/` before adding a handler for `/.md`. If it lists only localized homepages, use their paths (for example, `/en.md` and `/zh.md`). A new handler cannot create missing content. Skip this step if a root handler or optional `md/[[...path]]` already covers the homepage.
+**Upgrading an existing app.** [Review the installation checks](#install) before `init`. For robots.txt, follow the [configuration steps](#configure) before SDK generation.
+
+With a generated `app/%5Fai-ready/md/[...path]`, check whether `routes` in a freshly built `.next-ai-ready/graph.json` includes `/` before adding a handler for `/.md`. If it lists only localized homepages, use their paths (for example, `/en.md` and `/zh.md`). A new handler cannot create missing content. Skip this step if a root handler or optional `md/[[...path]]` already covers the homepage.
 
 If you need the handler, try `pnpm exec next-ai-ready init` in a disposable copy after upgrading. Review the diff before applying it. If the local CLI is unavailable, check its installation and build first. Even with a working `prebuild`, `init` can insert a second generation step into `build`. Keep your hooks and post-processing intact. If your normal build already generates the graph, take only the new `app/%5Fai-ready/md/route.ts`. For a JavaScript app, use `route.js` instead and remove the `: Request` type annotation. Rebuild and verify that generation runs once and the Markdown contains the expected page, not a recovery document.
 
@@ -103,6 +118,8 @@ The scaffold creates a runnable minimal Next.js App Router TypeScript app with `
 
 ## Initialize
 
+Only `src/app` and no root `app`? Do not run `init` until you verify route preservation. For self-managed robots.txt, back up both the file and any route before setup. [Review the installation checks](#install). Before any SDK generation, including `dev`, follow the [configuration steps](#configure) and disable static output for self-managed robots.txt.
+
 For a scaffolded or existing Next.js app that has not been initialized yet:
 
 ```bash
@@ -123,7 +140,7 @@ Before upgrading to `0.1.0-alpha.26`, [migrate legacy SSE clients](./guides/mcp-
 
 ## Configure
 
-Edit `ai-ready.config.mjs` to match your site:
+In the project root, check `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts`. Edit only the first existing file. Do not create another. If none exists, check initialization before building. Merge only the `site` fields and `content` patterns you need from this example. Keep `emit` and all other settings. If loading fails, check the selected file and your module environment. The CLI does not fall back to the next file.
 
 ```js
 import { defineConfig } from "next-ai-ready";
@@ -138,13 +155,15 @@ export default defineConfig({
 });
 ```
 
-Add `actions: "./actions/index.mjs"` only after running `init --with-capabilities`.
+Before `init --with-capabilities`, review the [initialization checks](#initialize). Then verify that `actions` points to the actual generated entry file.
 
 ### Robots policy
 
-`next-ai-ready build` emits `public/robots.txt` with explicit AI-bot rules unless you set `emit: { robots: false }`. For dynamic policies, add `app/robots.ts` and use `aiRobots()` from `next-ai-ready` — Next.js serves `app/robots.ts` at runtime. Doctor treats that as valid and does not require a static `public/robots.txt`.
+By default, `next-ai-ready build` writes `public/robots.txt`. If you manage a file or dynamic route (such as `app/robots.ts` or `app/robots.js`), back up all sources and keep one. For self-managed rules, before the first SDK generation, including `dev`, set `robots: false` inside the selected config’s `emit`. Add `emit: { robots: false }` only if `emit` is absent. This does not delete stale files. Check the actual `/robots.txt` response in your deployment environment.
 
 ## Build
+
+Only `src/app` and no root `app`? Do not rerun `init` to fix missing routes. For self-managed robots.txt, back up the file and any route, keep one source and confirm [the active configuration](#configure) sets `emit.robots` to `false` before building. Check the original homepage and the rules and Sitemap directives served at `/robots.txt` afterward.
 
 ```bash
 npx next-ai-ready build

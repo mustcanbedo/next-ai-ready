@@ -28,6 +28,10 @@ author: Luvattu 团队
 
 ## 安装
 
+**只有 `src/app`、没有根目录 `app`？先别运行 `init`。** 实测 `next-ai-ready@0.1.0-alpha.26` 新建了根目录 `app`，遮住了原路由。请先确认所用版本能保留原路由。关闭 robots 输出也无法避免此问题。
+
+**自行管理 robots.txt？** 接入前先备份 `public/robots.txt` 和已有的 robots 路由，再保留一个来源。SDK 默认构建可能覆盖文件或遮住路由。
+
 ```bash
 pnpm add next-ai-ready
 ```
@@ -38,8 +42,17 @@ pnpm add next-ai-ready
 
 ## 完成基础接入
 
+只有 `src/app`、没有根目录 `app` 时，确认能保留原路由前不要运行 `init`。自管 robots.txt 时先备份静态文件和已有路由。请先核对[安装前检查](#安装)。
+
 ```bash
 pnpm exec next-ai-ready init
+```
+
+在项目根目录按 `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts` 的顺序查找。只改首个已有文件，不另建配置。找不到配置时，先检查初始化结果再构建。
+
+**自管 robots.txt 时先改配置。** 首次运行 SDK 的 `dev`、`build` 或触发 SDK 的项目构建前，在 `emit` 内设置 `robots: false`，保留其他字段。若没有 `emit`，添加 `emit: { robots: false }`。已有文件不会自动删除。构建后核对 `/robots.txt` 实际响应中的原有规则和 Sitemap 指令。
+
+```bash
 # 添加或更新 content/**/*.mdx，然后执行：
 pnpm exec next-ai-ready build
 pnpm exec next-ai-ready doctor --score
@@ -56,7 +69,9 @@ pnpm exec next-ai-ready doctor --score
 
 [2026 年 12 月 12 日的发布](https://github.com/mustcanbedo/next-ai-ready/actions/runs/48972227577)将主包的 `alpha` 更新至 `0.1.0-alpha.25`，`latest` 仍为 `0.1.0-alpha.22`。默认的 `init` 只配置知识平面。需要 Actions、MCP 和 OpenAPI 时请加 `--with-capabilities`。
 
-**升级已有应用。** 如果已有生成的 `app/%5Fai-ready/md/[...path]`，先查看刚生成的 `.next-ai-ready/graph.json`，确认 `routes` 中是否有 `/`，再决定是否为 `/.md` 补处理器。若只有分语言首页，请用对应地址（如 `/en.md`、`/zh.md`）。新增处理器不会生成缺失的正文。已有根处理器或可选路由 `md/[[...path]]` 覆盖首页时跳过此步。
+**升级已有应用。** 只有 `src/app`、没有根目录 `app` 时，确认能保留原路由前不要运行 `init`。自管 robots.txt 时先备份静态文件和已有路由。请先核对[安装前检查](#安装)。 自管 robots.txt 时，首次触发 SDK 生成前请按[配置步骤](#配置)关闭静态输出，包括启动 SDK 的 `dev` 前。
+
+如果已有生成的 `app/%5Fai-ready/md/[...path]`，先查看刚生成的 `.next-ai-ready/graph.json`，确认 `routes` 中是否有 `/`，再决定是否为 `/.md` 补处理器。若只有分语言首页，请用对应地址（如 `/en.md`、`/zh.md`）。新增处理器不会生成缺失的正文。已有根处理器或可选路由 `md/[[...path]]` 覆盖首页时跳过此步。
 
 确需补齐时，升级后先在临时副本执行 `pnpm exec next-ai-ready init`，检查差异后再采用。若找不到本地命令，先核对安装和编译状态。即使 `prebuild` 已生成内容图，`init` 仍可能在 `build` 中再加一次生成。保留现有钩子和后处理。正常构建确实已生成内容图时，只取新增的 `app/%5Fai-ready/md/route.ts`。JavaScript 应用改用 `route.js` 并移除 `: Request` 类型标注。重新构建，确认只生成一次，且 Markdown 返回预期正文而非恢复提示。
 
@@ -98,6 +113,8 @@ npx next-ai-ready init
 
 ## 初始化
 
+只有 `src/app`、没有根目录 `app` 时，确认能保留原路由前不要运行 `init`。自管 robots.txt 时先备份静态文件和已有路由。请先核对[安装前检查](#安装)。 自管 robots.txt 时，首次触发 SDK 生成前请按[配置步骤](#配置)关闭静态输出，包括启动 SDK 的 `dev` 前。
+
 在尚未初始化的脚手架项目或已有 Next.js 项目中：
 
 ```bash
@@ -118,7 +135,7 @@ npx next-ai-ready init
 
 ## 配置
 
-编辑 `ai-ready.config.mjs`：
+在项目根目录按 `ai-ready.config.mjs` → `ai-ready.config.js` → `ai-ready.config.ts` 的顺序查找。只改首个已有文件，不另建配置。找不到配置时，先检查初始化结果再构建。 只将示例中需要的 `site` 字段和 `content` 匹配规则合入原配置，保留 `emit` 和其他设置。加载失败时检查选中的文件与项目模块环境，CLI 不会自动改读下一份。
 
 ```js
 import { defineConfig } from "next-ai-ready";
@@ -133,13 +150,15 @@ export default defineConfig({
 });
 ```
 
-仅在运行 `init --with-capabilities` 后，再增加 `actions: "./actions/index.mjs"`。
+运行 `init --with-capabilities` 前，先核对[初始化条件](#初始化)。之后确认 `actions` 指向实际生成的入口文件。
 
 ### Robots 策略
 
-`next-ai-ready build` 默认生成 `public/robots.txt`；若设置 `emit: { robots: false }` 则跳过。动态策略请在 `app/robots.ts` 中使用来自 `next-ai-ready` 的 `aiRobots()`。Doctor 认可该组合，不会误报缺少静态 `public/robots.txt`。
+`next-ai-ready build` 默认写入 `public/robots.txt`。自管文件与动态路由（如 `app/robots.ts`、`app/robots.js`）并存时，先备份两处再保留一个来源。自管时，首次生成前（包括启动 SDK 的 `dev` 前），在生效配置的 `emit` 内设置 `robots: false`。只有缺少 `emit` 时才添加 `emit: { robots: false }`。旧文件不会自动删除。请在实际部署环境核对 `/robots.txt` 响应。
 
 ## 构建
+
+只有 `src/app`、没有根目录 `app` 时，不要靠重跑 `init` 修复路由。自管 robots.txt 时先备份文件和已有路由，保留一个来源，构建前确认[生效配置](#配置)中的 `emit.robots` 为 `false`。构建后核对原首页和 `/robots.txt` 实际返回的规则与 Sitemap 指令。
 
 ```bash
 npx next-ai-ready build

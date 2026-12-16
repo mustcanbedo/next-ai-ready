@@ -1,3 +1,4 @@
+import { planRobots } from "./robots-output.js";
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import {
@@ -23,7 +24,6 @@ import {
   publicLlmsFullTxtPath,
   publicSitemapMdPath,
   publicOpenApiPath,
-  publicRobotsTxtPath,
   publicToolsJsonPath,
 } from "../paths.js";
 import { loadConfig } from "./load-config.js";
@@ -67,6 +67,7 @@ export async function runBuild(opts: BuildOptions = {}): Promise<BuildResult> {
     );
   }
 
+  const writeRobots = await planRobots(cwd, config.emit?.robots, log);
   log(`scanning content (cwd=${cwd})`);
   const source = config.contentSource ?? filesystemContentSource();
   const sitemap = config.emit?.sitemapMd !== false ? publicSitemapMdPath(cwd) : undefined;
@@ -137,10 +138,9 @@ export async function runBuild(opts: BuildOptions = {}): Promise<BuildResult> {
   }
 
   // 5. public/robots.txt — explicit AI-crawler policy (see ADR-011 + robots.ts).
-  if (config.emit?.robots !== false) {
-    const path = publicRobotsTxtPath(cwd);
-    await writeText(path, buildRobotsTxt(config.site, config.robots));
-    written.push(path);
+  if (writeRobots) {
+    const path = await writeRobots(buildRobotsTxt(config.site, config.robots));
+    if (path) written.push(path);
   }
 
   // ───────────────────────────── Capability plane ─────────────────────────────
